@@ -1257,3 +1257,16 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .ddb-contest{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid #553;background:#1a1608;border-radius:10px;padding:6px 10px;margin:6px 0;}
 .ddb-contest[hidden]{display:none;}
 .ddb-contest b{color:var(--yellow);}
+
+/* ===== LA BOMBE ===== */
+.bmb-screen{display:none;animation:fadeIn .35s ease;}
+.bmb-screen.active{display:block;}
+.bmb-bomb{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px auto 4px;}
+.bmb-ico{font-size:clamp(2.6rem,12vw,3.6rem);display:inline-block;animation:bmbTick .9s ease-in-out infinite;}
+.bmb-bomb.me .bmb-ico{animation-duration:.45s;}
+.bmb-bomb.boom .bmb-ico{animation:bmbBoom .5s ease-out 1;}
+@keyframes bmbTick{0%,100%{transform:scale(1) rotate(-4deg);}50%{transform:scale(1.12) rotate(4deg);}}
+@keyframes bmbBoom{0%{transform:scale(1);}60%{transform:scale(1.8);opacity:.8;}100%{transform:scale(1);opacity:1;}}
+.bmb-syl{font-family:var(--font-display);font-size:clamp(2.4rem,11vw,3.4rem);color:var(--yellow);letter-spacing:4px;background:#1a1a1a;border:3px solid var(--yellow);border-radius:12px;padding:2px 16px;min-width:3ch;text-align:center;}
+.bmb-live{text-align:center;min-height:1.6em;font-size:1.3rem;margin:4px 0;}
+.bmb-live b,.chn-word b{color:var(--yellow);}

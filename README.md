@@ -231,7 +231,9 @@ js/emoji.js       Emoji Quiz
 js/enchere.js     Adjugé, vendu ! (prix d'objets vendus aux enchères)
 js/chaine.js      Chaîne de mots (un mot du thème qui commence par la dernière lettre du précédent)
 js/esprits.js     Les Esprits connectés (deux joueurs convergent vers le même mot)
+js/bombe.js       La Bombe (un mot qui contient la syllabe avant l'explosion ; dictionnaire data/mots-fr.txt)
 js/dernier.js     Dernier debout (un thème, chacun son tour, réponses contestables)
+data/mots-fr.txt  La Bombe : dictionnaire (≈ 319 000 mots, sans accents) tiré de la liste « Words » de Loren Brichter (github.com/lorenbrichter/Words), domaine public CC0
 js/crousprison-photos.js  Crous ou Prison ? : liste des photos et crédits
 js/crousprison.js Crous ou Prison ?
 img/cop/          Crous ou Prison ? : les photos

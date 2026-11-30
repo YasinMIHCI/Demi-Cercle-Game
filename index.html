@@ -133,6 +133,13 @@
         <button class="btn yellow" id="playEspritsBtn" aria-label="Jouer : Les Esprits connectés"><span>▶ JOUER</span></button>
       </div>
       <div class="game-card available" data-min="2" data-max="10">
+        <div class="game-card-icon" aria-hidden="true">💣</div>
+        <h3>LA BOMBE</h3>
+        <span class="game-pill" title="Nombre de joueurs">👥 2-10</span>
+        <p>Un mot qui contient « TRA », vite ! La bombe passe de main en main… et personne ne sait quand elle explose.</p>
+        <button class="btn yellow" id="playBombeBtn" aria-label="Jouer : La Bombe"><span>▶ JOUER</span></button>
+      </div>
+      <div class="game-card available" data-min="2" data-max="10">
         <div class="game-card-icon" aria-hidden="true">🧍</div>
         <h3>DERNIER DEBOUT</h3>
         <span class="game-pill" title="Nombre de joueurs">👥 2-10</span>
@@ -1305,6 +1312,101 @@
         <div class="btn-row center" style="margin-top:16px;">
           <button class="btn yellow" id="ddbReplayBtn" style="display:none;"><span>🔁 Rejouer (mêmes joueurs)</span></button>
           <span class="waiting-label" id="ddbOverWait" style="display:none;">⏳ En attente de l'hôte...</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ================= LA BOMBE ================= -->
+<div id="view-bombe" class="view">
+  <div class="hub-return-bar">
+    <button class="btn ghost small" id="bmbHubReturnBtn"><span>🏠 Retour au Hub</span></button>
+  </div>
+  <div style="max-width:900px;margin:0 auto;padding:0 16px 60px;">
+    <div class="topbar">
+      <div class="logo-block">
+        <div class="logo"><span>LA <em>BOMBE</em></span></div>
+        <div class="badge-round" id="bmbRoundBadge" style="display:none;">MANCHE 1</div>
+      </div>
+      <div class="net-status offline" id="bmbNetStatus"><span class="net-dot"></span><span class="net-label">HORS LIGNE</span></div>
+    </div>
+    <div class="net-banner" id="bmbNetBanner" role="status"><span id="bmbNetBannerText"></span></div>
+
+    <section class="bmb-screen active" id="bmb-screen-online">
+      <div class="panel">
+        <h1 class="screen-title">LA BOMBE</h1>
+        <p class="subtitle">2 à 10 joueurs. Tape un mot qui contient la syllabe pour passer la bombe au suivant. Quand elle explose, celui qui la tient perd une vie !</p>
+        <div class="btn-row"><button class="btn ghost small" id="bmbRulesBtn"><span>📖 Règles du jeu</span></button></div>
+        <label for="bmbName" style="margin-top:16px;">Ton nom</label>
+        <input type="text" id="bmbName" placeholder="Ton pseudo" maxlength="18">
+      </div>
+      <div class="panel">
+        <h2 class="screen-title panel-title">🚪 REJOINDRE UNE SALLE</h2>
+        <label for="bmbJoinCode">Code de la salle</label>
+        <div class="join-row">
+          <input type="text" id="bmbJoinCode" data-enter="bmbJoinRoomBtn" placeholder="Code" maxlength="20" style="text-transform:uppercase;" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
+          <button class="btn yellow" id="bmbJoinRoomBtn"><span>▶ Rejoindre</span></button>
+        </div>
+        <p class="theme-count join-hint">Ou ouvre le lien d'invitation / scanne le QR code de l'hôte.</p>
+      </div>
+      <div class="panel">
+        <h2 class="screen-title panel-title">🔑 CRÉER UNE SALLE</h2>
+        <label>Vies par joueur</label>
+        <div class="format-toggle" id="bmbLivesToggle">
+          <button class="btn ghost small format-opt" data-lives="1"><span>1 ❤️</span></button>
+          <button class="btn ghost small format-opt active" data-lives="2"><span>2 ❤️</span></button>
+          <button class="btn ghost small format-opt" data-lives="3"><span>3 ❤️</span></button>
+        </div>
+        <label>Nombre de manches</label>
+        <div class="format-toggle" id="bmbMancheToggle">
+          <button class="btn ghost small format-opt active" data-manches="1"><span>1</span></button>
+          <button class="btn ghost small format-opt" data-manches="3"><span>3</span></button>
+        </div>
+        <label for="bmbHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <input type="text" id="bmbHostCode" data-room-code="bmbCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
+        <div class="btn-row"><button class="btn yellow small" id="bmbCreateRoomBtn"><span>Créer la salle</span></button></div>
+      </div>
+    </section>
+
+    <section class="bmb-screen" id="bmb-screen-lobby">
+      <div class="panel">
+        <span class="back-link" id="bmbBackFromLobby">◀ Quitter la salle</span>
+        <h1 class="screen-title">LOBBY</h1>
+        <div class="room-code-display" id="bmbCodeDisplay">------</div>
+        <div class="btn-row center">
+          <button class="btn ghost small" id="bmbCopyCodeBtn"><span>📋 Copier le code</span></button>
+          <button class="btn ghost small" id="bmbCopyLinkBtn"><span>🔗 Copier le lien</span></button>
+        </div>
+        <div class="cham-player-list" id="bmbPlayerList"></div>
+        <p class="lobby-status" id="bmbLobbyStatus">En attente de joueurs...</p>
+        <div class="btn-row center lobby-start"><button class="btn yellow" id="bmbStartBtn" style="display:none;"><span>🎮 Lancer la partie</span></button></div>
+      </div>
+    </section>
+
+    <section class="bmb-screen" id="bmb-screen-play">
+      <div class="panel">
+        <div class="bmb-bomb" id="bmbBomb"><span class="bmb-ico">💣</span><span class="bmb-syl" id="bmbSyl"></span></div>
+        <div class="chn-turn" id="bmbTurn"></div>
+        <div class="bmb-live" id="bmbLive"></div>
+        <div class="loup-ask" id="bmbInputBox">
+          <input type="text" id="bmbInput" aria-label="Ton mot" maxlength="30" placeholder="Prépare-toi…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+          <button class="btn yellow small" id="bmbSendBtn"><span>Valider</span></button>
+        </div>
+        <p class="chn-note" id="bmbNote"></p>
+        <div class="chn-chain" id="bmbChain"></div>
+        <div class="cham-player-list" id="bmbPlayers"></div>
+      </div>
+    </section>
+
+    <section class="bmb-screen" id="bmb-screen-over">
+      <div class="panel">
+        <h1 class="screen-title" style="text-align:center;">🏆 FIN DE LA PARTIE</h1>
+        <div class="end-winner-text" id="bmbWinnerText"></div>
+        <div class="cls-podium" id="bmbFinalList"></div>
+        <div class="btn-row center" style="margin-top:16px;">
+          <button class="btn yellow" id="bmbReplayBtn" style="display:none;"><span>🔁 Rejouer (mêmes joueurs)</span></button>
+          <span class="waiting-label" id="bmbOverWait" style="display:none;">⏳ En attente de l'hôte...</span>
         </div>
       </div>
     </section>
@@ -2606,6 +2708,26 @@
     <div class="btn-row center"><button class="btn yellow" id="ddbDisconnectBackBtn"><span>◀ Retour au menu</span></button></div>
   </div>
 </div>
+<div class="modal-overlay" id="bmbRulesModal">
+  <div class="modal-box">
+    <button class="modal-close" id="bmbRulesModalClose" aria-label="Fermer">✕</button>
+    <h2 class="screen-title" style="font-size:1.6rem;">RÈGLES — LA BOMBE</h2>
+    <ol class="rules-list">
+      <li>Une syllabe s'affiche (« TRA », « ON », « QUE »…). Celui qui tient la bombe 💣 doit taper un <b>mot français</b> qui la contient.</li>
+      <li>Mot valide : la bombe passe au joueur suivant, avec une nouvelle syllabe. Les mots sont vérifiés dans un dictionnaire (conjugaisons et pluriels compris, accents facultatifs). Un mot déjà joué est refusé.</li>
+      <li>La mèche dure entre 12 et 30 secondes, et <b>personne ne sait combien</b>. Quand la bombe explose, celui qui la tient perd une vie ❤️.</li>
+      <li>Plus de vies : éliminé. Tu restes spectateur et tu vois tout le monde taper en direct.</li>
+      <li>Le dernier en vie gagne. 1, 2 ou 3 vies, 1 ou 3 manches (au choix de l'hôte). Points : 1 par joueur éliminé avant toi, +1 pour le gagnant.</li>
+    </ol>
+  </div>
+</div>
+<div class="modal-overlay" id="bmbDisconnectModal">
+  <div class="modal-box" style="text-align:center;">
+    <h2 class="screen-title" style="font-size:1.6rem;">⚠ CONNEXION PERDUE</h2>
+    <p class="subtitle" id="bmbDisconnectModalText">La connexion a été interrompue.</p>
+    <div class="btn-row center"><button class="btn yellow" id="bmbDisconnectBackBtn"><span>◀ Retour au menu</span></button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="adjRulesModal">
   <div class="modal-box">
     <button class="modal-close" id="adjRulesModalClose" aria-label="Fermer">✕</button>
@@ -2837,6 +2959,7 @@
       <li><b>Adjugé, vendu ! :</b> de vrais objets fous vendus aux enchères (toilettes en or, carte Pokémon…) : devine leur prix, le plus proche gagne. 2 à 10 joueurs en ligne.</li>
       <li><b>Chaîne de mots :</b> chacun son tour, un mot du thème qui commence par la dernière lettre du précédent, en 5 secondes. Trop lent ou mot déjà dit : éliminé. 2 à 10 joueurs en ligne.</li>
       <li><b>Les Esprits connectés :</b> par équipes de 2, chacun tape un mot en même temps, puis le mot qui relie les deux précédents, jusqu'à taper le même. L'équipe la plus rapide gagne. 4 à 10 joueurs en ligne.</li>
+      <li><b>La Bombe :</b> chacun son tour, un mot qui contient la syllabe affichée ; la bombe explose au bout d'un temps secret et celui qui la tient perd une vie. 2 à 10 joueurs en ligne.</li>
       <li><b>Dernier debout :</b> un thème (« des choses rouges »…), chacun son tour cite un élément en quelques secondes ; les autres peuvent contester une réponse. Trop lent ou contesté : éliminé. 2 à 10 joueurs en ligne.</li>
       <li><b>L'Imposteur :</b> bluff et déduction, 3 à 8 joueurs en ligne. Une question (réponse en nombre ou en texte libre), et un joueur qui a reçu une autre question sans le savoir.</li>
       <li><b>Battle Bots :</b> combat de tanks en 2D sur terrain destructible, actions simultanées. 1 vs 1, 2 vs 2, chacun pour soi (jusqu'à 6) ou survie contre des bots (1 à 4), en ligne.</li>
@@ -2907,6 +3030,7 @@
 <script src="js/emoji.js?v=61"></script>
 <script src="js/chaine.js?v=61"></script>
 <script src="js/esprits.js?v=61"></script>
+<script src="js/bombe.js?v=61"></script>
 <script src="js/dernier.js?v=61"></script>
 <script src="js/enchere-photos.js?v=61"></script>
 <script src="js/enchere.js?v=61"></script>
