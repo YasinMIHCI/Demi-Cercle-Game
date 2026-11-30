@@ -1270,3 +1270,29 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .bmb-syl{font-family:var(--font-display);font-size:clamp(2.4rem,11vw,3.4rem);color:var(--yellow);letter-spacing:4px;background:#1a1a1a;border:3px solid var(--yellow);border-radius:12px;padding:2px 16px;min-width:3ch;text-align:center;}
 .bmb-live{text-align:center;min-height:1.6em;font-size:1.3rem;margin:4px 0;}
 .bmb-live b,.chn-word b{color:var(--yellow);}
+
+/* ===== LEBAC ===== */
+.lbac-screen{display:none;animation:fadeIn .35s ease;}
+.lbac-screen.active{display:block;}
+#lbacFillBox[hidden],#lbacReviewBox[hidden],#lbacMancheBox[hidden],#lbacStopBtn[hidden],#lbacSkipBtn[hidden],#lbacReadyBtn[hidden]{display:none;}
+.lbac-head{text-align:center;margin:2px 0 8px;}
+.lbac-letter{display:inline-block;font-family:var(--font-display);font-size:clamp(3rem,16vw,4.5rem);line-height:1;color:#111;background:var(--yellow);border-radius:14px;padding:6px 22px;box-shadow:4px 4px 0 var(--red,#E60012);}
+.lbac-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px;}
+@media (max-width:520px){.lbac-fields{grid-template-columns:1fr;}}
+.lbac-field{display:flex;flex-direction:column;gap:3px;margin:0;}
+.lbac-field span{font-size:.85rem;color:var(--yellow);letter-spacing:1px;}
+.lbac-field input{margin:0;}
+#lbacStopBtn:disabled{opacity:.4;cursor:not-allowed;}
+.lbac-cat{border:1px solid #333;border-radius:10px;padding:6px 8px;margin:8px 0;}
+.lbac-cat-title{font-family:var(--font-display);color:var(--yellow);letter-spacing:1px;margin-bottom:4px;}
+.lbac-ans{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid #222;}
+.lbac-ans:first-of-type{border-top:0;}
+.lbac-name{color:#aaa;font-size:.85rem;min-width:4.5em;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lbac-word{flex:1;font-weight:bold;word-break:break-word;}
+.lbac-ans.ok .lbac-word{color:#7cff6e;}
+.lbac-ans.ko .lbac-word{color:#ff6b6b;text-decoration:line-through;}
+.lbac-ans.empty .lbac-word{color:#666;}
+.lbac-contest{background:#1a0b0b;border:1px solid #ff6b6b;color:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;font-size:.85rem;}
+.lbac-contest.on{background:#ff6b6b;color:#111;}
+.lbac-votes{color:#ff6b6b;font-size:.85rem;}
+.lbac-pts{min-width:2.2em;text-align:right;font-family:var(--font-display);color:var(--yellow);}

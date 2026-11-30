@@ -416,7 +416,7 @@ revoke all on public.turn_requests, public.turn_bans, public.turn_state from ano
 do $$
 declare
   jeux text[] := array['demicercle','cameleon','imposteur','loup','garou','classement','quiaecrit',
-                       'crousprison','bots','soiree','emoji','enchere','chaine','esprits','bombe','dernier'];
+                       'crousprison','bots','soiree','emoji','enchere','chaine','esprits','bac','bombe','dernier'];
   extra text[]; liste text;
 begin
   select array_agg(distinct game) into extra from public.stats where game <> all(jeux);

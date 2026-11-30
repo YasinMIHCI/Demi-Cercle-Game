@@ -231,6 +231,7 @@ js/emoji.js       Emoji Quiz
 js/enchere.js     Adjugé, vendu ! (prix d'objets vendus aux enchères)
 js/chaine.js      Chaîne de mots (un mot du thème qui commence par la dernière lettre du précédent)
 js/esprits.js     Les Esprits connectés (deux joueurs convergent vers le même mot)
+js/bac.js         LeBac (petit bac : une lettre, 6 catégories, STOP, correction par vote)
 js/bombe.js       La Bombe (un mot qui contient la syllabe avant l'explosion ; dictionnaire data/mots-fr.txt)
 js/dernier.js     Dernier debout (un thème, chacun son tour, réponses contestables)
 data/mots-fr.txt  La Bombe : dictionnaire (≈ 319 000 mots, sans accents) tiré de la liste « Words » de Loren Brichter (github.com/lorenbrichter/Words), domaine public CC0
