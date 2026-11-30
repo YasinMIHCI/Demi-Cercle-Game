@@ -129,7 +129,7 @@
           order:[], alive:{}, cur:-1, letter:'', used:{}, chain:[], out:[], note:'', words:{},
           deadline:0, timer:null, lastState:null};
   var netRole=null, mySeat=0, myName='', roomCode='', liveForLobby=false;
-  var view={state:null, turnKey:''};
+  var view={state:null, turnKey:'', spyTurn:''};
   var bar=CG.timerBar('chnTimerFill','chnTimerText');
 
   var ui=CG.roomUI('chn', {route:'chaine', code:function(){ return roomCode; },
@@ -226,7 +226,20 @@
     /* déconnecté pendant son tour : éliminé, on passe au suivant */
     if(cs.phase==='turn' && cs.cur===seat) hostEliminate(seat, 'gone');
   }
-  function hostOnGuestMessage(seat, msg){ if(msg.type==='word') hostWord(seat, msg.text); }
+  function hostOnGuestMessage(seat, msg){
+    if(msg.type==='word') hostWord(seat, msg.text);
+    else if(msg.type==='typing') hostTyping(seat, msg.text);
+  }
+  function turnId(){ return cs.chain.length+':'+cs.cur+':'+cs.manche; }
+  /* spectateurs : les éliminés (et ceux arrivés en cours de manche) voient en direct
+     ce que tape le joueur dont c'est le tour ; jamais les joueurs encore en jeu */
+  function hostSpy(msg){
+    cs.players.forEach(function(p,s){ if(p && !cs.alive[s] && isConnected(s)) sendToSeat(s, msg); });
+  }
+  function hostTyping(seat, text){
+    if(cs.phase!=='turn' || seat!==cs.cur) return;
+    hostSpy({type:'c_typing', turnId:turnId(), seat:seat, text:String(text||'').slice(0,60)});
+  }
   function hostBroadcastLobby(){
     broadcast({type:'lobby_update', players:cs.players.slice(), scores:cs.scores.slice(), connected:cs.connected.slice(), live:isLive()});
   }
@@ -235,7 +248,7 @@
     return {type:'c_state', phase:cs.phase, manche:cs.manche, manches:cs.manches, theme:bank.key, themeLabel:bank.label, themeIcon:bank.icon,
       letter:cs.letter, cur:cs.cur, order:cs.order.slice(), alive:cs.alive, chain:cs.chain.slice(-14), chainLen:cs.chain.length,
       out:cs.out.slice(), note:cs.note, ms:Math.max(0, cs.deadline-Date.now()-GRACE_MS), total:cs.turnMs,
-      scores:cs.scores.slice(), players:cs.players.slice(), words:cs.words, turnId:cs.chain.length+':'+cs.cur+':'+cs.manche};
+      scores:cs.scores.slice(), players:cs.players.slice(), words:cs.words, turnId:turnId()};
   }
   function hostPush(){ cs.lastState=stateMsg(); broadcast(cs.lastState); }
   $('chnStartBtn').addEventListener('click',function(){ sfxValidate(); hostStartGame(); });
@@ -290,7 +303,11 @@
     text=String(text||'').slice(0,60);
     var bank=themeOf(cs.bankKey), r=check(bank, cs.used, cs.letter, text);
     if(r.why==='used'){ cs.chain.push({seat:seat, word:r.entry.name, bad:true}); hostEliminate(seat, 'used', r.entry.name); return; }
-    if(!r.ok){ sendToSeat(seat, {type:'c_bad', why:r.why, text:text, letter:cs.letter}); return; }
+    if(!r.ok){
+      sendToSeat(seat, {type:'c_bad', why:r.why, text:text, letter:cs.letter});
+      hostSpy({type:'c_typing', turnId:turnId(), seat:seat, text:'', bad:text});
+      return;
+    }
     cs.used[r.entry.id]=true;
     cs.chain.push({seat:seat, word:r.entry.name});
     cs.words[seat]=(cs.words[seat]||0)+1;
@@ -362,6 +379,7 @@
         break;
       case 'c_state': onState(msg); break;
       case 'c_bad': onBad(msg); break;
+      case 'c_typing': onSpy(msg); break;
       case 'room_closed': net.close(); ui.showLost("L'hôte a fermé la salle."); break;
     }
   }
@@ -396,6 +414,14 @@
     if(m.chainLen>m.chain.length) chain='<span class="chn-more">… '+(m.chainLen-m.chain.length)+' mots</span>'+chain;
     $('chnChain').innerHTML=chain || '<span class="chn-more">La chaîne commence !</span>';
     $('chnNote').textContent=m.note||'';
+    /* spectateur (éliminé ou arrivé en cours de manche) : ce que tape le joueur actif */
+    var watching = m.phase==='turn' && !(m.alive[mySeat]);
+    $('chnSpy').hidden=!watching;
+    if(watching && view.spyTurn!==m.turnId){
+      view.spyTurn=m.turnId;
+      $('chnSpy').innerHTML='👀 <b>'+escapeHtml(m.players[m.cur] ? m.players[m.cur].name : '?')+'</b> réfléchit…';
+      $('chnSpyBad').innerHTML='';
+    }
     var myTurn = m.phase==='turn' && m.cur===mySeat, imOut = m.alive.hasOwnProperty(mySeat) && !m.alive[mySeat];
     if(m.phase==='turn'){
       $('chnLetter').innerHTML='Lettre : <b>'+escapeHtml(m.letter.toUpperCase())+'</b>';
@@ -440,6 +466,31 @@
     });
     $('chnPlayers').innerHTML=html;
   }
+  function onSpy(msg){
+    var m=view.state;
+    if(!m || msg.turnId!==m.turnId || m.alive[mySeat]) return;
+    var who=escapeHtml(m.players[msg.seat] ? m.players[msg.seat].name : '?');
+    if(msg.bad){
+      var b=document.createElement('span'); b.className='emo-wrong'; b.textContent=msg.bad;
+      $('chnSpyBad').insertBefore(b, $('chnSpyBad').firstChild);
+      while($('chnSpyBad').children.length>4) $('chnSpyBad').removeChild($('chnSpyBad').lastChild);
+      return;
+    }
+    $('chnSpy').innerHTML = msg.text ? '👀 <b>'+who+'</b> tape : <span class="chn-spy-text">'+escapeHtml(msg.text)+'</span><span class="chn-caret">▌</span>'
+                                     : '👀 <b>'+who+'</b> réfléchit…';
+  }
+  /* pendant son tour, on envoie ce qu'on tape (au plus toutes les 150 ms) aux spectateurs */
+  var typingTimer=null, typingLast=0;
+  function sendTyping(){
+    typingTimer=null; typingLast=Date.now();
+    var m=view.state; if(!m || m.phase!=='turn' || m.cur!==mySeat) return;
+    var t=$('chnInput').value;
+    if(netRole==='host') hostTyping(0, t); else net.send({type:'typing', text:t});
+  }
+  $('chnInput').addEventListener('input', function(){
+    var m=view.state; if(!m || m.phase!=='turn' || m.cur!==mySeat || typingTimer) return;
+    typingTimer=setTimeout(sendTyping, Math.max(0, 150-(Date.now()-typingLast)));
+  });
   function onBad(msg){
     shake($('chnInput'));
     var t={unknown:'« '+msg.text+' » : pas dans le thème (ou mal écrit)', letter:'« '+msg.text+' » ne commence pas par '+String(msg.letter||'').toUpperCase(), empty:'Tape un mot !'}[msg.why]||'Refusé';
