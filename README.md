@@ -231,6 +231,7 @@ js/emoji.js       Emoji Quiz
 js/enchere.js     Adjugé, vendu ! (prix d'objets vendus aux enchères)
 js/chaine.js      Chaîne de mots (un mot du thème qui commence par la dernière lettre du précédent)
 js/esprits.js     Les Esprits connectés (deux joueurs convergent vers le même mot)
+js/dernier.js     Dernier debout (un thème, chacun son tour, réponses contestables)
 js/crousprison-photos.js  Crous ou Prison ? : liste des photos et crédits
 js/crousprison.js Crous ou Prison ?
 img/cop/          Crous ou Prison ? : les photos

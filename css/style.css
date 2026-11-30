@@ -1248,3 +1248,12 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .esp-watch{border-left:3px solid #2E6FF2;margin:-2px 0 6px 10px;padding:4px 0 4px 8px;}
 .esp-watch .esp-hist-row{justify-content:flex-start;}
 .esp-watch-wait{color:#aaa;font-size:.85rem;margin-top:4px;}
+
+/* ===== DERNIER DEBOUT ===== */
+.ddb-screen{display:none;animation:fadeIn .35s ease;}
+.ddb-screen.active{display:block;}
+.ddb-theme{text-align:center;font-family:var(--font-display);font-size:clamp(1.3rem,6vw,1.9rem);color:var(--yellow);margin:4px 0 6px;}
+.ddb-theme-ico{font-size:1.2em;}
+.ddb-contest{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid #553;background:#1a1608;border-radius:10px;padding:6px 10px;margin:6px 0;}
+.ddb-contest[hidden]{display:none;}
+.ddb-contest b{color:var(--yellow);}

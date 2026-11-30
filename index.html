@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=60">
+<link rel="stylesheet" href="css/style.css?v=61">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=60"></script>
-<script src="js/intro.js?v=60"></script>
+<script src="js/audio.js?v=61"></script>
+<script src="js/intro.js?v=61"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -131,6 +131,13 @@
         <span class="game-pill" title="Nombre de joueurs">👥 4-10</span>
         <p>À deux, tapez chacun un mot… puis le mot qui les relie, jusqu'à penser pareil. L'équipe la plus rapide gagne.</p>
         <button class="btn yellow" id="playEspritsBtn" aria-label="Jouer : Les Esprits connectés"><span>▶ JOUER</span></button>
+      </div>
+      <div class="game-card available" data-min="2" data-max="10">
+        <div class="game-card-icon" aria-hidden="true">🧍</div>
+        <h3>DERNIER DEBOUT</h3>
+        <span class="game-pill" title="Nombre de joueurs">👥 2-10</span>
+        <p>Un thème, chacun son tour : cite un élément avant la fin du chrono. Les autres peuvent contester ta réponse !</p>
+        <button class="btn yellow" id="playDernierBtn" aria-label="Jouer : Dernier debout"><span>▶ JOUER</span></button>
       </div>
       <div class="game-card available" data-min="3" data-max="8">
         <div class="game-card-icon" aria-hidden="true">🕵️</div>
@@ -1199,6 +1206,105 @@
         <div class="btn-row center" style="margin-top:16px;">
           <button class="btn yellow" id="espReplayBtn" style="display:none;"><span>🔁 Rejouer (mêmes joueurs)</span></button>
           <span class="waiting-label" id="espOverWait" style="display:none;">⏳ En attente de l'hôte...</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ================= DERNIER DEBOUT ================= -->
+<div id="view-dernier" class="view">
+  <div class="hub-return-bar">
+    <button class="btn ghost small" id="ddbHubReturnBtn"><span>🏠 Retour au Hub</span></button>
+  </div>
+  <div style="max-width:900px;margin:0 auto;padding:0 16px 60px;">
+    <div class="topbar">
+      <div class="logo-block">
+        <div class="logo"><span>DERNIER <em>DEBOUT</em></span></div>
+        <div class="badge-round" id="ddbRoundBadge" style="display:none;">MANCHE 1</div>
+      </div>
+      <div class="net-status offline" id="ddbNetStatus"><span class="net-dot"></span><span class="net-label">HORS LIGNE</span></div>
+    </div>
+    <div class="net-banner" id="ddbNetBanner" role="status"><span id="ddbNetBannerText"></span></div>
+
+    <section class="ddb-screen active" id="ddb-screen-online">
+      <div class="panel">
+        <h1 class="screen-title">DERNIER DEBOUT</h1>
+        <p class="subtitle">2 à 10 joueurs. Un thème s'affiche : chacun son tour, cite un élément avant la fin du chrono. Une réponse douteuse ? Contestez-la ! Trop lent ou contesté : éliminé.</p>
+        <div class="btn-row"><button class="btn ghost small" id="ddbRulesBtn"><span>📖 Règles du jeu</span></button></div>
+        <label for="ddbName" style="margin-top:16px;">Ton nom</label>
+        <input type="text" id="ddbName" placeholder="Ton pseudo" maxlength="18">
+      </div>
+      <div class="panel">
+        <h2 class="screen-title panel-title">🚪 REJOINDRE UNE SALLE</h2>
+        <label for="ddbJoinCode">Code de la salle</label>
+        <div class="join-row">
+          <input type="text" id="ddbJoinCode" data-enter="ddbJoinRoomBtn" placeholder="Code" maxlength="20" style="text-transform:uppercase;" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
+          <button class="btn yellow" id="ddbJoinRoomBtn"><span>▶ Rejoindre</span></button>
+        </div>
+        <p class="theme-count join-hint">Ou ouvre le lien d'invitation / scanne le QR code de l'hôte.</p>
+      </div>
+      <div class="panel">
+        <h2 class="screen-title panel-title">🔑 CRÉER UNE SALLE</h2>
+        <label>Temps par réponse</label>
+        <div class="format-toggle" id="ddbSpeedToggle">
+          <button class="btn ghost small format-opt" data-ms="5000"><span>5 s</span></button>
+          <button class="btn ghost small format-opt active" data-ms="8000"><span>8 s</span></button>
+          <button class="btn ghost small format-opt" data-ms="12000"><span>12 s</span></button>
+        </div>
+        <label>Nombre de manches</label>
+        <div class="format-toggle" id="ddbMancheToggle">
+          <button class="btn ghost small format-opt" data-manches="1"><span>1</span></button>
+          <button class="btn ghost small format-opt active" data-manches="3"><span>3</span></button>
+          <button class="btn ghost small format-opt" data-manches="5"><span>5</span></button>
+        </div>
+        <label for="ddbHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <input type="text" id="ddbHostCode" data-room-code="ddbCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
+        <div class="btn-row"><button class="btn yellow small" id="ddbCreateRoomBtn"><span>Créer la salle</span></button></div>
+      </div>
+    </section>
+
+    <section class="ddb-screen" id="ddb-screen-lobby">
+      <div class="panel">
+        <span class="back-link" id="ddbBackFromLobby">◀ Quitter la salle</span>
+        <h1 class="screen-title">LOBBY</h1>
+        <div class="room-code-display" id="ddbCodeDisplay">------</div>
+        <div class="btn-row center">
+          <button class="btn ghost small" id="ddbCopyCodeBtn"><span>📋 Copier le code</span></button>
+          <button class="btn ghost small" id="ddbCopyLinkBtn"><span>🔗 Copier le lien</span></button>
+        </div>
+        <div class="cham-player-list" id="ddbPlayerList"></div>
+        <p class="lobby-status" id="ddbLobbyStatus">En attente de joueurs...</p>
+        <div class="btn-row center lobby-start"><button class="btn yellow" id="ddbStartBtn" style="display:none;"><span>🎮 Lancer la partie</span></button></div>
+      </div>
+    </section>
+
+    <section class="ddb-screen" id="ddb-screen-play">
+      <div class="panel">
+        <div class="ddb-theme" id="ddbTheme"></div>
+        <div class="chn-turn" id="ddbTurn"></div>
+        <div class="bots-timer" style="margin-bottom:12px;"><div class="bots-timer-fill" id="ddbTimerFill"></div><span id="ddbTimerText"></span></div>
+        <div class="loup-ask" id="ddbInputBox">
+          <input type="text" id="ddbInput" aria-label="Ta réponse" maxlength="40" placeholder="Prépare ta réponse…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+          <button class="btn yellow small" id="ddbSendBtn"><span>Valider</span></button>
+        </div>
+        <p class="chn-note" id="ddbNote"></p>
+        <div class="ddb-contest" id="ddbContest" hidden></div>
+        <div class="chn-spy" id="ddbSpy" hidden></div>
+        <div class="emo-wrong-list chn-spy-bad" id="ddbSpyBad"></div>
+        <div class="chn-chain" id="ddbChain"></div>
+        <div class="cham-player-list" id="ddbPlayers"></div>
+      </div>
+    </section>
+
+    <section class="ddb-screen" id="ddb-screen-over">
+      <div class="panel">
+        <h1 class="screen-title" style="text-align:center;">🏆 FIN DE LA PARTIE</h1>
+        <div class="end-winner-text" id="ddbWinnerText"></div>
+        <div class="cls-podium" id="ddbFinalList"></div>
+        <div class="btn-row center" style="margin-top:16px;">
+          <button class="btn yellow" id="ddbReplayBtn" style="display:none;"><span>🔁 Rejouer (mêmes joueurs)</span></button>
+          <span class="waiting-label" id="ddbOverWait" style="display:none;">⏳ En attente de l'hôte...</span>
         </div>
       </div>
     </section>
@@ -2479,6 +2585,27 @@
     <div class="btn-row center"><button class="btn yellow" id="espDisconnectBackBtn"><span>◀ Retour au menu</span></button></div>
   </div>
 </div>
+<div class="modal-overlay" id="ddbRulesModal">
+  <div class="modal-box">
+    <button class="modal-close" id="ddbRulesModalClose" aria-label="Fermer">✕</button>
+    <h2 class="screen-title" style="font-size:1.6rem;">RÈGLES — DERNIER DEBOUT</h2>
+    <ol class="rules-list">
+      <li>Un thème est tiré au hasard : « des choses rouges », « des joueurs de foot », « des fromages »… (60 thèmes).</li>
+      <li>Chacun son tour, tape un élément du thème avant la fin du chrono (5, 8 ou 12 secondes, au choix de l'hôte). <b>Trop lent : éliminé.</b></li>
+      <li>Une réponse déjà donnée dans la manche est refusée : retente vite autre chose ! (accents, majuscules, article et pluriel ne comptent pas)</li>
+      <li>Pas de liste officielle : tout le monde peut <b>contester</b> la dernière réponse (bouton ❌) tant que la suivante n'est pas donnée. Si la <b>majorité</b> des autres joueurs (éliminés compris) conteste, son auteur est <b>éliminé</b>.</li>
+      <li><b>Éliminé ?</b> Tu passes spectateur : tu vois en direct ce que tape le joueur dont c'est le tour… et tu peux toujours contester !</li>
+      <li><b>Points</b> : à chaque manche, 1 point par joueur éliminé avant toi ; le dernier debout en gagne un de plus. 1, 3 ou 5 manches.</li>
+    </ol>
+  </div>
+</div>
+<div class="modal-overlay" id="ddbDisconnectModal">
+  <div class="modal-box" style="text-align:center;">
+    <h2 class="screen-title" style="font-size:1.6rem;">⚠ CONNEXION PERDUE</h2>
+    <p class="subtitle" id="ddbDisconnectModalText">La connexion a été interrompue.</p>
+    <div class="btn-row center"><button class="btn yellow" id="ddbDisconnectBackBtn"><span>◀ Retour au menu</span></button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="adjRulesModal">
   <div class="modal-box">
     <button class="modal-close" id="adjRulesModalClose" aria-label="Fermer">✕</button>
@@ -2710,6 +2837,7 @@
       <li><b>Adjugé, vendu ! :</b> de vrais objets fous vendus aux enchères (toilettes en or, carte Pokémon…) : devine leur prix, le plus proche gagne. 2 à 10 joueurs en ligne.</li>
       <li><b>Chaîne de mots :</b> chacun son tour, un mot du thème qui commence par la dernière lettre du précédent, en 5 secondes. Trop lent ou mot déjà dit : éliminé. 2 à 10 joueurs en ligne.</li>
       <li><b>Les Esprits connectés :</b> par équipes de 2, chacun tape un mot en même temps, puis le mot qui relie les deux précédents, jusqu'à taper le même. L'équipe la plus rapide gagne. 4 à 10 joueurs en ligne.</li>
+      <li><b>Dernier debout :</b> un thème (« des choses rouges »…), chacun son tour cite un élément en quelques secondes ; les autres peuvent contester une réponse. Trop lent ou contesté : éliminé. 2 à 10 joueurs en ligne.</li>
       <li><b>L'Imposteur :</b> bluff et déduction, 3 à 8 joueurs en ligne. Une question (réponse en nombre ou en texte libre), et un joueur qui a reçu une autre question sans le savoir.</li>
       <li><b>Battle Bots :</b> combat de tanks en 2D sur terrain destructible, actions simultanées. 1 vs 1, 2 vs 2, chacun pour soi (jusqu'à 6) ou survie contre des bots (1 à 4), en ligne.</li>
       <li><b>Le Loup des mots :</b> questions fermées au Maire pour trouver son mot secret, avec un Loup caché qui sabote et un Voyant à protéger. 4 à 10 joueurs en ligne.</li>
@@ -2767,27 +2895,28 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=60"></script>
-<script src="js/net.js?v=60"></script>
-<script src="js/demicercle.js?v=60"></script>
-<script src="js/cameleon.js?v=60"></script>
-<script src="js/imposteur.js?v=60"></script>
-<script src="js/loup.js?v=60"></script>
-<script src="js/garou.js?v=60"></script>
-<script src="js/classement.js?v=60"></script>
-<script src="js/quiaecrit.js?v=60"></script>
-<script src="js/emoji.js?v=60"></script>
-<script src="js/chaine.js?v=60"></script>
-<script src="js/esprits.js?v=60"></script>
-<script src="js/enchere-photos.js?v=60"></script>
-<script src="js/enchere.js?v=60"></script>
-<script src="js/crousprison-photos.js?v=60"></script>
-<script src="js/crousprison.js?v=60"></script>
-<script src="js/bots-maps.js?v=60"></script>
-<script src="js/bots.js?v=60"></script>
-<script src="js/pwa.js?v=60"></script>
-<script src="js/party.js?v=60"></script>
-<script src="js/account.js?v=60"></script>
-<script src="js/hub.js?v=60"></script>
+<script src="js/common.js?v=61"></script>
+<script src="js/net.js?v=61"></script>
+<script src="js/demicercle.js?v=61"></script>
+<script src="js/cameleon.js?v=61"></script>
+<script src="js/imposteur.js?v=61"></script>
+<script src="js/loup.js?v=61"></script>
+<script src="js/garou.js?v=61"></script>
+<script src="js/classement.js?v=61"></script>
+<script src="js/quiaecrit.js?v=61"></script>
+<script src="js/emoji.js?v=61"></script>
+<script src="js/chaine.js?v=61"></script>
+<script src="js/esprits.js?v=61"></script>
+<script src="js/dernier.js?v=61"></script>
+<script src="js/enchere-photos.js?v=61"></script>
+<script src="js/enchere.js?v=61"></script>
+<script src="js/crousprison-photos.js?v=61"></script>
+<script src="js/crousprison.js?v=61"></script>
+<script src="js/bots-maps.js?v=61"></script>
+<script src="js/bots.js?v=61"></script>
+<script src="js/pwa.js?v=61"></script>
+<script src="js/party.js?v=61"></script>
+<script src="js/account.js?v=61"></script>
+<script src="js/hub.js?v=61"></script>
 </body>
 </html>
