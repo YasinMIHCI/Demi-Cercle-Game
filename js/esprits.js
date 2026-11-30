@@ -135,14 +135,17 @@
     broadcast({type:'lobby_update', players:xs.players.slice(), scores:xs.scores.slice(), connected:xs.connected.slice(), live:isLive()});
   }
   function teamName(t){ return t.seats.map(pname).join(' & '); }
+  /* withWords : mots déjà dévoilés et qui a validé l'essai en cours (jamais le mot en cours lui-même) */
   function teamSummary(t, withWords){
     return {seats:t.seats.slice(), round:t.round, done:t.done, failed:t.failed, rounds:t.rounds, time:t.time,
-      hist: withWords ? t.hist : null};
+      hist: withWords ? t.hist : null,
+      ready: withWords ? t.seats.map(function(s){ return t.cur.hasOwnProperty(s); }) : null};
   }
   /* ce que voit chaque place : les mots de son équipe déjà dévoilés, jamais ceux en cours des autres */
   function viewFor(seat){
     var ti=xs.seatTeam.hasOwnProperty(seat) ? xs.seatTeam[seat] : -1, t=xs.teams[ti];
-    var reveal = xs.phase!=='play';
+    /* spectateur : équipe déjà connectée (ou ratée), ou joueur arrivé en cours de manche */
+    var reveal = xs.phase!=='play' || !t || t.over;
     var out={type:'e_state', phase:xs.phase, manche:xs.manche, manches:xs.manches, maxRounds:MAX_ROUNDS,
       players:xs.players.slice(), scores:xs.scores.slice(), myTeam:ti,
       teams:xs.teams.map(function(x){ return teamSummary(x, reveal); }), results:xs.results};
@@ -333,7 +336,7 @@
     if(!t){
       $('espTeamName').textContent='👀 Tu regardes cette manche';
       $('espPrompt').textContent='Tu joues dès la prochaine manche.';
-      $('espHist').innerHTML=''; $('espInputBox').hidden=true; $('espMine').textContent=''; bar.stop();
+      $('espHist').innerHTML=''; $('espInputBox').hidden=true; $('espMine').textContent=''; bar.stop(); $('espTimerFill').parentNode.style.display='none';
     } else {
       $('espTeamName').textContent='🧠 Ton équipe : '+names(m, t.seats);
       var last=t.hist[t.hist.length-1];
@@ -354,6 +357,7 @@
         $('espMine').innerHTML='✅ Ton mot : <b>'+escapeHtml(t.mine)+'</b>'+(wait.length ? ' — on attend '+escapeHtml(wait.join(' & '))+'…' : '');
       } else $('espMine').textContent='';
       if(!t.done && !t.failed){ bar.start(t.ms, t.total); } else { bar.stop(); $('espTimerText').textContent=''; $('espTimerFill').style.width='0%'; }
+      $('espTimerFill').parentNode.style.display = (t.done || t.failed) ? 'none' : '';
       var rk=m.manche+':'+t.round+':'+t.hist.length;
       if(view.roundKey!==rk){
         var prevKey=view.roundKey; view.roundKey=rk;
@@ -367,12 +371,18 @@
     m.teams.forEach(function(x, i){
       var tag = x.done ? '✅ en '+x.rounds+' essai'+(x.rounds>1?'s':'') : x.failed ? '😵 raté' : '🤔 essai '+x.round;
       html+='<div class="esp-team-row'+(i===m.myTeam?' me':'')+'"><span>'+x.seats.map(function(s){ return CG.playerDot(pcolor(s)); }).join('')+' '+escapeHtml(names(m, x.seats))+'</span><span class="cham-vote-count">'+tag+'</span></div>';
+      /* spectateur : on suit la chaîne des autres équipes en direct */
+      if(x.hist && i!==m.myTeam){
+        var wait = !x.done && !x.failed && x.ready ? x.seats.map(function(s,k){ return (m.players[s]?m.players[s].name:'?')+(x.ready[k]?' ✅':' ✍️'); }).join(' · ') : '';
+        html+='<div class="esp-watch">'+(x.hist.length ? histHtml(x.hist, m) : '<span class="chn-more">Premier essai en cours…</span>')+(wait ? '<div class="esp-watch-wait">Essai '+x.round+' : '+escapeHtml(wait)+'</div>' : '')+'</div>';
+      }
     });
     $('espTeams').innerHTML=html;
     if(!document.querySelector('#esp-screen-play.active')) ui.goto('play');
   }
   function renderBetween(m){
     bar.stop(); $('espTimerText').textContent=''; $('espTimerFill').style.width='0%';
+    $('espTimerFill').parentNode.style.display='none';
     $('espInputBox').hidden=true; $('espMine').textContent=''; $('espNote').textContent='';
     $('espTeamName').textContent='🏁 Fin de la manche '+m.manche;
     $('espPrompt').textContent='Manche suivante dans quelques secondes (nouvelles équipes)…';

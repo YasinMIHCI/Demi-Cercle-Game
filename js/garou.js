@@ -34,7 +34,7 @@
     opts:{day:180, witch:true, hunter:true},
     phase:'lobby', gameSeats:[], roles:{}, alive:{}, dayNum:1,
     wolfPicks:{}, seerDone:false, seerSeen:{}, potions:{life:true, death:true},
-    victim:-1, witchSave:false, witchKill:-1, witchReal:false,
+    victim:-1, witchSave:false, witchKill:-1, witchReal:false, seerTarget:-1,
     votes:{}, hunterSeat:-1, hunterUsed:false, afterHunter:'day',
     news:[], log:[], winner:null, deadline:0, total:1, timer:null, dayEndTimer:null
   };
@@ -182,6 +182,13 @@
       winner:gs.winner};
     if(role==='loup' && alive) out.wolfPicks = gs.phase==='night' ? gs.wolfPicks : {};
     if(role==='voyante'){ out.seerDone=gs.seerDone; out.seerSeen=gs.seerSeen; }
+    /* mort(e) en cours de partie : spectateur, voit aussi les actions secrètes de la nuit
+       (pas les joueurs arrivés en cours de partie, qui pourraient souffler aux vivants) */
+    if(mine && !alive && !over && (gs.phase==='night' || gs.phase==='witch')){
+      out.spect={wolfPicks:gs.wolfPicks, seerAlive:aliveWith('voyante').length>0, seerTarget:gs.seerTarget,
+        witchAlive:!!gs.witchReal, victim: gs.phase==='witch' ? gs.victim : -1,
+        saved: gs.phase==='witch' && gs.witchSave, kill: gs.phase==='witch' ? gs.witchKill : -1};
+    }
     if(role==='sorciere'){
       out.potions=gs.potions;
       if(alive && gs.phase==='witch' && gs.witchReal) out.witch={victim:gs.victim, saved:gs.witchSave, kill:gs.witchKill};
@@ -234,7 +241,7 @@
   }
   function hostStartNight(){
     gs.phase='night';
-    gs.wolfPicks={}; gs.seerDone=false; gs.victim=-1; gs.witchSave=false; gs.witchKill=-1; gs.witchReal=false;
+    gs.wolfPicks={}; gs.seerDone=false; gs.seerTarget=-1; gs.victim=-1; gs.witchSave=false; gs.witchKill=-1; gs.witchReal=false;
     gs.news=['🌙 Nuit '+gs.dayNum+' : le village s’endort…'];
     setDeadline(NIGHT_MS, hostEndNight);
     hostPush();
@@ -375,7 +382,7 @@
         gs.wolfPicks[seat]=t; hostPush(); hostNightCheck(); break;
       case 'seer':
         if(gs.phase!=='night' || role!=='voyante' || gs.seerDone || !tAlive || t===seat) return;
-        gs.seerSeen[t]=gs.roles[t]; gs.seerDone=true; hostPush(); hostNightCheck(); break;
+        gs.seerSeen[t]=gs.roles[t]; gs.seerDone=true; gs.seerTarget=t; hostPush(); hostNightCheck(); break;
       case 'witch_save':
         if(gs.phase!=='witch' || !gs.witchReal || role!=='sorciere' || !gs.potions.life || gs.victim<0) return;
         gs.potions.life=false; gs.witchSave=true; hostWitchMaybeDone(); break;
@@ -570,6 +577,26 @@
         var tag = who.length ? '<span class="imp-tag">🗳 '+who.length+' : '+escapeHtml(who.join(', '))+'</span>' : '';
         listHtml+=row(s, roleTag(s)+tag+(mine && s!==mySeat ? targetBtn('vote', s, myVote===s?'✔ Mon vote':'Voter', myVote===s) : ''));
       });
+    } else if(v.spect && (v.phase==='night' || v.phase==='witch')){
+      /* mort(e) : on regarde les écrans de la nuit */
+      var sp=v.spect, nm=function(s){ return '<b>'+escapeHtml(v.players[s] ? v.players[s].name : '?')+'</b>'; };
+      title='👻 Spectateur : tu vois toute la nuit';
+      var lines=[];
+      if(v.phase==='night'){
+        var wp=sp.wolfPicks||{}, wk=Object.keys(wp);
+        lines.push('🐺 Loups : '+(wk.length ? wk.map(function(w){ return nm(Number(w))+' → '+nm(Number(wp[w])); }).join(', ') : 'ils hésitent…'));
+        if(sp.seerAlive) lines.push('🔮 Voyante : '+(sp.seerTarget>=0 ? 'elle sonde '+nm(sp.seerTarget)+' ('+roleLabel(v.roles[sp.seerTarget])+')' : 'elle choisit…'));
+      } else {
+        lines.push('🐺 Les loups ont attaqué '+(sp.victim>=0 ? nm(sp.victim) : 'personne')+'.');
+        if(sp.witchAlive) lines.push('🧪 Sorcière : '+(sp.saved ? '💚 elle sauve la victime' : 'pas de potion de vie')+(sp.kill>=0 ? ' · ☠️ elle empoisonne '+nm(sp.kill) : '')+'…');
+      }
+      hint=lines.join('<br>')+'<p class="theme-count" style="margin:8px 0 0;">Chut 🤫 : les morts ne parlent pas !</p>';
+      var picksBy={};
+      Object.keys(sp.wolfPicks||{}).forEach(function(w){ var t=Number(sp.wolfPicks[w]); (picksBy[t]=picksBy[t]||[]).push(v.players[w].name); });
+      aliveList.forEach(function(s){
+        var tag = v.phase==='night' && picksBy[s] ? '<span class="imp-tag">🐺 '+escapeHtml(picksBy[s].join(', '))+'</span>' : '';
+        listHtml+=row(s, roleTag(s)+tag);
+      });
     } else {
       /* rien à faire : la nuit ne dit pas qui agit */
       if(v.phase==='hunter'){ title='🏹 Le Chasseur riposte…'; hint=escapeHtml(v.players[v.hunter] ? v.players[v.hunter].name : '?')+' choisit qui il emporte avec lui.'; }
@@ -635,6 +662,9 @@
       gotoScreen('online');
       $('garouJoinCode').value=CG.cleanRoomCode(decodeURIComponent(code));
     }
+    ,/* exposé pour les tests */
+    _state:function(){ return netRole==='host' ? gs : null; },
+    _push:function(){ if(netRole==='host') hostPush(); }
   };
   CG.lobbyChat(net, $('garouPlayerList'), 'garouName');
 })();

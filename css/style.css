@@ -1239,3 +1239,12 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .esp-res-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;}
 .esp-team-row>span:first-child{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
 .esp-team-row .cham-player-dot{display:inline-block;width:14px;height:14px;}
+.chn-spy{text-align:center;background:#0d1a2b;border:1px dashed #2E6FF2;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:1.05rem;}
+.chn-spy[hidden]{display:none;}
+.chn-spy-text{color:var(--yellow);font-weight:bold;letter-spacing:1px;}
+.chn-caret{color:var(--yellow);animation:chnBlink 1s steps(1) infinite;}
+@keyframes chnBlink{50%{opacity:0;}}
+.chn-spy-bad{justify-content:center;}
+.esp-watch{border-left:3px solid #2E6FF2;margin:-2px 0 6px 10px;padding:4px 0 4px 8px;}
+.esp-watch .esp-hist-row{justify-content:flex-start;}
+.esp-watch-wait{color:#aaa;font-size:.85rem;margin-top:4px;}
