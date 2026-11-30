@@ -1245,3 +1245,6 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .chn-caret{color:var(--yellow);animation:chnBlink 1s steps(1) infinite;}
 @keyframes chnBlink{50%{opacity:0;}}
 .chn-spy-bad{justify-content:center;}
+.esp-watch{border-left:3px solid #2E6FF2;margin:-2px 0 6px 10px;padding:4px 0 4px 8px;}
+.esp-watch .esp-hist-row{justify-content:flex-start;}
+.esp-watch-wait{color:#aaa;font-size:.85rem;margin-top:4px;}
