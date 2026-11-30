@@ -132,6 +132,13 @@
         <p>À deux, tapez chacun un mot… puis le mot qui les relie, jusqu'à penser pareil. L'équipe la plus rapide gagne.</p>
         <button class="btn yellow" id="playEspritsBtn" aria-label="Jouer : Les Esprits connectés"><span>▶ JOUER</span></button>
       </div>
+      <div class="game-card available" data-min="3" data-max="10">
+        <div class="game-card-icon" aria-hidden="true">📖</div>
+        <h3>LE FAUX MOT</h3>
+        <span class="game-pill" title="Nombre de joueurs">👥 3-10</span>
+        <p>Un vrai mot rare du dictionnaire : invente une fausse définition, puis trouve la vraie parmi celles des autres.</p>
+        <button class="btn yellow" id="playFauxmotBtn" aria-label="Jouer : Le Faux Mot"><span>▶ JOUER</span></button>
+      </div>
       <div class="game-card available" data-min="2" data-max="10">
         <div class="game-card-icon" aria-hidden="true">📝</div>
         <h3>LEBAC</h3>
@@ -1525,6 +1532,103 @@
   </div>
 </div>
 
+<!-- ================= LE FAUX MOT ================= -->
+<div id="view-fauxmot" class="view">
+  <div class="hub-return-bar">
+    <button class="btn ghost small" id="fxmHubReturnBtn"><span>🏠 Retour au Hub</span></button>
+  </div>
+  <div style="max-width:900px;margin:0 auto;padding:0 16px 60px;">
+    <div class="topbar">
+      <div class="logo-block">
+        <div class="logo"><span>LE FAUX <em>MOT</em></span></div>
+        <div class="badge-round" id="fxmRoundBadge" style="display:none;">MANCHE 1</div>
+      </div>
+      <div class="net-status offline" id="fxmNetStatus"><span class="net-dot"></span><span class="net-label">HORS LIGNE</span></div>
+    </div>
+    <div class="net-banner" id="fxmNetBanner" role="status"><span id="fxmNetBannerText"></span></div>
+
+    <section class="fxm-screen active" id="fxm-screen-online">
+      <div class="panel">
+        <h1 class="screen-title">LE FAUX MOT</h1>
+        <p class="subtitle">3 à 10 joueurs. Un vrai mot rare s'affiche : invente une fausse définition crédible, puis devine la vraie parmi toutes celles des joueurs.</p>
+        <div class="btn-row"><button class="btn ghost small" id="fxmRulesBtn"><span>📖 Règles du jeu</span></button></div>
+        <label for="fxmName" style="margin-top:16px;">Ton nom</label>
+        <input type="text" id="fxmName" placeholder="Ton pseudo" maxlength="18">
+      </div>
+      <div class="panel">
+        <h2 class="screen-title panel-title">🚪 REJOINDRE UNE SALLE</h2>
+        <label for="fxmJoinCode">Code de la salle</label>
+        <div class="join-row">
+          <input type="text" id="fxmJoinCode" data-enter="fxmJoinRoomBtn" placeholder="Code" maxlength="20" style="text-transform:uppercase;" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
+          <button class="btn yellow" id="fxmJoinRoomBtn"><span>▶ Rejoindre</span></button>
+        </div>
+        <p class="theme-count join-hint">Ou ouvre le lien d'invitation / scanne le QR code de l'hôte.</p>
+      </div>
+      <div class="panel">
+        <h2 class="screen-title panel-title">🔑 CRÉER UNE SALLE</h2>
+        <label>Nombre de mots</label>
+        <div class="format-toggle" id="fxmCountToggle">
+          <button class="btn ghost small format-opt active" data-count="5"><span>5</span></button>
+          <button class="btn ghost small format-opt" data-count="8"><span>8</span></button>
+          <button class="btn ghost small format-opt" data-count="10"><span>10</span></button>
+        </div>
+        <label for="fxmHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <input type="text" id="fxmHostCode" data-room-code="fxmCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
+        <div class="btn-row"><button class="btn yellow small" id="fxmCreateRoomBtn"><span>Créer la salle</span></button></div>
+      </div>
+    </section>
+
+    <section class="fxm-screen" id="fxm-screen-lobby">
+      <div class="panel">
+        <span class="back-link" id="fxmBackFromLobby">◀ Quitter la salle</span>
+        <h1 class="screen-title">LOBBY</h1>
+        <div class="room-code-display" id="fxmCodeDisplay">------</div>
+        <div class="btn-row center">
+          <button class="btn ghost small" id="fxmCopyCodeBtn"><span>📋 Copier le code</span></button>
+          <button class="btn ghost small" id="fxmCopyLinkBtn"><span>🔗 Copier le lien</span></button>
+        </div>
+        <div class="cham-player-list" id="fxmPlayerList"></div>
+        <p class="lobby-status" id="fxmLobbyStatus">En attente de joueurs...</p>
+        <div class="btn-row center lobby-start"><button class="btn yellow" id="fxmStartBtn" style="display:none;"><span>🎮 Lancer la partie</span></button></div>
+      </div>
+    </section>
+
+    <section class="fxm-screen" id="fxm-screen-play">
+      <div class="panel">
+        <div class="emo-cat">📖 LE MOT</div>
+        <div class="fxm-word" id="fxmWord"></div>
+        <div class="bots-timer" style="margin-bottom:12px;"><div class="bots-timer-fill" id="fxmTimerFill"></div><span id="fxmTimerText"></span></div>
+        <div id="fxmWriteBox">
+          <p class="esp-prompt" id="fxmHint"></p>
+          <div class="loup-ask" id="fxmInputBox">
+            <input type="text" id="fxmInput" aria-label="Ta fausse définition" maxlength="120" placeholder="Ta fausse définition…" autocomplete="off" enterkeyhint="send">
+            <button class="btn yellow small" id="fxmSendBtn"><span>Valider</span></button>
+          </div>
+          <p class="emo-mine" id="fxmMine"></p>
+          <div class="cham-player-list" id="fxmProgress"></div>
+        </div>
+        <div id="fxmVoteBox" hidden>
+          <p class="esp-prompt" id="fxmVoteHint"></p>
+          <div class="fxm-defs" id="fxmDefs"></div>
+          <div class="cham-player-list" id="fxmScores"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fxm-screen" id="fxm-screen-over">
+      <div class="panel">
+        <h1 class="screen-title" style="text-align:center;">🏆 FIN DE LA PARTIE</h1>
+        <div class="end-winner-text" id="fxmWinnerText"></div>
+        <div class="cls-podium" id="fxmFinalList"></div>
+        <div class="btn-row center" style="margin-top:16px;">
+          <button class="btn yellow" id="fxmReplayBtn" style="display:none;"><span>🔁 Rejouer (mêmes joueurs)</span></button>
+          <span class="waiting-label" id="fxmOverWait" style="display:none;">⏳ En attente de l'hôte...</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
 <!-- ================= QUI A ÉCRIT ÇA ? ================= -->
 <div id="view-quiaecrit" class="view">
   <div class="hub-return-bar">
@@ -2861,6 +2965,26 @@
     <div class="btn-row center"><button class="btn yellow" id="lbacDisconnectBackBtn"><span>◀ Retour au menu</span></button></div>
   </div>
 </div>
+<div class="modal-overlay" id="fxmRulesModal">
+  <div class="modal-box">
+    <button class="modal-close" id="fxmRulesModalClose" aria-label="Fermer">✕</button>
+    <h2 class="screen-title" style="font-size:1.6rem;">RÈGLES — LE FAUX MOT</h2>
+    <ol class="rules-list">
+      <li>Un <b>vrai mot</b> rare de la langue française s'affiche (« callipyge », « pandiculation »…).</li>
+      <li>Chacun invente une <b>fausse définition</b>, la plus crédible possible, pour piéger les autres (75 secondes).</li>
+      <li>Toutes les définitions s'affichent, mélangées avec la vraie et mises en forme pareil, sans nom. Vote pour celle que tu crois <b>vraie</b> (pas la tienne !).</li>
+      <li><b>Points</b> : +2 si tu trouves la vraie définition, +1 pour chaque joueur qui vote pour ta définition inventée. Bonus +3 si tu écris la vraie définition sans le savoir !</li>
+      <li>5, 8 ou 10 mots par partie. Le plus gros score gagne.</li>
+    </ol>
+  </div>
+</div>
+<div class="modal-overlay" id="fxmDisconnectModal">
+  <div class="modal-box" style="text-align:center;">
+    <h2 class="screen-title" style="font-size:1.6rem;">⚠ CONNEXION PERDUE</h2>
+    <p class="subtitle" id="fxmDisconnectModalText">La connexion a été interrompue.</p>
+    <div class="btn-row center"><button class="btn yellow" id="fxmDisconnectBackBtn"><span>◀ Retour au menu</span></button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="adjRulesModal">
   <div class="modal-box">
     <button class="modal-close" id="adjRulesModalClose" aria-label="Fermer">✕</button>
@@ -3092,6 +3216,7 @@
       <li><b>Adjugé, vendu ! :</b> de vrais objets fous vendus aux enchères (toilettes en or, carte Pokémon…) : devine leur prix, le plus proche gagne. 2 à 10 joueurs en ligne.</li>
       <li><b>Chaîne de mots :</b> chacun son tour, un mot du thème qui commence par la dernière lettre du précédent, en 5 secondes. Trop lent ou mot déjà dit : éliminé. 2 à 10 joueurs en ligne.</li>
       <li><b>Les Esprits connectés :</b> par équipes de 2, chacun tape un mot en même temps, puis le mot qui relie les deux précédents, jusqu'à taper le même. L'équipe la plus rapide gagne. 4 à 10 joueurs en ligne.</li>
+      <li><b>Le Faux Mot :</b> un vrai mot rare s'affiche, chacun invente une fausse définition, puis tout le monde vote pour celle qu'il croit vraie. 3 à 10 joueurs en ligne.</li>
       <li><b>LeBac :</b> le petit bac en ligne : une lettre, 6 catégories (pays, animal, métier, prénom, marque, végétaux), STOP, puis correction par vote. Modes 1 lettre ou toutes les lettres. 2 à 10 joueurs en ligne.</li>
       <li><b>La Bombe :</b> chacun son tour, un mot qui contient la syllabe affichée ; la bombe explose au bout d'un temps secret et celui qui la tient perd une vie. 2 à 10 joueurs en ligne.</li>
       <li><b>Dernier debout :</b> un thème (« des choses rouges »…), chacun son tour cite un élément en quelques secondes ; les autres peuvent contester une réponse. Trop lent ou contesté : éliminé. 2 à 10 joueurs en ligne.</li>
@@ -3164,6 +3289,7 @@
 <script src="js/emoji.js?v=61"></script>
 <script src="js/chaine.js?v=61"></script>
 <script src="js/esprits.js?v=61"></script>
+<script src="js/fauxmot.js?v=61"></script>
 <script src="js/bac.js?v=61"></script>
 <script src="js/bombe.js?v=61"></script>
 <script src="js/dernier.js?v=61"></script>

@@ -1296,3 +1296,18 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .lbac-contest.on{background:#ff6b6b;color:#111;}
 .lbac-votes{color:#ff6b6b;font-size:.85rem;}
 .lbac-pts{min-width:2.2em;text-align:right;font-family:var(--font-display);color:var(--yellow);}
+
+/* ===== LE FAUX MOT ===== */
+.fxm-screen{display:none;animation:fadeIn .35s ease;}
+.fxm-screen.active{display:block;}
+#fxmWriteBox[hidden],#fxmVoteBox[hidden],#fxmInputBox[hidden]{display:none;}
+.fxm-word{text-align:center;font-family:var(--font-display);font-size:clamp(2rem,10vw,3rem);color:var(--yellow);letter-spacing:2px;margin:4px 0 10px;word-break:break-word;}
+.fxm-defs{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;}
+.fxm-def{border:1px solid #333;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;}
+.fxm-def .btn{align-self:flex-end;}
+.fxm-def.mine{opacity:.6;}
+.fxm-def.chosen{border-color:var(--yellow);}
+.fxm-def.real{border:2px solid #7cff6e;background:#0f2410;}
+.fxm-def-text b{color:var(--yellow);}
+.fxm-tag{align-self:flex-end;font-size:.8rem;color:#aaa;}
+.fxm-who{font-size:.85rem;color:#ccc;}
