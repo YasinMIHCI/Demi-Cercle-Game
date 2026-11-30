@@ -373,26 +373,6 @@ revoke execute on function public.unlock_achievement(text) from public, anon;
 grant  execute on function public.unlock_achievement(text) to authenticated;
 
 -- =====================================================================
--- Emoji Quiz : ajouter le jeu aux listes autorisées (relançable sans risque)
--- =====================================================================
-alter table public.stats drop constraint if exists stats_game_check;
-alter table public.stats add constraint stats_game_check check (game in
-  ('demicercle','cameleon','imposteur','loup','classement','quiaecrit','crousprison','bots','soiree','emoji'));
-alter table public.room_invites drop constraint if exists room_invites_route_check;
-alter table public.room_invites add constraint room_invites_route_check check (route in
-  ('demicercle','cameleon','imposteur','loup','classement','quiaecrit','crousprison','bots','soiree','emoji'));
-
--- =====================================================================
--- Les Loups-Garous : ajouter le jeu aux listes autorisées (relançable sans risque)
--- =====================================================================
-alter table public.stats drop constraint if exists stats_game_check;
-alter table public.stats add constraint stats_game_check check (game in
-  ('demicercle','cameleon','imposteur','loup','garou','classement','quiaecrit','crousprison','bots','soiree','emoji'));
-alter table public.room_invites drop constraint if exists room_invites_route_check;
-alter table public.room_invites add constraint room_invites_route_check check (route in
-  ('demicercle','cameleon','imposteur','loup','garou','classement','quiaecrit','crousprison','bots','soiree','emoji'));
-
--- =====================================================================
 -- Relais TURN (fonction Edge « turn-credentials ») : limites et blocages (relançable sans risque)
 -- Seule la fonction (clé service) lit et écrit ces tables : aucune politique, aucun droit pour le site.
 -- =====================================================================
@@ -430,11 +410,24 @@ alter table public.turn_state    enable row level security;
 revoke all on public.turn_requests, public.turn_bans, public.turn_state from anon, authenticated;
 
 -- =====================================================================
--- Nouveaux jeux (Adjugé, vendu !, Chaîne de mots, Esprits connectés) : listes autorisées (relançable sans risque)
+-- Liste des jeux autorisés (relançable sans risque). Les valeurs déjà présentes dans
+-- les tables sont gardées (et signalées), pour que la contrainte passe toujours.
 -- =====================================================================
-alter table public.stats drop constraint if exists stats_game_check;
-alter table public.stats add constraint stats_game_check check (game in
-  ('demicercle','cameleon','imposteur','loup','garou','classement','quiaecrit','crousprison','bots','soiree','emoji','enchere','chaine','esprits'));
-alter table public.room_invites drop constraint if exists room_invites_route_check;
-alter table public.room_invites add constraint room_invites_route_check check (route in
-  ('demicercle','cameleon','imposteur','loup','garou','classement','quiaecrit','crousprison','bots','soiree','emoji','enchere','chaine','esprits'));
+do $$
+declare
+  jeux text[] := array['demicercle','cameleon','imposteur','loup','garou','classement','quiaecrit',
+                       'crousprison','bots','soiree','emoji','enchere','chaine','esprits'];
+  extra text[]; liste text;
+begin
+  select array_agg(distinct game) into extra from public.stats where game <> all(jeux);
+  if extra is not null then raise notice 'stats : jeux inconnus gardés : %', extra; end if;
+  select string_agg(quote_literal(g), ',') into liste from (select unnest(jeux || coalesce(extra, '{}')) g) x;
+  alter table public.stats drop constraint if exists stats_game_check;
+  execute format('alter table public.stats add constraint stats_game_check check (game in (%s))', liste);
+
+  select array_agg(distinct route) into extra from public.room_invites where route <> all(jeux);
+  if extra is not null then raise notice 'room_invites : routes inconnues gardées : %', extra; end if;
+  select string_agg(quote_literal(g), ',') into liste from (select unnest(jeux || coalesce(extra, '{}')) g) x;
+  alter table public.room_invites drop constraint if exists room_invites_route_check;
+  execute format('alter table public.room_invites add constraint room_invites_route_check check (route in (%s))', liste);
+end $$;
