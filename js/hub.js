@@ -29,10 +29,10 @@
   }
 
   /* musique de fond selon l'écran (js/audio.js) */
-  var MUSIC={hub:'lounge', bots:'riot', demicercle:'heist', cameleon:'heist', imposteur:'heist', loup:'heist', garou:'heist', classement:'heist', quiaecrit:'heist', crousprison:'riot', soiree:'heist', emoji:'heist', enchere:'heist', chaine:'riot', esprits:'heist'};
+  var MUSIC={hub:'lounge', bots:'riot', demicercle:'heist', cameleon:'heist', imposteur:'heist', loup:'heist', garou:'heist', classement:'heist', quiaecrit:'heist', crousprison:'riot', soiree:'heist', emoji:'heist', enchere:'heist', chaine:'riot', esprits:'heist', fauxmot:'heist', bac:'heist', bombe:'riot', dernier:'heist'};
   /* quitte proprement les salles en cours ; un jeu qui n'a pas pu se charger ne doit pas bloquer les autres */
   function resetGames(){
-    ['demicercle','cameleon','imposteur','bots','loup','garou','classement','quiaecrit','crousprison','emoji','enchere','chaine','esprits'].forEach(function(k){
+    ['demicercle','cameleon','imposteur','bots','loup','garou','classement','quiaecrit','crousprison','emoji','enchere','chaine','esprits','fauxmot','bac','bombe','dernier'].forEach(function(k){
       try{ if(CG[k]) CG[k].reset(); }catch(e){}
     });
   }
@@ -80,6 +80,19 @@
     } else if(r.route==='esprits'){
       showView('esprits');
       if(isInitial && r.query.room) CG.esprits.enterJoinFlow(r.query.room);
+    } else if(r.route==='dernier'){
+      showView('dernier');
+      if(isInitial && r.query.room) CG.dernier.enterJoinFlow(r.query.room);
+    } else if(r.route==='bombe'){
+      showView('bombe');
+      try{ CG.bombe.load(); }catch(e){}
+      if(isInitial && r.query.room) CG.bombe.enterJoinFlow(r.query.room);
+    } else if(r.route==='bac'){
+      showView('bac');
+      if(isInitial && r.query.room) CG.bac.enterJoinFlow(r.query.room);
+    } else if(r.route==='fauxmot'){
+      showView('fauxmot');
+      if(isInitial && r.query.room) CG.fauxmot.enterJoinFlow(r.query.room);
     } else if(r.route==='imposteur'){
       showView('imposteur');
       if(isInitial && r.query.room) CG.imposteur.enterJoinFlow(r.query.room);
@@ -97,7 +110,7 @@
      dernière partie), on rejoint la salle directement, sans autre clic. */
   var AUTOJOIN={demicercle:['onlineName','joinRoomBtn'], cameleon:['chamName','chamJoinRoomBtn'], imposteur:['impName','impJoinRoomBtn'],
     loup:['loupName','loupJoinRoomBtn'], garou:['garouName','garouJoinRoomBtn'], classement:['clsName','clsJoinRoomBtn'], quiaecrit:['qaeName','qaeJoinRoomBtn'],
-    crousprison:['copName','copJoinRoomBtn'], bots:['botsName','botsJoinRoomBtn'], soiree:['partyName','partyJoinRoomBtn'], emoji:['emoName','emoJoinRoomBtn'], enchere:['adjName','adjJoinRoomBtn'], chaine:['chnName','chnJoinRoomBtn'], esprits:['espName','espJoinRoomBtn']};
+    crousprison:['copName','copJoinRoomBtn'], bots:['botsName','botsJoinRoomBtn'], soiree:['partyName','partyJoinRoomBtn'], emoji:['emoName','emoJoinRoomBtn'], enchere:['adjName','adjJoinRoomBtn'], chaine:['chnName','chnJoinRoomBtn'], esprits:['espName','espJoinRoomBtn'], fauxmot:['fxmName','fxmJoinRoomBtn'], bac:['lbacName','lbacJoinRoomBtn'], bombe:['bmbName','bmbJoinRoomBtn'], dernier:['ddbName','ddbJoinRoomBtn']};
   function autoJoin(route){
     var a=AUTOJOIN[route]; if(!a) return;
     setTimeout(function(){
@@ -122,6 +135,10 @@
   $('playEnchereBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='enchere'; });
   $('playChaineBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='chaine'; });
   $('playEspritsBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='esprits'; });
+  $('playDernierBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='dernier'; });
+  $('playBombeBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='bombe'; });
+  $('playBacBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='bac'; });
+  $('playFauxmotBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='fauxmot'; });
   $('playImposteurBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='imposteur'; });
   $('playCameleonBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='cameleon'; });
 
@@ -237,7 +254,7 @@
   (function(){ var n=0; try{ n=+(localStorage.getItem(FILTER_KEY)||0); }catch(e){} applyFilter(n>=1 && n<=10 ? n : 0); })();
 
   /* ----- « Rejoindre une partie » : un code suffit, on cherche le jeu tout seul ----- */
-  var ROOM_PREFIXES={soiree:'cgparty-', demicercle:'cgdemicercle-', cameleon:'cgcameleon-', imposteur:'cgimposteur-', emoji:'cgemoji-', enchere:'cgenchere-', chaine:'cgchaine-', esprits:'cgesprits-',
+  var ROOM_PREFIXES={soiree:'cgparty-', demicercle:'cgdemicercle-', cameleon:'cgcameleon-', imposteur:'cgimposteur-', emoji:'cgemoji-', enchere:'cgenchere-', chaine:'cgchaine-', esprits:'cgesprits-', fauxmot:'cgfauxmot-', bac:'cgbac-', bombe:'cgbombe-', dernier:'cgdernier-',
     bots:'cgbots-', loup:'cgloup-', garou:'cggarou-', classement:'cgclassement-', quiaecrit:'cgquiaecrit-', crousprison:'cgcrousprison-'};
   var GAME_OBJ={soiree:'party'};
   var joining=false;

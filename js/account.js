@@ -30,6 +30,10 @@
     enchere:    {label:'Adjugé, vendu !',   input:'adjName',    metric:'best', unit:'pts'},
     chaine:     {label:'Chaîne de mots',    input:'chnName',    metric:'best', unit:'pts'},
     esprits:    {label:'Les Esprits connectés', input:'espName', metric:'best', unit:'pts'},
+    fauxmot: {label:'Le Faux Mot', input:'fxmName', metric:'best', unit:'pts'},
+    bac: {label:'LeBac', input:'lbacName', metric:'best', unit:'pts'},
+    bombe: {label:'La Bombe', input:'bmbName', metric:'best', unit:'pts'},
+    dernier: {label:'Dernier debout', input:'ddbName', metric:'best', unit:'pts'},
     loup:       {label:'Le Loup des mots',  input:'loupName',   metric:'wins'},
     garou:      {label:'Les Loups-Garous',  input:'garouName',  metric:'wins'}
   };
@@ -358,6 +362,10 @@
     ['chn_win','🔗','Maillon fort','Chaîne de mots : gagner une partie.'],
     ['esp_win','🧠','Télépathe','Les Esprits connectés : gagner une partie.'],
     ['esp_mind','✨','Sur la même longueur d’onde','Les Esprits connectés : se connecter en 3 essais ou moins.'],
+    ['ddb_win','🧍','Dernier debout','Dernier debout : gagner une partie.'],
+    ['bmb_win','💣','Démineur','La Bombe : gagner une partie.'],
+    ['bac_win','📝','Roi du petit bac','LeBac : gagner une partie.'],
+    ['fxm_win','📖','Lexicographe','Le Faux Mot : gagner une partie.'],
     ['adj_pile','🎯','Œil de lynx','Adjugé, vendu ! : trouver un prix à 2 % près.'],
     ['friends3','👥','Bien entouré','Avoir 3 amis.']
   ];
@@ -418,7 +426,7 @@
   function rpc(name, body){ return authed('/rest/v1/rpc/'+name, {method:'POST', body:body||{}}); }
   var JOIN={demicercle:['demicercle','joinRoomBtn'], cameleon:['cameleon','chamJoinRoomBtn'], imposteur:['imposteur','impJoinRoomBtn'],
     loup:['loup','loupJoinRoomBtn'], garou:['garou','garouJoinRoomBtn'], classement:['classement','clsJoinRoomBtn'], quiaecrit:['quiaecrit','qaeJoinRoomBtn'],
-    crousprison:['crousprison','copJoinRoomBtn'], bots:['bots','botsJoinRoomBtn'], soiree:['party','partyJoinRoomBtn'], emoji:['emoji','emoJoinRoomBtn'], enchere:['enchere','adjJoinRoomBtn'], chaine:['chaine','chnJoinRoomBtn'], esprits:['esprits','espJoinRoomBtn']};
+    crousprison:['crousprison','copJoinRoomBtn'], bots:['bots','botsJoinRoomBtn'], soiree:['party','partyJoinRoomBtn'], emoji:['emoji','emoJoinRoomBtn'], enchere:['enchere','adjJoinRoomBtn'], chaine:['chaine','chnJoinRoomBtn'], esprits:['esprits','espJoinRoomBtn'], fauxmot:['fauxmot','fxmJoinRoomBtn'], bac:['bac','lbacJoinRoomBtn'], bombe:['bombe','bmbJoinRoomBtn'], dernier:['dernier','ddbJoinRoomBtn']};
   function ago(iso){
     if(!iso) return 'jamais joué';
     var m=Math.round((Date.now()-new Date(iso).getTime())/60000);
