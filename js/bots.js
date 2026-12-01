@@ -41,9 +41,13 @@
     drill:{name:'Foreuse', ico:'🌀', cd:2, desc:'Traverse la terre et la pierre un instant, puis explose (30 dégâts).'},
     bounce:{name:'Rebondisseuse', ico:'🏀', cd:2, desc:'Rebondit 3 fois sur le terrain avant d’exploser (28 dégâts) — ou au contact d’un tank.'},
     sniper:{name:'Fusil de précision', ico:'🎯', cd:1, desc:'Balle en ligne droite, sans gravité (24 dégâts). La puissance ne compte pas.'},
-    airstrike:{name:'Frappe aérienne', ico:'✈️', cd:4, desc:'3 obus tombent du ciel autour du point visé (18 dégâts chacun).'}
+    airstrike:{name:'Frappe aérienne', ico:'✈️', cd:4, desc:'3 obus tombent autour du point visé (18 dégâts chacun), depuis le ciel… ou le plafond à l’intérieur.'},
+    napalm:{name:'Napalm', ico:'🔥', cd:3, desc:'Petit obus qui répand 6 gouttes de feu autour de l’impact (14 + 9 dégâts par goutte).'},
+    shotgun:{name:'Chevrotine', ico:'💨', cd:2, desc:'5 plombs en éventail, courte portée (11 dégâts chacun). Terrible à bout portant.'},
+    mega:{name:'Méga-bombe', ico:'💣', cd:5, desc:'Obus lent et lourd : énorme cratère (45 dégâts) qui fait sauter terre et pierre.'},
+    laser:{name:'Laser', ico:'🔴', cd:3, desc:'Rayon tout droit qui traverse le terrain sur sa route (26 dégâts au tank touché).'}
   };
-  var WEAPON_ORDER=['drill','bounce','sniper','airstrike'];
+  var WEAPON_ORDER=['drill','bounce','sniper','airstrike','napalm','shotgun','mega','laser'];
   function loadSkin(){
     var d={paint:PAINTS[0], acc:'none', weapon:'drill'};
     try{ var o=JSON.parse(localStorage.getItem(SKIN_KEY)||'{}'); if(o && typeof o==='object') return cleanSkin(o, d); }catch(e){}
@@ -64,8 +68,8 @@
   /* Les trois tanks. jump = vitesse max du saut ; mass réduit le recul. */
   var TANKS={
     titan:{
-      name:'TITAN', role:'Lourd', hp:160, w:36, h:20, jump:250, mass:1.6,
-      stats:{hp:1, speed:0.35, power:1},
+      name:'TITAN', role:'Lourd', hp:160, w:36, h:20, jump:310, mass:1.6,
+      stats:{hp:1, speed:0.55, power:1},
       atk:{key:'heavy', name:'Obus lourd', ico:'☄️', cd:3, aim:true,
            desc:'Énorme obus : 55 dégâts, grosse explosion qui perce la pierre.'},
       surv:{key:'rampart', name:'Rempart', ico:'🧱', cd:3, aim:true,
@@ -143,6 +147,20 @@
   function tankSpec(t){ return TANKS[t.type]; }
   function aimVec(a){ return {x:Math.cos(a), y:-Math.sin(a)}; }
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  /* Frappe aérienne : point visé (en 2D) devant le tank, d'autant plus loin que la flèche est longue. */
+  function airTarget(t, a, p){
+    var s=tankSpec(t), v=aimVec(a), dist=60+clamp(p,0,1)*420;
+    return {x:clamp(t.x+v.x*dist, 20, W-20), y:clamp(t.y-s.h/2+v.y*dist, 10, H-10)};
+  }
+  /* Hauteur de largage d'un obus de la frappe : on remonte depuis le point visé jusqu'au
+     premier obstacle (plafond, plancher de l'étage du dessus). À ciel ouvert : depuis le ciel.
+     Avant, sur la Prison, les obus s'écrasaient sur le toit. */
+  function airDropY(g, x, ty){
+    var y=clamp(ty===undefined ? 0 : ty, 4, H-4);
+    while(y>4 && solidPx(g, x, y)) y-=CELL;          /* point visé dans le sol : on en sort */
+    while(y>4 && !solidPx(g, x, y-CELL)) y-=CELL;    /* on monte jusqu'au plafond */
+    return y<=4 ? -10 : y+2;
+  }
 
   /* Pose un tank : on part du point de départ et on descend jusqu'au sol. */
   function dropTank(g, t, x, y0){
@@ -159,7 +177,7 @@
   /* Simule un tour complet. state = {grid, tanks, waterY}, actions[seat] = {kind,a,p}.
      Modifie state et renvoie {frames, events, stats}. */
   function simulateTurn(state, actions){
-    var g=state.grid, tanks=state.tanks, waterY=state.waterY;
+    var g=state.grid, tanks=state.tanks, waterY=state.waterY, GRAV=GRAVITY*(state.grav||1);
     var events=[], frames=[], projs=[], spawns=[], nextId=1;
     var dmgDealt={}, kills={};
     var tick=0;
@@ -168,7 +186,7 @@
     function addProj(owner, x, y, vx, vy, spec){
       projs.push({id:nextId++, owner:owner, x:x, y:y, vx:vx, vy:vy, age:0,
         dmg:spec.dmg, r:spec.r, wr:spec.wr, grav:spec.grav===undefined?1:spec.grav, frag:!!spec.frag, kind:spec.kind||'shot',
-        drill:spec.drill||0, bounces:spec.bounces||0, life:spec.life||0});
+        drill:spec.drill||0, bounces:spec.bounces||0, life:spec.life||0, fire:!!spec.fire, laser:!!spec.laser});
     }
     function muzzle(t, a){
       var s=tankSpec(t), v=aimVec(a);
@@ -261,9 +279,18 @@
         else if(wk==='sniper') addProj(t.seat, m.x, m.y, v.x*1100, v.y*1100, {dmg:24, r:14, wr:5, grav:0, kind:'sniper'});
         else if(wk==='airstrike'){
           /* point visé : devant le tank, d'autant plus loin que la flèche est longue */
-          var tx=clamp(t.x+v.x*(60+p*420), 20, W-20);
-          [-42,0,42].forEach(function(dx,i){ spawns.push({tick:i*9, owner:t.seat, air:true, x:clamp(tx+dx,8,W-8)}); });
+          var tp=airTarget(t, act.a, p);
+          [-42,0,42].forEach(function(dx,i){ spawns.push({tick:i*9, owner:t.seat, air:true, x:clamp(tp.x+dx,8,W-8), ty:tp.y}); });
         }
+        else if(wk==='napalm') addProj(t.seat, m.x, m.y, v.x*p*580, v.y*p*580, {dmg:14, r:22, wr:6, kind:'napalm', fire:true});
+        else if(wk==='shotgun'){
+          [-0.16,-0.08,0,0.08,0.16].forEach(function(da){
+            var vv=aimVec(act.a+da);
+            addProj(t.seat, m.x, m.y, vv.x*820, vv.y*820, {dmg:11, r:14, wr:3, grav:0.35, kind:'pellet', life:0.42});
+          });
+        }
+        else if(wk==='mega') addProj(t.seat, m.x, m.y, v.x*p*500, v.y*p*500, {dmg:45, r:80, wr:42, grav:1.2, kind:'mega'});
+        else if(wk==='laser') addProj(t.seat, m.x, m.y, v.x*1400, v.y*1400, {dmg:26, r:16, wr:6, grav:0, kind:'laser', laser:true});
       } else if(act.kind==='surv' && s.surv.key==='boost'){
         var bp=Math.max(JUMP_MIN,p)*720;
         t.vx=v.x*bp; t.vy=v.y*bp; t.grounded=false; t.shielded=true;
@@ -275,7 +302,7 @@
       if(t.y-s.h/2>waterY){ ev({type:'drown', seat:t.seat}); damageTank(t, t.hp); return; }
       if(t.grounded && !boxHits(g,t.x,t.y+1,s.w,s.h)) t.grounded=false;
       if(t.grounded) return;
-      t.vy+=GRAVITY*DT;
+      t.vy+=GRAV*DT;
       /* horizontal, avec petite marche pour gravir les bosses */
       var nx=t.x+t.vx*DT;
       if(boxHits(g,nx,t.y,s.w,s.h)){
@@ -333,7 +360,7 @@
     function stepProj(pr){
       var sub=3, d=DT/sub;
       for(var k=0;k<sub;k++){
-        pr.vy+=GRAVITY*pr.grav*d;
+        pr.vy+=GRAV*pr.grav*d;
         pr.x+=pr.vx*d; pr.y+=pr.vy*d;
         pr.age+=d;
         /* une foreuse qui descend sous le niveau de l'eau en creusant explose là */
@@ -341,6 +368,12 @@
         if(pr.x<-40||pr.x>W+40||pr.y>waterY||(pr.grav===0 && pr.age>2)){ pr.dead=true; if(pr.y>waterY && pr.x>=0 && pr.x<W) ev({type:'splash', x:Math.round(pr.x), y:Math.round(waterY)}); return; }
         if(pr.life && pr.age>pr.life){ pr.dead=true; explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
         var inGround=pr.y>=0 && solidPx(g,pr.x,pr.y) && pr.x>=0 && pr.x<W, onTank=projHitsTank(pr);
+        /* laser : traverse la terre et la pierre en ligne droite, n'explose que sur un tank */
+        if(inGround && !onTank && pr.laser){
+          carve(g, pr.x, pr.y, 5, 5);
+          if(pr.dtick!==tick){ pr.dtick=tick; ev({type:'drill', x:Math.round(pr.x), y:Math.round(pr.y)}); }
+          continue;
+        }
         /* foreuse : creuse un tunnel tant qu'il lui reste du temps de forage */
         if(inGround && !onTank && pr.drill>0){
           pr.drill-=d; carve(g, pr.x, pr.y, 9, 9);
@@ -361,6 +394,12 @@
         if(inGround || onTank){
           pr.dead=true;
           explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner);
+          if(pr.fire){
+            for(var fi=0;fi<6;fi++){
+              var fvx=(fi-2.5)*70+(fi%2?14:-14);
+              addProj(pr.owner, pr.x, pr.y-8, fvx, -140-(fi%3)*40, {dmg:9, r:16, wr:2, kind:'fire'});
+            }
+          }
           if(pr.frag){
             [-2.2,-1.4,-0.9,-0.45].forEach(function(ang,i){
               var sp=170+i*25, sgn=(i%2?1:-1);
@@ -383,7 +422,7 @@
         var sp=spawns[si];
         if(sp.tick===tick){
           if(sp.air){
-            addProj(sp.owner, sp.x, -10, 0, 120, {dmg:18, r:24, wr:8, kind:'air'});
+            addProj(sp.owner, sp.x, airDropY(g, sp.x, sp.ty), 0, 120, {dmg:18, r:24, wr:8, kind:'air'});
           } else if(sp.tank.alive){
             var v2=aimVec(sp.a), m2=muzzle(sp.tank, sp.a);
             addProj(sp.owner, m2.x, m2.y, v2.x*sp.p*660, v2.y*sp.p*660, {dmg:13, r:18, wr:4, kind:'burst'});
@@ -642,7 +681,7 @@
       dropTank(grid, t, sp.x, sp.y);
       t.aim = t.x<W/2 ? Math.PI/4 : Math.PI*3/4;
     });
-    bs.match={grid:grid, tanks:tanks, waterY:waterStart, turn:0, map:mapKey, seed:seed, wave:0, aiCount:0, spawns:gen.spawns.slice(), aiKills:0};
+    bs.match={grid:grid, tanks:tanks, waterY:waterStart, grav:MAPS[mapKey].grav||1, turn:0, map:mapKey, seed:seed, wave:0, aiCount:0, spawns:gen.spawns.slice(), aiKills:0};
     bs.stats={};
     seats.forEach(function(s){ bs.stats[s]={dmg:0, kills:0}; });
     if(surv) hostSpawnWave();
@@ -786,7 +825,7 @@
       for(var p=0.25;p<=1.001;p+=0.05){
         var x=t.x+v.x*(s.w/2+4), y=t.y-s.h/2+v.y*(s.w/2+4), vx=v.x*p*spec.speed, vy=v.y*p*spec.speed, dmin=Infinity;
         for(var k=0;k<360;k++){
-          vy+=GRAVITY*spec.grav*DT/2; x+=vx*DT/2; y+=vy*DT/2;
+          vy+=GRAVITY*(m.grav||1)*spec.grav*DT/2; x+=vx*DT/2; y+=vy*DT/2;
           var dx=x-target.x, dy=y-target.y, d=dx*dx+dy*dy;
           if(d<dmin) dmin=d;
           if(x<0||x>W||y>m.waterY) break;
@@ -1691,6 +1730,16 @@
     ctx.font='bold 14px Oswald, sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='#000'; ctx.fillText(Math.round(aim.p*100)+'%', ex+1, ey-hs-5);
     ctx.fillStyle='#fff'; ctx.fillText(Math.round(aim.p*100)+'%', ex, ey-hs-6);
+    /* frappe aérienne : cible et les 3 points d'impact */
+    if(d.kind==='spec' && t.weapon==='airstrike'){
+      var tp=airTarget(t, aim.a, aim.p);
+      ctx.strokeStyle='rgba(255,60,60,0.95)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(tp.x, tp.y, 14, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tp.x-20,tp.y); ctx.lineTo(tp.x+20,tp.y); ctx.moveTo(tp.x,tp.y-20); ctx.lineTo(tp.x,tp.y+20); ctx.stroke();
+      ctx.setLineDash([4,6]);
+      [-42,0,42].forEach(function(dx){ var x=clamp(tp.x+dx,8,W-8); ctx.beginPath(); ctx.moveTo(x, tp.y-46); ctx.lineTo(x, tp.y+6); ctx.stroke(); });
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
   /* Inclinaison purement visuelle : suit la pente au sol, penche dans le

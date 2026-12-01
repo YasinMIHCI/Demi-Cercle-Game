@@ -286,6 +286,92 @@
     return {grid:g, spawns:spreadPick(cands,n)};
   }
 
+
+  /* ===================== CARTE 6 : LA LUNE ===================== */
+  /* Gravité réduite : on saute plus haut, les obus vont plus loin. Cratères,
+     roche lunaire, et des astéroïdes de roche dure qui flottent. */
+  function genMoon(n, R){
+    var g=newGrid(), cx, cy, k, heights=[];
+    var p1=R()*6.28, p2=R()*6.28;
+    for(cx=0;cx<GW;cx++){ var t=cx/GW*Math.PI*2; heights.push(380+26*Math.sin(t*1.3+p1)+12*Math.sin(t*4+p2)); }
+    /* cratères : cuvette + petit rebord */
+    var craters=4+Math.floor(R()*2);
+    for(k=0;k<craters;k++){
+      var c=(k+0.5)/craters*W+(R()-0.5)*60, r=36+R()*44;
+      for(cx=0;cx<GW;cx++){
+        var d=Math.abs(cx*CELL-c);
+        if(d<r) heights[cx]+=r*0.55*(1-(d/r)*(d/r));
+        else if(d<r*1.3) heights[cx]-=10*Math.sin((d-r)/(r*0.3)*Math.PI);
+      }
+    }
+    for(cx=0;cx<GW;cx++) for(cy=Math.floor(Math.max(200,heights[cx])/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+    /* astéroïdes */
+    var rocks=[], count=2+Math.floor(R()*2);
+    for(k=0;k<count;k++){
+      var rx=120+(k+0.5)/count*(W-240)+(R()-0.5)*60, ry=120+R()*70, rw=42+R()*30, rh=18+R()*10;
+      for(cy=0;cy<GH;cy++) for(cx=0;cx<GW;cx++){
+        var dx=(cx*CELL+2-rx)/rw, dy=(cy*CELL+2-ry)/rh, dd=dx*dx+dy*dy+(hash(cx,cy)-0.5)*0.25;
+        if(dd<=1) g[cy*GW+cx]= dd<0.45 ? STONE : DIRT;
+      }
+      rocks.push([rx-rw-24, rx+rw+24]);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-5;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    var cands=[];
+    for(var x=40;x<W-40;x+=20){
+      if(rocks.some(function(rk){ return x>rk[0] && x<rk[1]; })) continue;
+      cands.push({x:x, y:200});
+    }
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
+  /* ===================== CARTE 7 : LE DÉSERT ===================== */
+  /* Dunes de sable, une pyramide de pierre creuse (avec sa chambre secrète),
+     des cactus et une grande cuvette (une oasis asséchée). */
+  function genDesert(n, R){
+    var g=newGrid(), cx, cy, k, heights=[];
+    var p1=R()*6.28, p2=R()*6.28, oasis=R()<0.5 ? W*0.18 : W*0.82;
+    for(cx=0;cx<GW;cx++){
+      var x=cx*CELL, t=x/W*Math.PI*2;
+      var h=372+34*Math.sin(t*1.6+p1)+14*Math.sin(t*5+p2);
+      var od=Math.abs(x-oasis);
+      if(od<90) h+=60*Math.cos(od/90*Math.PI/2);          /* creux de l'oasis */
+      heights.push(Math.min(470,h));
+    }
+    for(cx=0;cx<GW;cx++) for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+    /* pyramide */
+    var pc=W/2+(R()-0.5)*120, pw=120+R()*30, ph=150+R()*30;
+    var base=heights[Math.floor(pc/CELL)]+16;
+    for(cy=0;cy<GH;cy++) for(cx=0;cx<GW;cx++){
+      var px=cx*CELL+2, py=cy*CELL+2;
+      if(py>base || py<base-ph) continue;
+      var half=pw*(base-py)/ph;
+      if(Math.abs(px-pc)<=pw-half) g[cy*GW+cx]=STONE;
+    }
+    /* chambre secrète au cœur de la pyramide, couloir muré de sable */
+    var chY=Math.floor((base-ph*0.32)/CELL);
+    fillRect(g, Math.floor(pc/CELL)-9, chY-4, 18, 7, EMPTY);
+    fillRect(g, Math.floor(pc/CELL)+9, chY+1, 14, 2, DIRT);
+    /* cactus */
+    var cacti=[];
+    for(k=0;k<3;k++){
+      var kx=Math.floor(((k+0.5)/3+(R()-0.5)*0.15)*GW);
+      if(Math.abs(kx*CELL-pc)<pw+30 || Math.abs(kx*CELL-oasis)<70) continue;
+      var top=Math.floor(heights[kx]/CELL), ch=8+Math.floor(R()*6);
+      fillRect(g, kx, top-ch, 2, ch+1, DIRT);
+      fillRect(g, kx-3, top-ch+3, 3, 1, DIRT); fillRect(g, kx-3, top-ch, 1, 4, DIRT);
+      fillRect(g, kx+2, top-ch+5, 3, 1, DIRT); fillRect(g, kx+4, top-ch+2, 1, 4, DIRT);
+      cacti.push([kx*CELL-26, kx*CELL+30]);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-5;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    var cands=[];
+    for(var x2=40;x2<W-40;x2+=20){
+      if(Math.abs(x2-pc)<pw+20) continue;
+      if(cacti.some(function(c){ return x2>c[0] && x2<c[1]; })) continue;
+      cands.push({x:x2, y:150});
+    }
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
   /* ===================== THÈMES (couleurs + décors) ===================== */
   function clamp8(v){ return v<0?0:(v>255?255:v|0); }
   var THEMES={
@@ -383,6 +469,40 @@
     }
   };
 
+
+  THEMES.moon={
+    outline:[8,8,12],
+    water:'rgba(70,50,140,0.9)', wave:'rgba(200,180,255,0.9)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===DIRT){
+        if(rim) return [214,214,222];
+        if(band) return [150,150,160];
+        var pit=vnoise(px/7,py/7)>0.76 ? -34 : 0;
+        return [120+n*50+pit, 120+n*50+pit, 130+n*46+pit];
+      }
+      var v=46+n*30+(rim?30:0);
+      if(hash(px,py)>0.97) v+=50;
+      return [v, v, v+12];
+    }
+  };
+  THEMES.desert={
+    outline:[44,24,6],
+    water:'rgba(40,120,150,0.88)', wave:'rgba(220,255,240,0.85)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===DIRT){
+        if(rim) return [255,226,150];
+        if(band) return [230,186,104];
+        var ripple=Math.sin(px/6+py/2.5+vnoise(px/40,py/40)*6)>0.75 ? -18 : 0;
+        return [214+n*30+ripple, 166+n*26+ripple, 92+n*18+ripple];
+      }
+      /* blocs de grès */
+      var row=Math.floor(py/10), bx=px+(row%2)*14;
+      if((py%10)<1 || (bx%28)<1) return [120,86,44];
+      var b=hash(Math.floor(bx/28), row)*24+(rim?24:0);
+      return [196+b+n*10, 154+b+n*10, 96+b*0.6+n*8];
+    }
+  };
+
   /* Décors de fond (peints une fois, mêmes pour tous grâce à la graine). */
   function paintBackground(c, key, seed){
     var R=rng(seed*7+3), i, x, y, w, h, gr;
@@ -476,6 +596,38 @@
       });
       /* braises */
       for(i=0;i<80;i++){ c.fillStyle='rgba(255,'+(120+R()*100|0)+',30,'+(0.4+R()*0.5)+')'; c.fillRect(R()*W, R()*H, 2, 2); }
+    } else if(key==='moon'){
+      c.fillStyle='#04040a'; c.fillRect(0,0,W,H);
+      for(i=0;i<160;i++){ c.fillStyle='rgba(255,255,255,'+(0.25+R()*0.75)+')'; var ss=R()<0.1?2.5:1.3; c.fillRect(R()*W, R()*H, ss, ss); }
+      /* la Terre */
+      gr=c.createRadialGradient(170,120,10,190,130,70);
+      gr.addColorStop(0,'#7fd0ff'); gr.addColorStop(0.7,'#1f5fa8'); gr.addColorStop(1,'#0a2a55');
+      c.fillStyle=gr; c.beginPath(); c.arc(190,130,62,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(80,170,90,0.85)';
+      [[170,110,22,14],[210,150,18,12],[195,95,12,8]].forEach(function(e){ c.beginPath(); c.ellipse(e[0],e[1],e[2],e[3],0.4,0,Math.PI*2); c.fill(); });
+      c.fillStyle='rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(205,118,26,6,-0.3,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(0,0,10,0.45)'; c.beginPath(); c.arc(215,140,62,0,Math.PI*2); c.fill();
+      /* reliefs lointains */
+      c.fillStyle='rgba(90,90,105,0.35)';
+      c.beginPath(); c.moveTo(0,H);
+      for(x=0;x<=W;x+=40){ c.lineTo(x, 330+R()*50); }
+      c.lineTo(W,H); c.closePath(); c.fill();
+    } else if(key==='desert'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#ff8a3d'); gr.addColorStop(0.45,'#ffc06b'); gr.addColorStop(1,'#ffe3a8');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      c.fillStyle='rgba(255,250,220,0.95)'; c.beginPath(); c.arc(760,120,58,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(255,240,180,0.35)'; c.beginPath(); c.arc(760,120,96,0,Math.PI*2); c.fill();
+      /* pyramides et dunes au loin */
+      c.fillStyle='rgba(170,100,50,0.35)';
+      [[180,300,90],[300,320,60],[640,310,70]].forEach(function(pp){ c.beginPath(); c.moveTo(pp[0]-pp[2],pp[1]+pp[2]*0.9); c.lineTo(pp[0],pp[1]); c.lineTo(pp[0]+pp[2],pp[1]+pp[2]*0.9); c.closePath(); c.fill(); });
+      c.fillStyle='rgba(200,130,70,0.35)';
+      c.beginPath(); c.moveTo(0,H);
+      for(x=0;x<=W;x+=30){ c.lineTo(x, 360+Math.sin(x/90+R()*0.2)*24); }
+      c.lineTo(W,H); c.closePath(); c.fill();
+      /* vautours */
+      c.strokeStyle='rgba(70,30,10,0.6)'; c.lineWidth=2;
+      for(i=0;i<4;i++){ x=120+R()*700; y=60+R()*120; c.beginPath(); c.moveTo(x-10,y); c.quadraticCurveTo(x-5,y-7,x,y); c.quadraticCurveTo(x+5,y-7,x+10,y); c.stroke(); }
     } else {
       gr=c.createLinearGradient(0,0,0,H);
       gr.addColorStop(0,'#2b0b3a'); gr.addColorStop(0.45,'#b02a3a'); gr.addColorStop(0.75,'#ff9a3c'); gr.addColorStop(1,'#ffd27a');
@@ -548,11 +700,13 @@
     prison:{name:'LA PRISON', ico:'⛓️', desc:'Bâtiment fermé sur 3 étages : trappes, cellules et murs à faire sauter.', gen:genPrison, waterStart:516},
     docks:{name:'LES DOCKS', ico:'⚓', desc:'Îles, quais et conteneurs au coucher du soleil. Gare au plongeon !', gen:genDocks, waterStart:468},
     ice:{name:'LA BANQUISE', ico:'🧊', desc:'Icebergs à pic, piliers et arche de glace sous l’aurore boréale.', gen:genIce, waterStart:480},
-    volcano:{name:'LE VOLCAN', ico:'🌋', desc:'Un cratère au centre, des plateaux… et c’est la lave qui monte.', gen:genVolcano, waterStart:500}
+    volcano:{name:'LE VOLCAN', ico:'🌋', desc:'Un cratère au centre, des plateaux… et c’est la lave qui monte.', gen:genVolcano, waterStart:500},
+    moon:{name:'LA LUNE', ico:'🌙', desc:'Gravité réduite : on saute plus haut, les obus vont plus loin. Cratères et astéroïdes.', gen:genMoon, waterStart:516, grav:0.55},
+    desert:{name:'LE DÉSERT', ico:'🏜️', desc:'Dunes, cactus, une grande cuvette… et une pyramide avec sa chambre secrète.', gen:genDesert, waterStart:504}
   };
 
   CG.botsMaps={
-    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano'],
+    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert'],
     EMPTY:EMPTY, DIRT:DIRT, STONE:STONE,
     generate:function(key, n, seed){ return MAPS[key].gen(n, rng(seed)); },
     paintBackground:paintBackground,
