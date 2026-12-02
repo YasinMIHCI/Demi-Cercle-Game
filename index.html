@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=62">
+<link rel="stylesheet" href="css/style.css?v=63">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=62"></script>
-<script src="js/intro.js?v=62"></script>
+<script src="js/audio.js?v=63"></script>
+<script src="js/intro.js?v=63"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2694,7 +2694,8 @@
     <button class="modal-close" id="botsRulesModalClose" aria-label="Fermer">✕</button>
     <h2 class="screen-title" style="font-size:1.6rem;">RÈGLES — BATTLE BOTS</h2>
     <ol class="rules-list">
-      <li><b>Choisis ton tank</b> dans le lobby : <b>Titan</b> (lourd, moins mobile, beaucoup de PV, attaques puissantes mais longues à recharger), <b>Viper</b> (petit, rapide, peu de PV, recharges courtes) ou <b>Ranger</b> (équilibré).</li>
+      <li><b>Choisis ton tank</b> dans le lobby : <b>Titan</b> (lourd, moins mobile, beaucoup de PV, attaques puissantes mais longues à recharger), <b>Viper</b> (petit, rapide, peu de PV, recharges courtes) , <b>Ranger</b> (équilibré), <b>Bousier</b> (scarabée blindé : boule de démolition qui creuse, carapace qui encaisse) ou <b>Frelon</b> (drone : arc électrique qui traverse les murs, téléportation).</li>
+      <li><b>Frappes aériennes surprises</b> : certains tours, une zone rouge ✈️ s'affiche dès le début du tour. Pendant le tour, des obus tombent dessus : sortez-en ! (Pas dans la Prison, qui a un toit.)</li>
       <li><b>À chaque tour</b>, tout le monde choisit <b>une action</b> en secret avant la fin du chrono : <b>Saut</b>, <b>Tir</b> (le même pour tous), <b>compétence d'attaque</b> ou <b>compétence de survie</b>, ou ton <b>arme spéciale</b>.</li>
       <li><b>Arme spéciale</b> (au choix dans le lobby) : 🌀 <b>Foreuse</b> (traverse le terrain puis explose), 🏀 <b>Rebondisseuse</b> (3 rebonds), 🎯 <b>Fusil de précision</b> (tout droit, sans gravité) ✈️ <b>Frappe aérienne</b> (3 obus tombent sur le point visé, depuis le ciel ou le plafond), 🔥 <b>Napalm</b> (répand des gouttes de feu), 💨 <b>Chevrotine</b> (5 plombs à courte portée), 💣 <b>Méga-bombe</b> (énorme cratère) ou 🔴 <b>Laser</b> (traverse le terrain en ligne droite).</li>
       <li><b>Personnalise ton tank</b> : couleur de carrosserie et accessoire (couronne, cornes, casquette, drapeau, auréole). En 2 VS 2, la carrosserie garde la couleur de l'équipe.</li>
@@ -2746,7 +2747,7 @@
     <ol class="rules-list">
       <li>L'hôte crée la soirée, les autres la rejoignent avec le code, le lien ou le QR code. On ne le fait qu'une fois pour toute la soirée.</li>
       <li>L'hôte coche les jeux à jouer et choisit le nombre de manches (par exemple 10). Chaque manche lance un jeu différent ; quand tous les jeux choisis sont passés, ils reviennent dans un nouvel ordre.</li>
-      <li>La salle de chaque jeu s'ouvre et se rejoint toute seule. On joue une manche du jeu, puis tout le monde revient au classement de la soirée.</li>
+      <li>La salle de chaque jeu s'ouvre et se rejoint toute seule. Chacun a le temps de faire ses choix (tank, arme…) dans le salon du jeu : c'est <b>l'hôte qui lance la partie</b>, avec le bouton du jeu, quand tout le monde est prêt. On joue une manche, puis tout le monde revient au classement de la soirée.</li>
       <li><b>Points de la soirée :</b> selon ta place dans la manche : 1er 10 pts, 2e 7, 3e 5, 4e 4, 5e 3, 6e 2, puis 1. Égalité = même place. Tous les jeux comptent pareil.</li>
       <li>Un jeu qui ne se joue pas au nombre de joueurs présents est remplacé par un autre jeu choisi. L'hôte peut passer une manche bloquée avec le bandeau en bas de l'écran.</li>
       <li>L'hôte peut <b>exclure</b> un joueur avec la croix ✖ à côté de son nom (dans le salon ou au classement entre deux manches). Il ne pourra plus revenir dans cette soirée.</li>
@@ -3277,31 +3278,31 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=62"></script>
-<script src="js/net.js?v=62"></script>
-<script src="js/demicercle.js?v=62"></script>
-<script src="js/cameleon.js?v=62"></script>
-<script src="js/imposteur.js?v=62"></script>
-<script src="js/loup.js?v=62"></script>
-<script src="js/garou.js?v=62"></script>
-<script src="js/classement.js?v=62"></script>
-<script src="js/quiaecrit.js?v=62"></script>
-<script src="js/emoji.js?v=62"></script>
-<script src="js/chaine.js?v=62"></script>
-<script src="js/esprits.js?v=62"></script>
-<script src="js/fauxmot.js?v=62"></script>
-<script src="js/bac.js?v=62"></script>
-<script src="js/bombe.js?v=62"></script>
-<script src="js/dernier.js?v=62"></script>
-<script src="js/enchere-photos.js?v=62"></script>
-<script src="js/enchere.js?v=62"></script>
-<script src="js/crousprison-photos.js?v=62"></script>
-<script src="js/crousprison.js?v=62"></script>
-<script src="js/bots-maps.js?v=62"></script>
-<script src="js/bots.js?v=62"></script>
-<script src="js/pwa.js?v=62"></script>
-<script src="js/party.js?v=62"></script>
-<script src="js/account.js?v=62"></script>
-<script src="js/hub.js?v=62"></script>
+<script src="js/common.js?v=63"></script>
+<script src="js/net.js?v=63"></script>
+<script src="js/demicercle.js?v=63"></script>
+<script src="js/cameleon.js?v=63"></script>
+<script src="js/imposteur.js?v=63"></script>
+<script src="js/loup.js?v=63"></script>
+<script src="js/garou.js?v=63"></script>
+<script src="js/classement.js?v=63"></script>
+<script src="js/quiaecrit.js?v=63"></script>
+<script src="js/emoji.js?v=63"></script>
+<script src="js/chaine.js?v=63"></script>
+<script src="js/esprits.js?v=63"></script>
+<script src="js/fauxmot.js?v=63"></script>
+<script src="js/bac.js?v=63"></script>
+<script src="js/bombe.js?v=63"></script>
+<script src="js/dernier.js?v=63"></script>
+<script src="js/enchere-photos.js?v=63"></script>
+<script src="js/enchere.js?v=63"></script>
+<script src="js/crousprison-photos.js?v=63"></script>
+<script src="js/crousprison.js?v=63"></script>
+<script src="js/bots-maps.js?v=63"></script>
+<script src="js/bots.js?v=63"></script>
+<script src="js/pwa.js?v=63"></script>
+<script src="js/party.js?v=63"></script>
+<script src="js/account.js?v=63"></script>
+<script src="js/hub.js?v=63"></script>
 </body>
 </html>
