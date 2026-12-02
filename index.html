@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=63">
+<link rel="stylesheet" href="css/style.css?v=64">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=63"></script>
-<script src="js/intro.js?v=63"></script>
+<script src="js/audio.js?v=64"></script>
+<script src="js/intro.js?v=64"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -1946,6 +1946,8 @@
 <!-- bandeau de la soirée, affiché pendant les jeux -->
 <div class="party-bar" id="partyBar" hidden>
   <span id="partyBarText">🎉 SOIRÉE</span>
+  <button class="btn yellow small" id="partyLaunchBtn" hidden><span>▶ LANCER</span></button>
+  <button class="btn ghost small" id="partyReadyBtn" hidden><span>🙋 Je suis prêt</span></button>
   <button class="btn ghost small" id="partySkipBtn" hidden><span>⏭ Passer la manche</span></button>
 </div>
 
@@ -2747,7 +2749,7 @@
     <ol class="rules-list">
       <li>L'hôte crée la soirée, les autres la rejoignent avec le code, le lien ou le QR code. On ne le fait qu'une fois pour toute la soirée.</li>
       <li>L'hôte coche les jeux à jouer et choisit le nombre de manches (par exemple 10). Chaque manche lance un jeu différent ; quand tous les jeux choisis sont passés, ils reviennent dans un nouvel ordre.</li>
-      <li>La salle de chaque jeu s'ouvre et se rejoint toute seule. Chacun a le temps de faire ses choix (tank, arme…) dans le salon du jeu : c'est <b>l'hôte qui lance la partie</b>, avec le bouton du jeu, quand tout le monde est prêt. On joue une manche, puis tout le monde revient au classement de la soirée.</li>
+      <li>La salle de chaque jeu s'ouvre et se rejoint toute seule. Chacun a le temps de faire ses choix (tank, arme…) dans le salon du jeu : chacun appuie sur <b>🙋 Je suis prêt</b> dans le bandeau en bas, et c'est <b>l'hôte qui lance la partie</b> avec le bouton <b>▶ LANCER</b> du bandeau. On joue une manche, puis tout le monde revient au classement de la soirée.</li>
       <li><b>Points de la soirée :</b> selon ta place dans la manche : 1er 10 pts, 2e 7, 3e 5, 4e 4, 5e 3, 6e 2, puis 1. Égalité = même place. Tous les jeux comptent pareil.</li>
       <li>Un jeu qui ne se joue pas au nombre de joueurs présents est remplacé par un autre jeu choisi. L'hôte peut passer une manche bloquée avec le bandeau en bas de l'écran.</li>
       <li>L'hôte peut <b>exclure</b> un joueur avec la croix ✖ à côté de son nom (dans le salon ou au classement entre deux manches). Il ne pourra plus revenir dans cette soirée.</li>
@@ -3278,31 +3280,32 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=63"></script>
-<script src="js/net.js?v=63"></script>
-<script src="js/demicercle.js?v=63"></script>
-<script src="js/cameleon.js?v=63"></script>
-<script src="js/imposteur.js?v=63"></script>
-<script src="js/loup.js?v=63"></script>
-<script src="js/garou.js?v=63"></script>
-<script src="js/classement.js?v=63"></script>
-<script src="js/quiaecrit.js?v=63"></script>
-<script src="js/emoji.js?v=63"></script>
-<script src="js/chaine.js?v=63"></script>
-<script src="js/esprits.js?v=63"></script>
-<script src="js/fauxmot.js?v=63"></script>
-<script src="js/bac.js?v=63"></script>
-<script src="js/bombe.js?v=63"></script>
-<script src="js/dernier.js?v=63"></script>
-<script src="js/enchere-photos.js?v=63"></script>
-<script src="js/enchere.js?v=63"></script>
-<script src="js/crousprison-photos.js?v=63"></script>
-<script src="js/crousprison.js?v=63"></script>
-<script src="js/bots-maps.js?v=63"></script>
-<script src="js/bots.js?v=63"></script>
-<script src="js/pwa.js?v=63"></script>
-<script src="js/party.js?v=63"></script>
-<script src="js/account.js?v=63"></script>
-<script src="js/hub.js?v=63"></script>
+<script src="js/common.js?v=64"></script>
+<script src="js/net.js?v=64"></script>
+<!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
+<link rel="prefetch" href="js/demicercle.js?v=64" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=64" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=64" as="script">
+<link rel="prefetch" href="js/loup.js?v=64" as="script">
+<link rel="prefetch" href="js/garou.js?v=64" as="script">
+<link rel="prefetch" href="js/classement.js?v=64" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=64" as="script">
+<link rel="prefetch" href="js/emoji.js?v=64" as="script">
+<link rel="prefetch" href="js/chaine.js?v=64" as="script">
+<link rel="prefetch" href="js/esprits.js?v=64" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=64" as="script">
+<link rel="prefetch" href="js/bac.js?v=64" as="script">
+<link rel="prefetch" href="js/bombe.js?v=64" as="script">
+<link rel="prefetch" href="js/dernier.js?v=64" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=64" as="script">
+<link rel="prefetch" href="js/enchere.js?v=64" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=64" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=64" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=64" as="script">
+<link rel="prefetch" href="js/bots.js?v=64" as="script">
+<script src="js/pwa.js?v=64"></script>
+<script src="js/party.js?v=64"></script>
+<script src="js/account.js?v=64"></script>
+<script src="js/hub.js?v=64"></script>
 </body>
 </html>

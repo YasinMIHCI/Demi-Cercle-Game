@@ -601,12 +601,13 @@
     if(!inv) return;
     var j=JOIN[inv.route];
     location.hash=inv.route;
-    setTimeout(function(){
+    /* le jeu se charge à la demande (common.js) : on attend qu'il soit prêt */
+    CG.loadGame(inv.route).then(function(){ setTimeout(function(){
       var api=CG[j[0]];
       if(api && api.enterJoinFlow) api.enterJoinFlow(inv.code);
       fillNames(false);
       CG.autoJoin(inv.route);
-    }, 300);
+    }, 300); }, function(){});
   }
   function startPolling(){
     clearInterval(pollTimer); pollTimer=null;

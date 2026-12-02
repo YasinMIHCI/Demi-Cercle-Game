@@ -859,7 +859,9 @@
     }, animMs);
   }
   /* ===================== SURVIE : VAGUES DE BOTS ===================== */
-  var AI_TYPES=['viper','ranger','titan'];
+  /* types de bots débloqués au fil des vagues */
+  var AI_TYPES=['viper','ranger','titan','frelon','bousier'];
+  function aiTypesFor(wave){ return AI_TYPES.slice(0, Math.min(AI_TYPES.length, 2+wave)); }
   function hostSpawnWave(){
     var m=bs.match;
     m.wave++;
@@ -874,9 +876,11 @@
       return far(b)-far(a);
     });
     for(var i=0;i<count;i++){
-      var type=AI_TYPES[(m.wave+i)%3], seat=AI_SEAT+(m.aiCount++);
+      var pool=aiTypesFor(m.wave), type=pool[(m.wave+i+Math.floor(Math.random()*pool.length))%pool.length], seat=AI_SEAT+(m.aiCount++);
+      /* une arme spéciale au hasard dès la vague 2 (la foreuse avant) */
+      var wpn = m.wave>=2 ? WEAPON_ORDER[Math.floor(Math.random()*WEAPON_ORDER.length)] : 'drill';
       var t={seat:seat, type:type, team:1, name:'BOT-'+(m.aiCount), hp:TANKS[type].hp, alive:true, ai:true,
-        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:0}, paint:AI_COLOR, acc:'none', weapon:'drill'};
+        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:AI_COLOR, acc:'none', weapon:wpn};
       var p=pts[i%pts.length];
       dropTank(m.grid, t, p.x+(i>=pts.length?14:0), p.y);
       t.aim = t.x<W/2 ? Math.PI/4 : Math.PI*3/4;
@@ -888,7 +892,8 @@
      la trajectoire (gravité + terrain) et on garde celle qui passe le plus
      près de la cible ; puis un peu d'imprécision, de moins en moins à
      chaque vague. */
-  var AI_SPEC={shot:{speed:SHOT.speed, grav:1}, heavy:{speed:560, grav:1.15}, cluster:{speed:600, grav:1}, burst:{speed:660, grav:1}};
+  var AI_SPEC={shot:{speed:SHOT.speed, grav:1}, heavy:{speed:560, grav:1.15}, cluster:{speed:600, grav:1}, burst:{speed:660, grav:1},
+    roller:{speed:520, grav:1.25}, drill:{speed:560, grav:1}, bounce:{speed:600, grav:1}, napalm:{speed:580, grav:1}, mega:{speed:500, grav:1.2}};
   function aiAim(m, t, target, spec){
     var s=TANKS[t.type], best={d:Infinity, a:Math.PI/4, p:0.6};
     var dir=target.x>=t.x ? 1 : -1;
@@ -909,19 +914,64 @@
     var noise=Math.max(0.04, 0.24-0.035*m.wave);
     return {a:best.a+(Math.random()-0.5)*2*noise, p:clamp(best.p+(Math.random()-0.5)*noise, 0.2, 1)};
   }
+  function aiNoise(m){ return Math.max(0.03, 0.2-0.03*m.wave); }
+  /* ligne de tir dégagée (pour le fusil de précision) */
+  function clearLine(m, x0, y0, x1, y1){
+    var n=Math.ceil(Math.hypot(x1-x0, y1-y0)/6);
+    for(var i=2;i<n-1;i++){ var f=i/n; if(solidPx(m.grid, x0+(x1-x0)*f, y0+(y1-y0)*f)) return false; }
+    return true;
+  }
+  /* arme spéciale : visée adaptée à chaque arme ; null si elle ne vaut pas le coup ici */
+  function aiSpecial(m, t, target){
+    var s=TANKS[t.type], wk=t.weapon, mx=t.x, my=t.y-s.h/2;
+    var tx=target.x, ty=target.y-TANKS[target.type].h/4, dx=tx-mx, dy=ty-my, d=Math.hypot(dx,dy);
+    var direct=Math.atan2(-dy, dx), nz=aiNoise(m);
+    if(wk==='laser') return {kind:'spec', a:direct+(Math.random()-0.5)*nz, p:0.8};
+    if(wk==='sniper') return clearLine(m, mx, my, tx, ty) ? {kind:'spec', a:direct+(Math.random()-0.5)*nz*0.6, p:0.8} : null;
+    if(wk==='shotgun') return d<230 ? {kind:'spec', a:direct, p:0.8} : null;
+    if(wk==='airstrike') return {kind:'spec', a:direct, p:clamp((d-60)/420+(Math.random()-0.5)*nz, 0, 1)};
+    var sp=AI_SPEC[wk]; if(!sp) return null;
+    var aimed=aiAim(m, t, {x:tx, y:ty}, sp);
+    return {kind:'spec', a:aimed.a, p:aimed.p};
+  }
+  /* sortir de la zone de frappe aérienne annoncée */
+  function aiDodge(m, t, s, foes){
+    var z=m.strike;
+    if(!z || Math.abs(t.x-z.x)>z.w/2+18) return null;
+    if(Math.random()>Math.min(0.95, 0.45+0.12*m.wave)) return null;      /* les premières vagues se font avoir */
+    if(s.surv.key==='carapace' && t.cds.surv===0) return {kind:'surv', a:t.aim, p:0};
+    var side = t.x<z.x ? -1 : 1;
+    if(t.x+side*(z.w/2+40)<20 || t.x+side*(z.w/2+40)>W-20) side=-side;       /* coincé contre un bord */
+    var need=Math.abs((z.x+side*(z.w/2+30))-t.x);
+    if(s.surv.key==='tele' && t.cds.surv===0) return {kind:'surv', a: side>0 ? 0.25 : Math.PI-0.25, p:clamp((need-60)/280,0.2,1)};
+    if(s.surv.key==='boost' && t.cds.surv===0) return {kind:'surv', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/420,0.3,1)};
+    return {kind:'move', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/(s.jump*0.85),0.35,1)};
+  }
   function aiChooseAction(m, t){
     var s=TANKS[t.type];
     var foes=m.tanks.filter(function(o){ return o.alive && !o.ai; });
     if(!foes.length) return {kind:'pass', a:t.aim, p:0};
     var target=foes.slice().sort(function(a,b){ return Math.abs(a.x-t.x)-Math.abs(b.x-t.x); })[0];
-    /* en danger : réparation (Ranger) ou fuite (Viper) */
-    if(s.surv.key==='repair' && t.cds.surv===0 && t.hp<s.hp*0.5) return {kind:'surv', a:t.aim, p:0};
-    if(s.surv.key==='boost' && t.cds.surv===0 && t.hp<s.hp*0.4 && Math.random()<0.6){
-      return {kind:'surv', a:target.x>t.x ? Math.PI*0.72 : Math.PI*0.28, p:0.7};
+    var dist=Math.hypot(target.x-t.x, target.y-t.y);
+    /* 1) danger immédiat : frappe aérienne annoncée */
+    var dodge=aiDodge(m, t, s, foes); if(dodge) return dodge;
+    /* 2) survie : réparation, carapace, fuite ou téléportation quand ça va mal */
+    if(t.cds.surv===0){
+      if(s.surv.key==='repair' && t.hp<s.hp*0.5) return {kind:'surv', a:t.aim, p:0};
+      if(s.surv.key==='carapace' && t.hp<s.hp*0.45 && dist<300) return {kind:'surv', a:t.aim, p:0};
+      if(s.surv.key==='boost' && t.hp<s.hp*0.4 && Math.random()<0.6) return {kind:'surv', a:target.x>t.x ? Math.PI*0.72 : Math.PI*0.28, p:0.7};
+      if(s.surv.key==='tele' && t.hp<s.hp*0.4 && Math.random()<0.6) return {kind:'surv', a:target.x>t.x ? Math.PI-0.3 : 0.3, p:0.9};
     }
-    var useAtk=t.cds.atk===0 && Math.random()<0.55;
+    /* 3) le Frelon foudroie tout ennemi à portée */
+    if(s.atk.key==='zap' && t.cds.atk===0 && dist<225) return {kind:'atk', a:t.aim, p:0};
+    /* 4) arme spéciale de temps en temps */
+    if(t.cds.spec===0 && Math.random()<0.4){ var sp=aiSpecial(m, t, target); if(sp) return sp; }
+    /* 5) attaque du tank, sinon tir standard */
+    var useAtk=t.cds.atk===0 && s.atk.key!=='zap' && Math.random()<0.55;
     var spec=AI_SPEC[useAtk ? s.atk.key : 'shot'] || AI_SPEC.shot;
     var aimed=aiAim(m, t, {x:target.x, y:target.y-TANKS[target.type].h/4}, spec);
+    /* Frelon trop loin pour son arc : il s'approche en se téléportant parfois */
+    if(s.surv.key==='tele' && t.cds.surv===0 && dist>320 && Math.random()<0.35) return {kind:'surv', a:target.x>t.x ? 0.35 : Math.PI-0.35, p:0.6};
     return {kind:useAtk?'atk':'shot', a:aimed.a, p:aimed.p};
   }
 
@@ -2143,7 +2193,7 @@
       $('botsJoinCode').value=CG.cleanRoomCode(decodeURIComponent(code));
     },
     /* exposé pour les tests */
-    _simulate: simulateTurn, _drop: dropTank, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
+    _simulate: simulateTurn, _drop: dropTank, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
   };
   /* réactions et petits messages dans le lobby (common.js) */
   CG.lobbyChat(net, $('botsPlayerList'), 'botsName');

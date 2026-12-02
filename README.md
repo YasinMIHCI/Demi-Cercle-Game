@@ -248,6 +248,7 @@ js/party.js       Soirée All in : salle de la soirée, enchaînement des jeux, 
 js/account.js     comptes (Supabase) : connexion, statistiques, top records, pseudo pré-rempli, amis et invitations
 supabase/schema.sql  tables et droits des comptes, à exécuter dans le SQL Editor de Supabase
 js/vendor/qrcode.js  générateur de QR codes (licence MIT)
+js/common.js      (aussi) CG.loadGame : chaque jeu n'est chargé qu'à sa première ouverture
 js/hub.js         routeur (#hub, #demicercle, #cameleon, #imposteur, #bots, #loup, #classement, #quiaecrit, #crousprison), infos, bouton son
 ```
 

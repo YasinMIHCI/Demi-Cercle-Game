@@ -320,6 +320,44 @@
   CG.vibrateOn=vibrateOn;
   CG.setVibrate=setVibrate;
   CG.wireModal=wireModal;
+  /* ---------- CHARGEMENT À LA DEMANDE DES JEUX ----------
+     Les scripts des jeux (≈ 870 Ko) ne sont plus chargés à l'ouverture du site :
+     chaque jeu l'est la première fois qu'on l'ouvre (hub, soirée, invitation…).
+     index.html les annonce en <link rel="prefetch"> : le service worker les met en
+     cache (l'app marche hors connexion) sans que le téléphone ait à les exécuter. */
+  var GAME_FILES={
+    demicercle:['demicercle'], cameleon:['cameleon'], imposteur:['imposteur'], loup:['loup'], garou:['garou'],
+    classement:['classement'], quiaecrit:['quiaecrit'], emoji:['emoji'], chaine:['chaine'], esprits:['esprits'],
+    fauxmot:['fauxmot'], bac:['bac'], bombe:['bombe'], dernier:['dernier'],
+    enchere:['enchere-photos','enchere'], crousprison:['crousprison-photos','crousprison'], bots:['bots-maps','bots']
+  };
+  var VERSION=(function(){
+    var el=document.querySelector('script[src*="js/common.js"]'), m=el && /[?&]v=(\d+)/.exec(el.getAttribute('src'));
+    return m ? m[1] : '1';
+  })();
+  var gameLoads={};
+  function loadScript(name){
+    return new Promise(function(resolve, reject){
+      var el=document.createElement('script');
+      el.src='js/'+name+'.js?v='+VERSION;
+      el.onload=resolve;
+      el.onerror=function(){ el.remove(); reject(new Error('chargement impossible : '+name)); };
+      document.body.appendChild(el);
+    });
+  }
+  /* renvoie une promesse tenue quand le jeu est prêt (tout de suite si ce n'est pas un jeu à charger) */
+  function loadGame(route){
+    var files=GAME_FILES[route];
+    if(!files) return Promise.resolve();
+    if(!gameLoads[route]){
+      gameLoads[route]=files.reduce(function(p, f){ return p.then(function(){ return loadScript(f); }); }, Promise.resolve())
+        .catch(function(e){ delete gameLoads[route]; throw e; });     /* on pourra réessayer */
+    }
+    return gameLoads[route];
+  }
+  CG.loadGame=loadGame;
+  CG.gameReady=function(route){ var f=GAME_FILES[route]; if(!f) return true; return !!gameLoads[route] && !!CG[{enchere:'enchere',crousprison:'crousprison',bots:'bots'}[route]||route]; };
+  CG.GAME_FILES=GAME_FILES;
   CG.roomUI=roomUI;
   CG.seatTools=seatTools;
   CG.missingText=missingText;
