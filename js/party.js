@@ -36,7 +36,7 @@
   var ORDER=Object.keys(GAMES);
   var PLACE_PTS=[10,7,5,4,3,2,1];
   var GAMES_KEY='party_games_v1', ROUNDS_KEY='party_rounds_v1';
-  var INTRO_MS=2600, SHOW_RESULT_MS=5000, READY_LIMIT=15000, START_WAIT=20000;
+  var INTRO_MS=2600, SHOW_RESULT_MS=5000, READY_LIMIT=15000;
 
   /* hôte : état qui fait foi */
   var ps={players:[], connected:[], clientIds:[], totals:[], phase:'lobby', plan:[], idx:-1, code:'', waiting:false, lastMsg:null};
@@ -258,22 +258,26 @@
       if(ps.phase!=='playing') return;
       if(($(g.p+'CodeDisplay').textContent||'').trim()===ps.code){
         hostSend({type:'go', idx:ps.idx, total:ps.plan.length, game:game, code:ps.code});
-        autoStart(g);
+        watchLobby(g);
         return;
       }
       if(Date.now()-t0>READY_LIMIT){ hostRoundOver([], 'La salle du jeu n’a pas pu être créée.'); return; }
       later(waitReady, 300);
     })();
   }
-  function autoStart(g){
-    var t0=Date.now();
+  /* Plus de lancement automatique : chacun a le temps de choisir (tank, arme…) dans le
+     salon du jeu, et c'est l'hôte qui lance avec le bouton du jeu. Le bandeau lui
+     indique qui est arrivé. */
+  function watchLobby(g){
     (function poll(){
-      if(ps.phase!=='playing') return;
+      if(ps.phase!=='playing' || !ps.waiting){ view.hint=''; renderBar(); return; }
+      var lobby=$(g.p+'-screen-lobby');
+      if(!lobby || !lobby.classList.contains('active')){ view.hint=''; renderBar(); return; }   /* la partie a commencé */
       var list=$(g.p+'PlayerList'), here=list ? list.querySelectorAll('.cham-player-row:not(.offline)').length : 0;
-      var want=connectedSeats().length, btn=$(g.p+'StartBtn');
-      var ready = here>=want || (Date.now()-t0>START_WAIT && here>=g.min);
-      if(ready && btn && btn.style.display!=='none' && !btn.disabled){ btn.click(); return; }
-      later(poll, 500);
+      var want=connectedSeats().length;
+      view.hint = here>=want ? '✅ Tout le monde est là : lance quand chacun a fait ses choix !' : '⏳ '+here+' / '+want+' joueurs arrivés…';
+      renderBar();
+      later(poll, 700);
     })();
   }
   /* Battle Bots : à 2, un duel ; au-delà, chacun pour soi */
@@ -472,7 +476,8 @@
     var bar=$('partyBar');
     if(!netRole || !view.inGame || view.idx<0){ bar.hidden=true; return; }
     bar.hidden=false;
-    $('partyBarText').textContent='🎉 SOIRÉE · MANCHE '+(view.idx+1)+' / '+view.total;
+    $('partyBarText').textContent='🎉 SOIRÉE · MANCHE '+(view.idx+1)+' / '+view.total+
+      (netRole==='host' ? (view.hint ? ' — '+view.hint : '') : ' — l’hôte lance quand tout le monde est prêt');
     $('partySkipBtn').hidden = netRole!=='host';
   }
 
