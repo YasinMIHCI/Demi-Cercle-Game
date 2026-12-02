@@ -39,9 +39,9 @@
   var INTRO_MS=2600, SHOW_RESULT_MS=5000, READY_LIMIT=15000;
 
   /* hôte : état qui fait foi */
-  var ps={players:[], connected:[], clientIds:[], totals:[], phase:'lobby', plan:[], idx:-1, code:'', waiting:false, lastMsg:null};
+  var ps={players:[], connected:[], clientIds:[], totals:[], phase:'lobby', plan:[], idx:-1, code:'', waiting:false, lastMsg:null, ready:{}};
   var netRole=null, mySeat=0, myName='', roomCode='', timers=[];
-  var view={idx:-1, total:0, game:null, totals:[], inGame:false};
+  var view={idx:-1, total:0, game:null, totals:[], inGame:false, hint:'', lobbyOpen:false, readySeats:[], readyMine:false};
 
   var ui=CG.roomUI('party', {screens:'party', route:'soiree', code:function(){ return roomCode; },
     onLostBack:function(){ cleanup(); ui.goto('menu'); }});
@@ -51,7 +51,7 @@
     onStatus:ui.setStatus,
     onJoinRequest:hostOnJoinRequest,
     onSeatJoined:hostOnSeatJoined,
-    onGuestMessage:function(){},
+    onGuestMessage:function(seat, msg){ if(msg && msg.type==='ready') hostReady(seat, msg.idx, !!msg.on); },
     onSeatLost:hostOnSeatLost,
     onHostMessage:handleMsg,
     onReconnecting:function(){ ui.showBanner('📡 Connexion à la soirée perdue — reconnexion en cours...'); },
@@ -230,6 +230,18 @@
     ps.idx=-1;
     hostNextRound();
   });
+  /* bandeau : l'hôte lance le jeu (bouton « Lancer » du salon du jeu) */
+  $('partyLaunchBtn').addEventListener('click',function(){
+    if(netRole!=='host' || ps.phase!=='playing') return;
+    var g=GAMES[ps.plan[ps.idx]], btn=g && $(g.p+'StartBtn');
+    if(btn && btn.style.display!=='none' && !btn.disabled){ sfxValidate(); btn.click(); }
+    else { CG.shake($('partyLaunchBtn')); view.hint='⚠ Impossible de lancer : il manque des joueurs (ou des équipes à faire)'; renderBar(); }
+  });
+  $('partyReadyBtn').addEventListener('click',function(){
+    if(netRole==='host' || !view.inGame) return;
+    view.readyMine=!view.readyMine; sfxToggle(); renderBar();
+    net.send({type:'ready', idx:view.idx, on:view.readyMine});
+  });
   $('partyNextBtn').addEventListener('click',function(){ if(netRole==='host'){ sfxToggle(); hostNextRound(); } });
   function hostNextRound(){
     clearTimers();
@@ -249,12 +261,17 @@
   }
   function hostLaunch(){
     var game=ps.plan[ps.idx], g=GAMES[game], t0=Date.now();
-    ps.phase='playing'; ps.waiting=true;
+    ps.phase='playing'; ps.waiting=true; ps.ready={};
     enterGame(game);
-    if(game==='bots') pickBotsMode(connectedSeats().length);
-    drive(g, ps.code, myName, true);
-    /* salle prête -> les invités la rejoignent ; puis on lance quand tout le monde est là */
-    (function waitReady(){
+    /* le script du jeu se charge à la demande : on attend qu'il soit prêt */
+    CG.loadGame(game).then(function(){
+      if(ps.phase!=='playing' || ps.plan[ps.idx]!==game) return;
+      if(game==='bots') pickBotsMode(connectedSeats().length);
+      drive(g, ps.code, myName, true);
+      waitReady();
+    }, function(){ hostRoundOver([], 'Le jeu n’a pas pu se charger.'); });
+    /* salle prête -> les invités la rejoignent ; puis l'hôte lance quand tout le monde est prêt */
+    function waitReady(){
       if(ps.phase!=='playing') return;
       if(($(g.p+'CodeDisplay').textContent||'').trim()===ps.code){
         hostSend({type:'go', idx:ps.idx, total:ps.plan.length, game:game, code:ps.code});
@@ -263,21 +280,39 @@
       }
       if(Date.now()-t0>READY_LIMIT){ hostRoundOver([], 'La salle du jeu n’a pas pu être créée.'); return; }
       later(waitReady, 300);
-    })();
+    }
   }
-  /* Plus de lancement automatique : chacun a le temps de choisir (tank, arme…) dans le
-     salon du jeu, et c'est l'hôte qui lance avec le bouton du jeu. Le bandeau lui
-     indique qui est arrivé. */
+  /* « prêt » d'un joueur dans le salon du jeu (bouton du bandeau) */
+  function hostReady(seat, idx, on){
+    if(netRole!=='host' || ps.phase!=='playing' || idx!==ps.idx) return;
+    if(on) ps.ready[seat]=true; else delete ps.ready[seat];
+    hostSend({type:'ready_state', idx:ps.idx, seats:Object.keys(ps.ready).map(Number)});
+    view.readySeats=Object.keys(ps.ready).map(Number); renderBar();
+  }
+  function lobbyActive(game){ var g=GAMES[game], el=g && $(g.p+'-screen-lobby'); return !!(el && el.classList.contains('active')); }
+  /* Plus de lancement automatique : chacun fait ses choix (tank, arme…) dans le salon
+     du jeu et appuie sur « Je suis prêt » ; l'hôte lance avec le bouton du bandeau. */
   function watchLobby(g){
     (function poll(){
-      if(ps.phase!=='playing' || !ps.waiting){ view.hint=''; renderBar(); return; }
-      var lobby=$(g.p+'-screen-lobby');
-      if(!lobby || !lobby.classList.contains('active')){ view.hint=''; renderBar(); return; }   /* la partie a commencé */
+      if(ps.phase!=='playing' || !ps.waiting){ view.hint=''; view.lobbyOpen=false; renderBar(); return; }
+      var game=ps.plan[ps.idx];
+      if(!lobbyActive(game)){ view.hint=''; view.lobbyOpen=false; renderBar(); return; }   /* la partie a commencé */
       var list=$(g.p+'PlayerList'), here=list ? list.querySelectorAll('.cham-player-row:not(.offline)').length : 0;
-      var want=connectedSeats().length;
-      view.hint = here>=want ? '✅ Tout le monde est là : lance quand chacun a fait ses choix !' : '⏳ '+here+' / '+want+' joueurs arrivés…';
+      var conn=connectedSeats(), want=conn.length;
+      var ready=1+conn.filter(function(s){ return s!==0 && ps.ready[s]; }).length;   /* l'hôte compte comme prêt */
+      view.lobbyOpen=true;
+      view.hint = here<want ? '⏳ '+here+' / '+want+' arrivés' : (ready>=want ? '✅ Tout le monde est prêt !' : '🙋 '+ready+' / '+want+' prêts');
       renderBar();
-      later(poll, 700);
+      later(poll, 600);
+    })();
+  }
+  /* côté invité : le bouton « prêt » n'apparaît que dans le salon du jeu */
+  function guestWatch(idx){
+    (function poll(){
+      if(netRole==='host' || view.idx!==idx || !view.inGame) return;
+      var open=lobbyActive(view.game);
+      if(open!==view.lobbyOpen){ view.lobbyOpen=open; renderBar(); }
+      setTimeout(poll, 700);
     })();
   }
   /* Battle Bots : à 2, un duel ; au-delà, chacun pour soi */
@@ -365,13 +400,22 @@
         leaveGame();
         showIntro(msg);
         break;
+      case 'ready_state':
+        if(msg.idx===view.idx){ view.readySeats=msg.seats||[]; view.readyMine=view.readySeats.indexOf(mySeat)!==-1; renderBar(); }
+        break;
       case 'go':
         view.idx=msg.idx; view.total=msg.total; view.game=msg.game;
+        view.readySeats=[]; view.readyMine=false; view.lobbyOpen=false;
         if(netRole!=='host') ps.phase='playing';
         if(netRole!=='host'){
           enterGame(msg.game);
           /* l'hôte a lancé la salle : on la rejoint après un court délai (le temps qu'elle soit joignable) */
-          later(function(){ drive(GAMES[msg.game], msg.code, myName, false); }, 400);
+          (function(game, code, idx){
+            CG.loadGame(game).then(function(){
+              if(view.idx!==idx) return;
+              later(function(){ drive(GAMES[game], code, myName, false); guestWatch(idx); }, 400);
+            }, function(){});
+          })(msg.game, msg.code, msg.idx);
         }
         renderBar();
         break;
@@ -476,9 +520,14 @@
     var bar=$('partyBar');
     if(!netRole || !view.inGame || view.idx<0){ bar.hidden=true; return; }
     bar.hidden=false;
+    var host=netRole==='host';
     $('partyBarText').textContent='🎉 SOIRÉE · MANCHE '+(view.idx+1)+' / '+view.total+
-      (netRole==='host' ? (view.hint ? ' — '+view.hint : '') : ' — l’hôte lance quand tout le monde est prêt');
-    $('partySkipBtn').hidden = netRole!=='host';
+      (host ? (view.hint ? ' — '+view.hint : '') : (view.lobbyOpen ? ' — '+view.readySeats.length+' prêt(s), l’hôte lance' : ''));
+    $('partySkipBtn').hidden = !host;
+    $('partyLaunchBtn').hidden = !(host && view.lobbyOpen);
+    $('partyReadyBtn').hidden = host || !view.lobbyOpen;
+    $('partyReadyBtn').className='btn '+(view.readyMine?'yellow':'ghost')+' small';
+    $('partyReadyBtn').querySelector('span').textContent = view.readyMine ? '✔ Prêt !' : '🙋 Je suis prêt';
   }
 
   /* ---------- API pour le hub ---------- */

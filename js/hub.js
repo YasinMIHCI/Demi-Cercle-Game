@@ -38,6 +38,19 @@
   }
   function router(isInitial){
     var r = parseHash();
+    /* jeu pas encore chargé : on affiche son écran tout de suite, on charge son script, puis on reprend */
+    if(CG.GAME_FILES[r.route] && !CG.gameReady(r.route)){
+      showView(r.route);
+      if(window.CGAudio) CGAudio.play(MUSIC[r.route]||'lounge');
+      CG.loadGame(r.route).then(function(){
+        if(parseHash().route===r.route) router(isInitial);
+      }, function(){
+        if(parseHash().route!==r.route) return;
+        alert('Impossible de charger ce jeu : vérifie ta connexion internet, puis réessaie.');
+        location.hash='hub';
+      });
+      return;
+    }
     if(window.CGAudio) CGAudio.play(MUSIC[r.route]||'lounge');
     if(r.route==='soiree'){
       /* retour à la soirée : on ferme la salle du jeu de la manche précédente */
@@ -113,11 +126,11 @@
     crousprison:['copName','copJoinRoomBtn'], bots:['botsName','botsJoinRoomBtn'], soiree:['partyName','partyJoinRoomBtn'], emoji:['emoName','emoJoinRoomBtn'], enchere:['adjName','adjJoinRoomBtn'], chaine:['chnName','chnJoinRoomBtn'], esprits:['espName','espJoinRoomBtn'], fauxmot:['fxmName','fxmJoinRoomBtn'], bac:['lbacName','lbacJoinRoomBtn'], bombe:['bmbName','bmbJoinRoomBtn'], dernier:['ddbName','ddbJoinRoomBtn']};
   function autoJoin(route){
     var a=AUTOJOIN[route]; if(!a) return;
-    setTimeout(function(){
+    CG.loadGame(route).then(function(){ setTimeout(function(){
       var name=$(a[0]), btn=$(a[1]);
       if(name && name.value.trim() && btn && !btn.disabled) btn.click();
       else if(name){ try{ name.focus(); }catch(e){} }
-    }, 350);
+    }, 350); }, function(){});
   }
   CG.autoJoin=autoJoin;
 
@@ -273,11 +286,11 @@
       inp.value='';
       location.hash=route+'?room='+code;
       /* le routeur affiche le jeu ; on remplit le code et on rejoint (pseudo connu) */
-      setTimeout(function(){
+      CG.loadGame(route).then(function(){ setTimeout(function(){
         var g=CG[GAME_OBJ[route]||route];
         if(g && g.enterJoinFlow) g.enterJoinFlow(code);
         autoJoin(route);
-      }, 0);
+      }, 0); }, function(){});
     });
   });
 
