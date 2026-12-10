@@ -33,9 +33,23 @@
 
   /* Personnalisation : couleur de carrosserie (hors 2 VS 2, où c'est la couleur
      d'équipe) et accessoire sur le tank. Gardée dans le navigateur. */
-  var PAINTS=['#E60012','#2E6FF2','#FFE600','#7cff6e','#ff6ec7','#ff9d2f','#00e5ff','#b388ff','#f4f4f4','#3b3b3b'];
-  var ACCS={none:'Aucun', crown:'👑 Couronne', horns:'😈 Cornes', cap:'🧢 Casquette', flag:'🏴‍☠️ Drapeau', halo:'😇 Auréole'};
-  var ACC_ORDER=['none','crown','horns','cap','flag','halo'];
+  var PAINTS=['#E60012','#2E6FF2','#FFE600','#7cff6e','#ff6ec7','#ff9d2f','#00e5ff','#b388ff','#f4f4f4','#3b3b3b','#d4af37','#5a2ca0','#00a86b'];
+  var ACCS={none:'Aucun', crown:'👑 Couronne', horns:'😈 Cornes', cap:'🧢 Casquette', flag:'🏴‍☠️ Drapeau', halo:'😇 Auréole',
+    star:'⭐ Étoile', antenna:'📡 Antenne', wings:'🪽 Ailes', skull:'💀 Crâne', flames:'🔥 Flammes'};
+  var ACC_ORDER=['none','crown','horns','cap','flag','halo','star','antenna','wings','skull','flames'];
+  /* Progression (gardée dans le navigateur) : de l'XP à chaque combat, des niveaux qui
+     débloquent de NOUVELLES couleurs et de nouveaux accessoires (rien d'existant n'est verrouillé). */
+  var UNLOCK={star:2, '#d4af37':3, antenna:3, '#5a2ca0':4, wings:4, '#00a86b':5, skull:5, flames:6};
+  var PROG_KEY='bots_prog_v1';
+  function loadProg(){
+    try{ var o=JSON.parse(localStorage.getItem(PROG_KEY)||'null'); if(o && typeof o.xp==='number') return o; }catch(e){}
+    return {xp:0, tanks:{}};
+  }
+  function saveProg(){ try{ localStorage.setItem(PROG_KEY, JSON.stringify(prog)); }catch(e){} }
+  var prog=loadProg();
+  function levelOf(xp){ return Math.floor(Math.sqrt(xp/60))+1; }
+  function xpFor(lvl){ return 60*(lvl-1)*(lvl-1); }
+  function unlocked(key){ return !UNLOCK[key] || levelOf(prog.xp)>=UNLOCK[key]; }
   var SKIN_KEY='bots_skin_v1';
 
   /* Armes spéciales : une par joueur, choisie dans le lobby (5e action). */
@@ -1105,6 +1119,7 @@
         if(msg.phase==='lobby' && wasPhase!=='lobby') gotoScreen('lobby');
         break;
       case 'match_start':
+        endRewatch(); lastTurn=null;
         view.wave=0;
         view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
         view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.strike=null; view.hill=msg.hill||null; view.koth={};
@@ -1122,6 +1137,7 @@
         else { view.phase='resolving'; setTurnStatus('Résolution du tour en cours...'); }
         break;
       case 'turn_start':
+        endRewatch();
         flushReplay();
         view.tanks=keepVisual(msg.tanks); view.waterY=msg.waterY; view.turn=msg.turn;
         view.strike=msg.strike||null; view.wind=msg.wind||0; view.crates=msg.crates||[]; view.hill=msg.hill||view.hill||null; view.koth=msg.koth||{};
@@ -1140,8 +1156,8 @@
       case 'locked':
         lockedSeats=msg.seats; renderRoster(); renderTurnStatus();
         break;
-      case 'turn_result': startReplay(msg); break;
-      case 'match_end': flushReplay(); showEnd(msg); break;
+      case 'turn_result': endRewatch(); startReplay(msg); break;
+      case 'match_end': endRewatch(); flushReplay(); showEnd(msg); break;
       case 'room_closed':
         net.close();
         showLostModal("L'hôte a fermé la salle.");
@@ -1230,13 +1246,13 @@
       PAINTS.forEach(function(c){
         var b=document.createElement('button'); b.type='button'; b.className='bots-swatch'; b.style.background=c;
         b.setAttribute('data-c', c); b.setAttribute('aria-label','Couleur '+c);
-        b.addEventListener('click', function(){ mySkin.paint=c; sfxToggle(); sendSkin(); });
+        b.addEventListener('click', function(){ if(!unlocked(c)){ shake(b); return; } mySkin.paint=c; sfxToggle(); sendSkin(); });
         pp.appendChild(b);
       });
       ACC_ORDER.forEach(function(k){
         var b=document.createElement('button'); b.type='button'; b.className='btn ghost small format-opt'; b.setAttribute('data-acc', k);
         b.innerHTML='<span>'+ACCS[k]+'</span>';
-        b.addEventListener('click', function(){ mySkin.acc=k; sfxToggle(); sendSkin(); });
+        b.addEventListener('click', function(){ if(!unlocked(k)){ shake(b); return; } mySkin.acc=k; sfxToggle(); sendSkin(); });
         $('botsAccPicker').appendChild(b);
       });
       WEAPON_ORDER.forEach(function(k){
@@ -1246,8 +1262,17 @@
         $('botsWeaponGrid').appendChild(b);
       });
     }
-    Array.prototype.forEach.call(pp.querySelectorAll('.bots-swatch'), function(b){ b.classList.toggle('active', b.getAttribute('data-c')===mySkin.paint); });
-    Array.prototype.forEach.call($('botsAccPicker').querySelectorAll('button'), function(b){ b.classList.toggle('active', b.getAttribute('data-acc')===mySkin.acc); });
+    Array.prototype.forEach.call(pp.querySelectorAll('.bots-swatch'), function(b){
+      var c=b.getAttribute('data-c'), ok=unlocked(c);
+      b.classList.toggle('active', c===mySkin.paint); b.classList.toggle('locked', !ok);
+      b.title = ok ? '' : '🔒 Niveau '+UNLOCK[c];
+    });
+    Array.prototype.forEach.call($('botsAccPicker').querySelectorAll('button'), function(b){
+      var k=b.getAttribute('data-acc'), ok=unlocked(k);
+      b.classList.toggle('active', k===mySkin.acc); b.classList.toggle('locked', !ok);
+      b.querySelector('span').textContent = ok ? ACCS[k] : '🔒 '+ACCS[k]+' (niv. '+UNLOCK[k]+')';
+    });
+    renderProgress();
     Array.prototype.forEach.call($('botsWeaponGrid').querySelectorAll('button'), function(b){ b.classList.toggle('selected', b.getAttribute('data-w')===mySkin.weapon); });
     $('botsPaintNote').hidden = bs.mode!=='2v2';
   }
@@ -1293,6 +1318,31 @@
     var th=CG.botsMaps.theme(key), wy=MAPS[key].waterStart;
     bc.fillStyle=th.water; bc.fillRect(0,wy,W,H-wy);
     cv.getContext('2d').drawImage(big,0,0,cv.width,cv.height);
+  }
+  /* niveau, XP et stats du tank choisi */
+  function renderProgress(){
+    var lvl=levelOf(prog.xp), a=xpFor(lvl), b=xpFor(lvl+1), me=bs.players[botsMySeat];
+    var tk=me && TANKS[me.tank] ? me.tank : null, st=(tk && prog.tanks[tk])||{played:0, wins:0, dmg:0, kills:0};
+    var next=Object.keys(UNLOCK).filter(function(k){ return UNLOCK[k]===lvl+1; }).map(function(k){ return ACCS[k]||'une couleur'; });
+    $('botsProgress').innerHTML='<div class="bots-prog-head"><b>NIVEAU '+lvl+'</b><span>'+prog.xp+' / '+b+' XP</span></div>'+
+      '<div class="bots-prog-bar"><i style="width:'+Math.round((prog.xp-a)/Math.max(1,b-a)*100)+'%"></i></div>'+
+      (next.length ? '<small>Prochain niveau : '+escapeHtml(next.join(', '))+'</small>' : '')+
+      (tk ? '<small>Avec '+TANKS[tk].name+' : '+st.played+' combat'+(st.played>1?'s':'')+' · '+st.wins+' victoire'+(st.wins>1?'s':'')+' · '+st.kills+' K.O. · '+st.dmg+' dégâts</small>' : '');
+  }
+  /* fin de combat : XP gagnée et stats du tank */
+  function gainXp(msg){
+    var me=msg.tanks.filter(function(t){ return t.seat===botsMySeat; })[0];
+    if(!me) return null;
+    var st=msg.stats[botsMySeat]||{dmg:0, kills:0}, win=msg.winners.indexOf(botsMySeat)!==-1 && !msg.draw;
+    var gain=25+(win?40:0)+Math.floor((st.dmg||0)/5)+(st.kills||0)*15+(msg.surv ? (msg.surv.wave||0)*10 : 0);
+    var before=levelOf(prog.xp);
+    prog.xp+=gain;
+    var ts=prog.tanks[me.type]||(prog.tanks[me.type]={played:0, wins:0, dmg:0, kills:0});
+    ts.played++; if(win) ts.wins++; ts.dmg+=st.dmg||0; ts.kills+=st.kills||0;
+    saveProg();
+    var after=levelOf(prog.xp);
+    var news=Object.keys(UNLOCK).filter(function(k){ return UNLOCK[k]>before && UNLOCK[k]<=after; }).map(function(k){ return ACCS[k]||'nouvelle couleur'; });
+    return {gain:gain, level:after, up:after>before, news:news};
   }
   function renderLobby(){
     $('botsLobbyTitle').textContent='LOBBY — '+MODE_LABEL[bs.mode];
@@ -1347,6 +1397,7 @@
   function beginAiming(ms, alreadyLocked){
     view.phase='aiming'; view.replay=null; view.projs=[];
     turnEndsAt=Date.now()+ms;
+    updateRewatchBtn();
     var t=myTank();
     aim.kind=null; aim.set=false; aim.locked=alreadyLocked; aim.dragging=false;
     if(t){ aim.a=t.aim; aim.p=0.6; }
@@ -1487,7 +1538,7 @@
   }
   canvas.addEventListener('pointerdown',function(evt){
     var d=currentDef(), t=myTank();
-    if(view.phase!=='aiming' || aim.locked || !t || !t.alive) return;
+    if(view.rewatch || view.phase!=='aiming' || aim.locked || !t || !t.alive) return;
     if(!d){ setTurnStatus('👇 Choisis d’abord une action.'); return; }
     if(!d.aim) return;
     aim.dragging=true;
@@ -1503,6 +1554,7 @@
   /* ===================== REPLAY ===================== */
   function startReplay(msg){
     view.phase='resolving';
+    $('botsRewatchBtn').hidden=true;
     aim.kind=null; aim.dragging=false;
     renderActionBar();
     /* on repart de l'état de début de tour envoyé par l'hôte */
@@ -1516,6 +1568,7 @@
       var f=msg.final.tanks.filter(function(x){ return x.seat===t.seat; })[0];
       if(f && k && k!=='pass' && k!=='move') t.aim=f.aim;
     });
+    lastTurn={msg:msg, grid:new Uint8Array(view.grid), tanks:JSON.parse(JSON.stringify(view.tanks)), crates:JSON.parse(JSON.stringify(view.crates||[]))};
     view.replay={msg:msg, start:performance.now(), evIdx:0, kinds:projKinds(msg)};
     view.trails={};
     var names=[];
@@ -1539,8 +1592,12 @@
   }
   function stepReplay(now){
     var r=view.replay; if(!r) return;
+    if(playStep(r, now, 1)) finishReplay(r.msg);
+  }
+  /* fait avancer une lecture (replay en direct, ou « revoir le tour ») ; true quand c'est fini */
+  function playStep(r, now, speed){
     var msg=r.msg, frames=msg.frames;
-    var tick=(now-r.start)/1000*TPS;
+    var tick=(now-r.start)/1000*TPS*speed;
     /* événements arrivés à ce moment */
     while(r.evIdx<msg.events.length && msg.events[r.evIdx].t<=tick){
       applyEvent(msg.events[r.evIdx]);
@@ -1549,8 +1606,7 @@
     var last=frames[frames.length-1];
     if(tick>=last.t){
       while(r.evIdx<msg.events.length){ applyEvent(msg.events[r.evIdx]); r.evIdx++; }
-      finishReplay(msg);
-      return;
+      return true;
     }
     var i=0;
     while(i<frames.length-1 && frames[i+1].t<=tick) i++;
@@ -1572,7 +1628,39 @@
       projs.push(pp);
     }
     view.projs=projs;
+    return false;
   }
+  /* Revoir le dernier tour (×0,5) : on rejoue sur une copie de l'état d'avant le tour,
+     sans toucher à la visée ni au tour en cours, puis on remet tout exactement comme avant. */
+  var lastTurn=null;
+  function startRewatch(){
+    if(!lastTurn || view.replay || view.rewatch) return;
+    var fromEnd=$('bots-screen-end').classList.contains('active');
+    view.rewatch={msg:lastTurn.msg, start:performance.now(), evIdx:0, kinds:projKinds(lastTurn.msg), saved:{
+      grid:view.grid, tanks:view.tanks, crates:view.crates, texts:view.texts, fromEnd:fromEnd}};
+    view.grid=new Uint8Array(lastTurn.grid);
+    view.tanks=keepVisual(JSON.parse(JSON.stringify(lastTurn.tanks)));
+    view.crates=JSON.parse(JSON.stringify(lastTurn.crates||[]));
+    view.trails={}; view.projs=[]; view.texts=[];
+    aim.dragging=false;
+    markAllDirty();
+    if(fromEnd) gotoScreen('battle');
+    updateRewatchBtn();
+  }
+  function endRewatch(){
+    var r=view.rewatch; if(!r) return;
+    view.rewatch=null;
+    view.grid=r.saved.grid; view.tanks=r.saved.tanks; view.crates=r.saved.crates; view.texts=r.saved.texts||[];
+    view.projs=[]; view.trails={};
+    markAllDirty(); renderRoster();
+    if(r.saved.fromEnd) gotoScreen('end');
+    updateRewatchBtn();
+  }
+  function updateRewatchBtn(){
+    $('botsRewatchBtn').hidden = !(lastTurn && !view.rewatch && view.phase==='aiming');
+  }
+  $('botsRewatchBtn').addEventListener('click', function(){ sfxToggle(); startRewatch(); });
+  $('botsEndRewatchBtn').addEventListener('click', function(){ sfxToggle(); startRewatch(); });
   /* Replay pas fini quand la suite arrive (onglet en arrière-plan : l'animation
      est en pause) : on applique tout d'un coup, sinon le terrain restait
      dans son état d'avant le tour. */
@@ -1904,6 +1992,9 @@
     $('botsEndWaitLabel').style.display=host?'none':'inline-block';
     $('botsEndWaitLabel').textContent="⏳ En attente que l'hôte relance...";
     sfxReveal(mine?100:0);
+    var xp=gainXp(msg);
+    if(xp) $('botsEndText').innerHTML+='<div class="bots-xp">+'+xp.gain+' XP · niveau '+xp.level+(xp.up ? ' — 🆙 <b>NIVEAU SUPÉRIEUR !</b>'+(xp.news.length?' Débloqué : '+escapeHtml(xp.news.join(', ')):'') : '')+'</div>';
+    $('botsEndRewatchBtn').style.display = lastTurn ? 'inline-block' : 'none';
     if(CG.account && msg.tanks.some(function(t){ return t.seat===botsMySeat; })) CG.account.record('bots', (msg.stats[botsMySeat]||{}).dmg||0, mine && !msg.draw);
     if(CG.achieve && msg.tanks.some(function(t){ return t.seat===botsMySeat; })){
       if(mine && !msg.draw && !msg.surv) CG.achieve('bots_win');
@@ -2038,6 +2129,23 @@
       c.beginPath(); c.moveTo(x-3,y); c.lineTo(x-3,y-14); c.stroke();
       c.fillStyle='#111'; c.fillRect(x-3,y-14,9,6);
       c.fillStyle='#fff'; c.beginPath(); c.arc(x+1.5,y-11,1.4,0,Math.PI*2); c.fill();
+    } else if(acc==='star'){
+      star(c, x, y-6, 5.5, '#FFE600'); c.strokeStyle='#000'; c.lineWidth=0.8;
+    } else if(acc==='antenna'){
+      c.strokeStyle='#111'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y-12); c.stroke();
+      c.strokeStyle='#00e5ff'; c.lineWidth=1; c.beginPath(); c.arc(x,y-12,3,Math.PI*1.1,Math.PI*1.9); c.stroke(); c.beginPath(); c.arc(x,y-12,5.5,Math.PI*1.15,Math.PI*1.85); c.stroke();
+      c.fillStyle='#ff3355'; c.beginPath(); c.arc(x,y-12,1.4,0,Math.PI*2); c.fill();
+    } else if(acc==='wings'){
+      c.fillStyle='rgba(255,255,255,0.95)'; c.strokeStyle='#000'; c.lineWidth=0.8;
+      [-1,1].forEach(function(sd){ c.beginPath(); c.moveTo(x+sd*2,y-1); c.quadraticCurveTo(x+sd*12,y-12,x+sd*14,y-4); c.quadraticCurveTo(x+sd*9,y-4,x+sd*2,y+1); c.closePath(); c.fill(); c.stroke(); });
+    } else if(acc==='skull'){
+      c.fillStyle='#f1f1f1'; c.strokeStyle='#000'; c.lineWidth=1;
+      c.beginPath(); c.arc(x,y-5,4.5,0,Math.PI*2); c.fill(); c.stroke(); c.fillRect(x-2.5,y-2,5,3); c.strokeRect(x-2.5,y-2,5,3);
+      c.fillStyle='#000'; c.beginPath(); c.arc(x-1.6,y-5.5,1.1,0,Math.PI*2); c.arc(x+1.6,y-5.5,1.1,0,Math.PI*2); c.fill();
+    } else if(acc==='flames'){
+      var fl=c.createLinearGradient(0,y-12,0,y);
+      fl.addColorStop(0,'#fff3a0'); fl.addColorStop(0.5,'#ff9d2f'); fl.addColorStop(1,'#e60012');
+      c.fillStyle=fl; c.beginPath(); c.moveTo(x-6,y); c.quadraticCurveTo(x-6,y-7,x-3,y-11); c.quadraticCurveTo(x-2,y-6,x,y-13); c.quadraticCurveTo(x+2,y-6,x+4,y-10); c.quadraticCurveTo(x+6,y-6,x+6,y); c.closePath(); c.fill();
     } else if(acc==='halo'){
       c.strokeStyle='#FFE600'; c.lineWidth=1.6;
       c.beginPath(); c.ellipse(x,y-6,5.5,1.8,0,0,Math.PI*2); c.stroke();
@@ -2348,7 +2456,7 @@
   }
   function drawAimArrow(){
     var t=myTank(), d=currentDef();
-    if(view.phase!=='aiming' || !t || !t.alive || !d || !d.aim || !aim.set) return;
+    if(view.rewatch || view.phase!=='aiming' || !t || !t.alive || !d || !d.aim || !aim.set) return;
     var pr=previewProj(t, d);
     if(pr){
       var pts=trajectoryPoints(t, aim.a, aim.p, pr);
@@ -2424,7 +2532,8 @@
     requestAnimationFrame(render);
     if(!$('bots-screen-battle').classList.contains('active') || !view.grid) return;
     var dt=Math.min(0.05,(now-lastFrame)/1000); lastFrame=now;
-    stepReplay(now);
+    if(view.rewatch){ if(playStep(view.rewatch, now, 0.5)) endRewatch(); }
+    else stepReplay(now);
     if(dirty) rebuildTerrain();
     updateCamera(dt, false);
     ctx.setTransform(1,0,0,1,0,0);
@@ -2448,6 +2557,11 @@
     drawHill(now);
     drawCrates(now);
     drawWind();
+    if(view.rewatch){
+      ctx.save(); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(W/2-110, H-40, 220, 28);
+      ctx.font='bold 14px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#FFE600';
+      ctx.fillText('⏪ REVOIR LE TOUR (×0,5)', W/2, H-21); ctx.restore();
+    }
     drawBolts(dt);
     /* particules */
     view.particles=view.particles.filter(function(p){
@@ -2533,7 +2647,7 @@
       $('botsJoinCode').value=CG.cleanRoomCode(decodeURIComponent(code));
     },
     /* exposé pour les tests */
-    _simulate: simulateTurn, _drop: dropTank, _traj: trajectoryPoints, _PROJ: PROJ, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
+    _simulate: simulateTurn, _drop: dropTank, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
   };
   /* réactions et petits messages dans le lobby (common.js) */
   CG.lobbyChat(net, $('botsPlayerList'), 'botsName');
