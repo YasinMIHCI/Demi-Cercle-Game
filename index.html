@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=66">
+<link rel="stylesheet" href="css/style.css?v=67">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=66"></script>
-<script src="js/intro.js?v=66"></script>
+<script src="js/audio.js?v=67"></script>
+<script src="js/intro.js?v=67"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2732,7 +2732,7 @@
       <li>Les compétences ont un <b>temps de recharge</b> en tours. Le tir allié est actif : attention à ton coéquipier.</li>
       <li>Le dernier tank (ou la dernière équipe) en vie gagne. À partir du tour 15, l'eau monte à chaque tour !</li>
       <li><b>Aperçu de trajectoire</b> : pendant la visée, des points montrent le début de la course de ton obus (gravité de la carte et vent compris). À toi de deviner la suite !</li>
-      <li><b>💨 Vent</b> : il change à chaque tour (affiché en haut de l'écran) et dévie les obus. Le fusil de précision et le laser n'y sont pas sensibles. Pas de vent dans la Prison ni sur la Lune.</li>
+      <li><b>💨 Vent</b> : sa force et son sens changent à chaque tour : <b>calme</b>, <b>léger</b>, <b>fort</b> ou <b>tempête</b> 🌪️ (affiché en haut de l'écran, avec des traînées). Plus il souffle, plus il dévie les obus : un peu par vent léger, plusieurs centaines de pixels en pleine tempête. Le fusil de précision et le laser n'y sont pas sensibles. Pas de vent dans la Prison ni sur la Lune.</li>
       <li><b>📦 Caisses de bonus</b> : de temps en temps, une caisse tombe en parachute. Touche-la pour l'ouvrir : ❤️ +35 PV, 💥 <b>tir double</b> (ton prochain tir fait 2 fois plus de dégâts) ou 🔋 <b>recharge</b> (toutes tes compétences sont prêtes au tour suivant).</li>
       <li><b>🤖 Bots</b> : en 1 VS 1, chacun pour soi et roi de la colline, l'hôte peut ajouter 1 à 3 bots (tank et arme au hasard).</li>
       <li><b>👑 Roi de la colline</b> : chaque tour que tu finis dans la zone dorée au centre (tous les étages comptent) rapporte 1 point. Le premier à 5 points gagne… ou le dernier debout.</li>
@@ -3312,32 +3312,32 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=66"></script>
-<script src="js/net.js?v=66"></script>
+<script src="js/common.js?v=67"></script>
+<script src="js/net.js?v=67"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=66" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=66" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=66" as="script">
-<link rel="prefetch" href="js/loup.js?v=66" as="script">
-<link rel="prefetch" href="js/garou.js?v=66" as="script">
-<link rel="prefetch" href="js/classement.js?v=66" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=66" as="script">
-<link rel="prefetch" href="js/emoji.js?v=66" as="script">
-<link rel="prefetch" href="js/chaine.js?v=66" as="script">
-<link rel="prefetch" href="js/esprits.js?v=66" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=66" as="script">
-<link rel="prefetch" href="js/bac.js?v=66" as="script">
-<link rel="prefetch" href="js/bombe.js?v=66" as="script">
-<link rel="prefetch" href="js/dernier.js?v=66" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=66" as="script">
-<link rel="prefetch" href="js/enchere.js?v=66" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=66" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=66" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=66" as="script">
-<link rel="prefetch" href="js/bots.js?v=66" as="script">
-<script src="js/pwa.js?v=66"></script>
-<script src="js/party.js?v=66"></script>
-<script src="js/account.js?v=66"></script>
-<script src="js/hub.js?v=66"></script>
+<link rel="prefetch" href="js/demicercle.js?v=67" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=67" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=67" as="script">
+<link rel="prefetch" href="js/loup.js?v=67" as="script">
+<link rel="prefetch" href="js/garou.js?v=67" as="script">
+<link rel="prefetch" href="js/classement.js?v=67" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=67" as="script">
+<link rel="prefetch" href="js/emoji.js?v=67" as="script">
+<link rel="prefetch" href="js/chaine.js?v=67" as="script">
+<link rel="prefetch" href="js/esprits.js?v=67" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=67" as="script">
+<link rel="prefetch" href="js/bac.js?v=67" as="script">
+<link rel="prefetch" href="js/bombe.js?v=67" as="script">
+<link rel="prefetch" href="js/dernier.js?v=67" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=67" as="script">
+<link rel="prefetch" href="js/enchere.js?v=67" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=67" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=67" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=67" as="script">
+<link rel="prefetch" href="js/bots.js?v=67" as="script">
+<script src="js/pwa.js?v=67"></script>
+<script src="js/party.js?v=67"></script>
+<script src="js/account.js?v=67"></script>
+<script src="js/hub.js?v=67"></script>
 </body>
 </html>

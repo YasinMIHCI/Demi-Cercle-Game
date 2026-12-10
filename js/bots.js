@@ -112,7 +112,17 @@
   var PROJ={shot:{sp:640,g:1}, heavy:{sp:560,g:1.15}, cluster:{sp:600,g:1}, burst:{sp:660,g:1}, roller:{sp:520,g:1.25},
     drill:{sp:560,g:1}, bounce:{sp:600,g:1}, sniper:{sp:1100,g:0}, napalm:{sp:580,g:1}, pellet:{sp:820,g:0.35},
     mega:{sp:500,g:1.2}, laser:{sp:1400,g:0}};
-  var WIND_ACC=110;                /* vent à fond (±1) : accélération horizontale des obus, px/s² */
+  var WIND_ACC=120;                /* vent de force 1 : accélération horizontale des obus, px/s² (la tempête va jusqu'à 1,6) */
+  /* Force du vent tirée par paliers, pour que les tours soient vraiment différents :
+     calme, léger, fort, tempête. Renvoie une valeur signée (le signe = le sens). */
+  var WIND_TIERS=[{p:0.2, a:0, b:0.12}, {p:0.35, a:0.2, b:0.5}, {p:0.3, a:0.6, b:1}, {p:0.15, a:1.15, b:1.6}];
+  function rollWind(){
+    var r=Math.random(), acc=0, tier=WIND_TIERS[0];
+    for(var i=0;i<WIND_TIERS.length;i++){ acc+=WIND_TIERS[i].p; if(r<acc){ tier=WIND_TIERS[i]; break; } }
+    var mag=tier.a+Math.random()*(tier.b-tier.a);
+    return Math.round((Math.random()<0.5?-1:1)*mag*10)/10;
+  }
+  function windName(w){ var a=Math.abs(w); return a<0.15 ? 'CALME' : a<0.55 ? 'LÉGER' : a<1.1 ? 'FORT' : 'TEMPÊTE'; }
   var JUMP_MIN=0.15;
 
   /* Les trois tanks. jump = vitesse max du saut ; mass réduit le recul. */
@@ -894,7 +904,7 @@
     /* frappe aérienne aléatoire (à partir du tour 3, environ 1 tour sur 4) : la zone est
        annoncée maintenant, les obus tombent pendant le tour. Pas dans la Prison (toit). */
     /* vent : change à chaque tour (pas dans la Prison, fermée, ni sur la Lune, sans air) */
-    m.wind = (m.turn<2 || m.map==='prison' || m.map==='moon') ? 0 : Math.round((Math.random()*2-1)*10)/10;
+    m.wind = (m.turn<2 || m.map==='prison' || m.map==='moon') ? 0 : rollWind();
     /* caisses : elles retombent si le sol a été creusé ; parfois une nouvelle tombe du ciel */
     m.crates=(m.crates||[]).filter(function(c){ settleCrate(m, c); return c.y<m.waterY-4; });
     m.crates.forEach(function(c){ c.fresh=false; });
@@ -1261,6 +1271,7 @@
         endRewatch();
         flushReplay();
         view.tanks=keepVisual(msg.tanks); view.waterY=msg.waterY; view.turn=msg.turn;
+        if(Math.abs(msg.wind||0)>=1.1 && Math.abs(view.wind||0)<1.1){ addText(W/2, H/3+40, '🌪️ TEMPÊTE !', '#ff5a4a'); view.texts[view.texts.length-1].big=true; }
         view.strike=msg.strike||null; view.wind=msg.wind||0; view.crates=msg.crates||[]; view.hill=msg.hill||view.hill||null; view.koth=msg.koth||{}; view.chal=msg.chal||null;
         if(view.chal && msg.turn===1){ addText(W/2, H/3, '🎯 '+view.chal.name.toUpperCase(), '#FFE600'); view.texts[view.texts.length-1].big=true; }
         renderRoster();
@@ -1848,14 +1859,24 @@
   function drawWind(){
     var w=view.wind||0;
     if(!w || view.phase==='ended') return;
+    var aw=Math.abs(w), dir=w>0?1:-1, name=windName(w), now=performance.now();
+    var col = aw<0.55 ? '#9ad7ff' : aw<1.1 ? '#ffd34d' : '#ff5a4a';
     ctx.save();
-    var cx=W/2, y=22, len=24+Math.abs(w)*70, dir=w>0?1:-1;
-    ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(cx-70, 6, 140, 32);
-    ctx.font='bold 11px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff';
-    ctx.fillText('VENT '+Math.round(Math.abs(w)*10), cx, 17);
-    ctx.strokeStyle='#9ad7ff'; ctx.lineWidth=3; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(cx-dir*len/2, 29); ctx.lineTo(cx+dir*len/2, 29); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx+dir*len/2, 29); ctx.lineTo(cx+dir*(len/2-7), 24); ctx.moveTo(cx+dir*len/2, 29); ctx.lineTo(cx+dir*(len/2-7), 34); ctx.stroke();
+    /* traînées qui balaient l'écran, plus nombreuses et plus rapides quand ça souffle fort */
+    var n=Math.round(4+aw*14), sp=120+aw*420;
+    ctx.strokeStyle='rgba(255,255,255,'+(0.08+aw*0.08).toFixed(2)+')'; ctx.lineWidth=1.5;
+    for(var i=0;i<n;i++){
+      var yy=(i*97+37)%(H-60)+30, off=((now/1000*sp)+i*173)%(W+200)-100, x=dir>0 ? off : W-off, L=18+aw*40;
+      ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x-dir*L, yy); ctx.stroke();
+    }
+    /* bandeau : force et sens */
+    var cx=W/2, len=24+Math.min(1.6,aw)*55;
+    ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(cx-80, 6, 160, 34);
+    ctx.font='bold 11px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle=col;
+    ctx.fillText('VENT '+name+' · '+Math.round(aw*10), cx, 18);
+    ctx.strokeStyle=col; ctx.lineWidth=aw>=1.1?4:3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx-dir*len/2, 30); ctx.lineTo(cx+dir*len/2, 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+dir*len/2, 30); ctx.lineTo(cx+dir*(len/2-7), 25); ctx.moveTo(cx+dir*len/2, 30); ctx.lineTo(cx+dir*(len/2-7), 35); ctx.stroke();
     ctx.restore();
   }
   /* éclairs de l'arc électrique */
@@ -2823,7 +2844,7 @@
       $('botsJoinCode').value=CG.cleanRoomCode(decodeURIComponent(code));
     },
     /* exposé pour les tests */
-    _simulate: simulateTurn, _drop: dropTank, _chal:{start:function(id){ startChallenge(id); }, list:CHALLENGES}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
+    _simulate: simulateTurn, _drop: dropTank, _chal:{start:function(id){ startChallenge(id); }, list:CHALLENGES}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _wind:function(){ return rollWind(); }, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
   };
   /* réactions et petits messages dans le lobby (common.js) */
   CG.lobbyChat(net, $('botsPlayerList'), 'botsName');
