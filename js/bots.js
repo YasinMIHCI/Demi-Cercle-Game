@@ -23,10 +23,38 @@
   var MAPS=CG.botsMaps.MAPS;
   var AIM_MAX_LEN=170;             /* longueur de flèche à 100 % (unités du canvas) */
   var BOTS_ROOM_PREFIX='cgbots-';
-  var MODE_LABEL={'1v1':'1 VS 1','2v2':'2 VS 2','ffa':'CHACUN POUR SOI','surv':'SURVIE CONTRE LES BOTS','koth':'ROI DE LA COLLINE'};
+  var MODE_LABEL={'1v1':'1 VS 1','2v2':'2 VS 2','ffa':'CHACUN POUR SOI','surv':'SURVIE CONTRE LES BOTS','koth':'ROI DE LA COLLINE','chal':'DÉFI SOLO'};
   var MODE_CAP={'1v1':2,'2v2':4,'ffa':6,'surv':4,'koth':6};
   var BOT_MODES=['1v1','ffa','koth'];            /* modes où l'hôte peut ajouter des bots */
-  var KOTH_WIN=5, HILL_W=130;                    /* roi de la colline : 5 points pour gagner, zone au centre */
+  var KOTH_WIN=5, HILL_W=130;
+  /* ===================== DÉFIS SOLO =====================
+     goal : destroy (détruire tous les ennemis), survive (tenir jusqu'au dernier tour), koth (5 points de colline).
+     stars : nombre de tours max pour 3, 2 et 1 étoile (destroy, koth) ; pour survive, PV restants (%). */
+  var CHALLENGES=[
+    {id:'c1', name:'Premier tir', ico:'🎯', map:'shibuya', seed:101, tank:'ranger', goal:'destroy', limit:3, stars:[1,2,3],
+     enemies:[{type:'ranger', dummy:true, dx:360}], wind:0, desc:'Une cible immobile. Détruis-la en 3 tours maximum.'},
+    {id:'c2', name:'Derrière le mur', ico:'🧱', map:'prison', seed:202, tank:'titan', goal:'destroy', limit:5, stars:[2,3,5],
+     enemies:[{type:'titan', dummy:true},{type:'viper', dummy:true}], desc:'Deux cibles à l’abri dans la Prison. L’obus lourd perce la pierre.'},
+    {id:'c3', name:'Vent de face', ico:'💨', map:'docks', seed:303, tank:'ranger', goal:'destroy', limit:5, stars:[2,3,5],
+     enemies:[{type:'ranger', dummy:true, dx:300},{type:'ranger', dummy:true, dx:520}], wind:-1, desc:'Vent à fond tout le long. Corrige ta visée !'},
+    {id:'c4', name:'Tir lunaire', ico:'🌙', map:'moon', seed:404, tank:'viper', goal:'destroy', limit:6, stars:[3,4,6],
+     enemies:[{type:'titan', dummy:true, dx:380},{type:'ranger', dummy:true, dx:620},{type:'viper', dummy:true, dx:820}], desc:'Trois cibles, gravité réduite : les obus vont très loin.'},
+    {id:'c5', name:'Duel', ico:'⚔️', map:'shibuya', seed:505, tank:'frelon', goal:'destroy', limit:10, stars:[4,6,10],
+     enemies:[{type:'ranger'}], aiLevel:2, desc:'Un vrai bot qui tire. Abats-le avant le tour 10.'},
+    {id:'c6', name:'Sous les bombes', ico:'✈️', map:'desert', seed:606, tank:'bousier', goal:'survive', limit:8, stars:[70,40,1],
+     enemies:[], strikes:true, desc:'Une frappe aérienne à chaque tour. Survis 8 tours (la carapace aide).'},
+    {id:'c7', name:'Le roi', ico:'👑', map:'volcano', seed:707, tank:'frelon', goal:'koth', limit:14, stars:[7,10,14],
+     enemies:[{type:'viper'},{type:'titan'}], aiLevel:2, desc:'Marque 5 points dans la zone du roi avant le tour 14.'},
+    {id:'c8', name:'Dernier rempart', ico:'🛡️', map:'ice', seed:808, tank:'titan', goal:'survive', limit:8, stars:[60,30,1],
+     enemies:[{type:'viper'},{type:'ranger'},{type:'bousier'}], aiLevel:4, desc:'Trois bots contre toi. Tiens 8 tours.'}
+  ];
+  function chalById(id){ return CHALLENGES.filter(function(c){ return c.id===id; })[0]; }
+  /* bots possibles : le 1 VS 1 n'a que 2 places, les autres modes 6 tanks en tout */
+  function maxBots(){
+    if(BOT_MODES.indexOf(bs.mode)===-1) return 0;
+    var humans=activeSeats().length;
+    return Math.max(0, Math.min(3, (bs.mode==='1v1' ? 2 : MODE_CAP[bs.mode])-humans));
+  }                    /* roi de la colline : 5 points pour gagner, zone au centre */
   var AI_SEAT=100;                 /* tanks pilotés par l'ordinateur : places 100, 101... */
   var AI_COLOR='#8d939c';
   var SURV_WATER_FROM=30;          /* en survie, l'eau ne monte qu'à partir du tour 30 */
@@ -84,7 +112,17 @@
   var PROJ={shot:{sp:640,g:1}, heavy:{sp:560,g:1.15}, cluster:{sp:600,g:1}, burst:{sp:660,g:1}, roller:{sp:520,g:1.25},
     drill:{sp:560,g:1}, bounce:{sp:600,g:1}, sniper:{sp:1100,g:0}, napalm:{sp:580,g:1}, pellet:{sp:820,g:0.35},
     mega:{sp:500,g:1.2}, laser:{sp:1400,g:0}};
-  var WIND_ACC=110;                /* vent à fond (±1) : accélération horizontale des obus, px/s² */
+  var WIND_ACC=120;                /* vent de force 1 : accélération horizontale des obus, px/s² (la tempête va jusqu'à 1,6) */
+  /* Force du vent tirée par paliers, pour que les tours soient vraiment différents :
+     calme, léger, fort, tempête. Renvoie une valeur signée (le signe = le sens). */
+  var WIND_TIERS=[{p:0.2, a:0, b:0.12}, {p:0.35, a:0.2, b:0.5}, {p:0.3, a:0.6, b:1}, {p:0.15, a:1.15, b:1.6}];
+  function rollWind(){
+    var r=Math.random(), acc=0, tier=WIND_TIERS[0];
+    for(var i=0;i<WIND_TIERS.length;i++){ acc+=WIND_TIERS[i].p; if(r<acc){ tier=WIND_TIERS[i]; break; } }
+    var mag=tier.a+Math.random()*(tier.b-tier.a);
+    return Math.round((Math.random()<0.5?-1:1)*mag*10)/10;
+  }
+  function windName(w){ var a=Math.abs(w); return a<0.15 ? 'CALME' : a<0.55 ? 'LÉGER' : a<1.1 ? 'FORT' : 'TEMPÊTE'; }
   var JUMP_MIN=0.15;
 
   /* Les trois tanks. jump = vitesse max du saut ; mass réduit le recul. */
@@ -651,7 +689,9 @@
   Array.prototype.forEach.call($('botsBotToggle').querySelectorAll('button'), function(b){
     b.addEventListener('click', function(){
       if(botsNetRole!=='host' || bs.phase!=='lobby') return;
-      bs.bots=parseInt(b.getAttribute('data-bots'),10)||0; sfxToggle(); hostBroadcastLobby(); renderLobby();
+      var n=parseInt(b.getAttribute('data-bots'),10)||0;
+      if(n>maxBots()){ shake(b); return; }
+      bs.bots=n; sfxToggle(); hostBroadcastLobby(); renderLobby();
     });
   });
 
@@ -743,7 +783,7 @@
   }
   function hostSyncMsg(seat){
     var m=bs.match;
-    return {type:'sync', grid:gridEncode(m.grid), tanks:m.tanks, waterY:m.waterY, turn:m.turn, wave:m.wave, wind:m.wind||0, crates:m.crates||[], strike:m.strike||null, hill:m.hill||null, koth:m.koth||{},
+    return {type:'sync', grid:gridEncode(m.grid), tanks:m.tanks, waterY:m.waterY, turn:m.turn, wave:m.wave, wind:m.wind||0, crates:m.crates||[], strike:m.strike||null, hill:m.hill||null, koth:m.koth||{}, chal:m.chal||null,
       map:m.map, seed:m.seed, waterStart:MAPS[m.map].waterStart,
       mode:bs.mode, phase:bs.phase, msLeft:Math.max(0,bs.turnDeadline-Date.now()),
       locked:Object.keys(bs.actions).map(Number), myLocked:bs.actions.hasOwnProperty(seat)};
@@ -751,6 +791,7 @@
 
   /* ----- hôte : démarrage du combat ----- */
   function lobbyProblem(){
+    if(bs.mode==='chal') return null;
     var seats=activeSeats(), cap=MODE_CAP[bs.mode];
     if(bs.mode==='2v2'){
       if(seats.length!==4) return 'Il faut exactement 4 joueurs.';
@@ -758,8 +799,14 @@
       if(c[0]!==2) return 'Il faut 2 joueurs dans chaque équipe.';
     }
     var bots = BOT_MODES.indexOf(bs.mode)!==-1 ? (bs.bots||0) : 0, total=seats.length+bots;
-    if(bs.mode==='1v1' && total!==2) return bots ? 'Avec '+bots+' bot(s), il faut '+(2-bots)+' joueur(s).' : 'Il faut exactement 2 joueurs (ou ajoute un bot).';
-    if((bs.mode==='ffa'||bs.mode==='koth') && (total<2 || total>cap)) return 'Il faut entre 2 et '+cap+' tanks (joueurs + bots).';
+    if(bs.mode==='1v1'){
+      if(total<2) return 'Il manque un adversaire : invite un 2e joueur ou ajoute 1 bot.';
+      if(total>2) return 'En 1 VS 1, il faut 2 tanks en tout : enlève '+(total-2)+' bot'+(total-2>1?'s':'')+'.';
+    }
+    if(bs.mode==='ffa'||bs.mode==='koth'){
+      if(total<2) return 'Il faut au moins 2 tanks : invite quelqu’un ou ajoute un bot.';
+      if(total>cap) return 'Trop de tanks ('+total+' / '+cap+') : enlève '+(total-cap)+' bot'+(total-cap>1?'s':'')+'.';
+    }
     if(bs.mode==='surv' && (seats.length<1 || seats.length>cap)) return 'De 1 à '+cap+' joueurs, tous dans le même camp.';
     return null;
   }
@@ -767,12 +814,13 @@
   function hostStartMatch(){
     if(lobbyProblem()) return;
     var seats=activeSeats();
-    var mapKey = bs.map==='random' ? CG.botsMaps.ORDER[Math.floor(Math.random()*CG.botsMaps.ORDER.length)] : bs.map;
-    var seed=Math.floor(Math.random()*1e9)+1;
+    var ch = bs.mode==='chal' ? bs.chal : null;
+    var mapKey = ch ? ch.map : bs.map==='random' ? CG.botsMaps.ORDER[Math.floor(Math.random()*CG.botsMaps.ORDER.length)] : bs.map;
+    var seed = ch ? ch.seed : Math.floor(Math.random()*1e9)+1;
     var surv=bs.mode==='surv';
     /* en survie, on garde aussi des points d'apparition pour les vagues de bots */
     var nBots = BOT_MODES.indexOf(bs.mode)!==-1 ? (bs.bots||0) : 0;
-    var gen=CG.botsMaps.generate(mapKey, surv ? seats.length+6 : seats.length+nBots, seed);
+    var gen=CG.botsMaps.generate(mapKey, surv ? seats.length+6 : seats.length+nBots+(ch ? ch.enemies.length : 0), seed);
     var grid=gen.grid, waterStart=MAPS[mapKey].waterStart;
     var tanks=seats.map(function(s,i){
       var p=bs.players[s];
@@ -788,6 +836,11 @@
         x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:0, surv:0, spec:0}, paint:AI_COLOR, acc:'none',
         weapon:WEAPON_ORDER[Math.floor(Math.random()*WEAPON_ORDER.length)]});
     }
+    /* défi : cibles immobiles ou bots, tous dans le camp d'en face */
+    if(ch) ch.enemies.forEach(function(en, i){
+      tanks.push({seat:AI_SEAT+i, type:en.type, team:1, name:en.dummy ? 'CIBLE-'+(i+1) : 'BOT-'+(i+1), hp:TANKS[en.type].hp, alive:true, ai:true, dummy:!!en.dummy,
+        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:AI_COLOR, acc:'none', weapon:'drill'});
+    });
     /* deux tanks de la même couleur (hors 2 VS 2) : le second en prend une libre */
     var usedPaint={};
     tanks.forEach(function(t){
@@ -800,7 +853,7 @@
       var a=tanks.filter(function(t){return t.team===0;}), b=tanks.filter(function(t){return t.team===1;});
       if(Math.random()<0.5){ var tmp=a; a=b; b=tmp; }
       order=[a[0],b[0],a[1],b[1]];
-    } else order=shuffle(tanks.slice());
+    } else order = ch ? tanks.slice() : shuffle(tanks.slice());
     var spawnPts=gen.spawns.slice();
     if(surv){
       /* les joueurs ensemble d'un côté, les bots arriveront de l'autre */
@@ -812,11 +865,22 @@
       dropTank(grid, t, sp.x, sp.y);
       t.aim = t.x<W/2 ? Math.PI/4 : Math.PI*3/4;
     });
+    /* défi : cibles placées à une distance choisie du joueur (à portée de tir) */
+    if(ch){
+      var pl=tanks[0], side=pl.x<W/2 ? 1 : -1;
+      ch.enemies.forEach(function(en, i){
+        if(!en.dx) return;
+        var t=tanks[1+i];
+        dropTank(grid, t, clamp(pl.x+side*en.dx, 30, W-30), 60);
+        t.aim = t.x<pl.x ? Math.PI/4 : Math.PI*3/4;
+      });
+    }
     bs.match={grid:grid, tanks:tanks, waterY:waterStart, grav:MAPS[mapKey].grav||1, wind:0, crates:[], crateId:0, turn:0, map:mapKey, seed:seed, wave:0, aiCount:0, spawns:gen.spawns.slice(), aiKills:0};
     bs.stats={};
     tanks.forEach(function(t){ bs.stats[t.seat]={dmg:0, kills:0}; });
     bs.match.aiCount=nBots; if(bs.mode!=='surv') bs.match.aiLevel=3;   /* bots des modes classiques : précision d'une vague 3 */
-    bs.match.hill = bs.mode==='koth' ? {x:W/2, w:HILL_W} : null;
+    if(ch){ bs.match.aiLevel=ch.aiLevel||2; bs.match.chal={id:ch.id, goal:ch.goal, limit:ch.limit, desc:ch.desc, name:ch.name}; }
+    bs.match.hill = (bs.mode==='koth' || (ch && ch.goal==='koth')) ? {x:W/2, w:HILL_W} : null;
     bs.match.koth={};
     if(surv) hostSpawnWave();
     bs.phase='aiming';
@@ -840,13 +904,19 @@
     /* frappe aérienne aléatoire (à partir du tour 3, environ 1 tour sur 4) : la zone est
        annoncée maintenant, les obus tombent pendant le tour. Pas dans la Prison (toit). */
     /* vent : change à chaque tour (pas dans la Prison, fermée, ni sur la Lune, sans air) */
-    m.wind = (m.turn<2 || m.map==='prison' || m.map==='moon') ? 0 : Math.round((Math.random()*2-1)*10)/10;
+    m.wind = (m.turn<2 || m.map==='prison' || m.map==='moon') ? 0 : rollWind();
     /* caisses : elles retombent si le sol a été creusé ; parfois une nouvelle tombe du ciel */
     m.crates=(m.crates||[]).filter(function(c){ settleCrate(m, c); return c.y<m.waterY-4; });
     m.crates.forEach(function(c){ c.fresh=false; });
-    if(m.turn>=2 && m.crates.length<2 && Math.random()<0.3) spawnCrate(m);
+    var ch=m.chal ? chalById(m.chal.id) : null;
+    if(!ch && m.turn>=2 && m.crates.length<2 && Math.random()<0.3) spawnCrate(m);
     m.strike=null;
-    if(m.turn>=3 && m.map!=='prison' && Math.random()<0.27){
+    if(ch){
+      if(ch.wind!==undefined) m.wind=ch.wind;
+      /* frappe à chaque tour, près du joueur (il faut bouger) */
+      var pl=m.tanks.filter(function(t){ return !t.ai && t.alive; })[0];
+      if(ch.strikes && pl) m.strike={x:Math.round(clamp(pl.x+(Math.random()-0.5)*120, 110, W-110)), w:190};
+    } else if(m.turn>=3 && m.map!=='prison' && Math.random()<0.27){
       m.strike={x:Math.round(140+Math.random()*(W-280)), w:190};
     }
     /* les bots choisissent leur action tout de suite */
@@ -855,7 +925,7 @@
     bs.turnDeadline=Date.now()+bs.timer*1000;
     clearTimeout(bs.turnTimer);
     bs.turnTimer=setTimeout(hostResolveTurn, bs.timer*1000+300);
-    broadcast({type:'turn_start', turn:m.turn, ms:bs.timer*1000, waterY:m.waterY, tanks:m.tanks, wave:m.wave, strike:m.strike, wind:m.wind, crates:m.crates, hill:m.hill, koth:m.koth,
+    broadcast({type:'turn_start', turn:m.turn, ms:bs.timer*1000, waterY:m.waterY, tanks:m.tanks, wave:m.wave, strike:m.strike, wind:m.wind, crates:m.crates, hill:m.hill, koth:m.koth, chal:m.chal||null,
       locked:Object.keys(bs.actions).map(Number)});
     hostCheckAllLocked();
   }
@@ -919,9 +989,10 @@
     Object.keys(bs.actions).forEach(function(s){ actionsShown[s]=bs.actions[s].kind; });
     broadcast({type:'turn_result', start:start, frames:res.frames, events:res.events, actions:actionsShown,
       final:{grid:gridEncode(m.grid), tanks:m.tanks, waterY:m.waterY, crates:m.crates}});
-    var animMs=res.frames.length*FRAME_EVERY/TPS*1000+1200;
+    var animMs=res.frames.length*FRAME_EVERY/TPS*1000+1200+res.events.filter(function(e){ return e.type==='kill'; }).length*800;
     clearTimeout(bs.nextTimer);
     bs.nextTimer=setTimeout(function(){
+      if(m.chal){ hostChallengeCheck(m); return; }
       if(m.hill){
         m.tanks.forEach(function(t){ if(t.alive && Math.abs(t.x-m.hill.x)<m.hill.w/2) m.koth[t.seat]=(m.koth[t.seat]||0)+1; });
         var best=0; Object.keys(m.koth).forEach(function(k){ best=Math.max(best, m.koth[k]); });
@@ -963,6 +1034,60 @@
       }
     }, animMs);
   }
+  /* défi : gagné, raté, ou on continue */
+  function hostChallengeCheck(m){
+    var c=m.chal, ch=chalById(c.id), me=m.tanks.filter(function(t){ return !t.ai; })[0];
+    if(m.hill) m.tanks.forEach(function(t){ if(t.alive && Math.abs(t.x-m.hill.x)<m.hill.w/2) m.koth[t.seat]=(m.koth[t.seat]||0)+1; });
+    var foesLeft=m.tanks.filter(function(t){ return t.ai && t.alive; }).length, alive=me && me.alive;
+    var win=null, stars=0;
+    if(!alive) win=false;
+    else if(c.goal==='destroy' && !foesLeft) win=true;
+    else if(c.goal==='koth' && (m.koth[me.seat]||0)>=KOTH_WIN) win=true;
+    else if(c.goal==='survive' && m.turn>=c.limit) win=true;
+    else if(m.turn>=c.limit) win=false;
+    if(win===null){ hostStartTurn(); return; }
+    if(win){
+      if(c.goal==='survive'){ var pct=me.hp/TANKS[me.type].hp*100; stars = pct>=ch.stars[0] ? 3 : pct>=ch.stars[1] ? 2 : 1; }
+      else stars = m.turn<=ch.stars[0] ? 3 : m.turn<=ch.stars[1] ? 2 : 1;
+    }
+    bs.phase='ended';
+    bs.lastEnd={type:'match_end', winners: win ? [me.seat] : [], draw:false, stats:bs.stats, tanks:m.tanks, mode:bs.mode,
+      chal:{id:c.id, win:win, stars:stars, turn:m.turn}};
+    broadcast(bs.lastEnd);
+  }
+  /* lancer un défi : partie locale, sans salle en ligne */
+  function startChallenge(id){
+    var ch=chalById(id); if(!ch || !chalUnlocked(id)) return;
+    cleanupOnline();
+    botsNetRole='host'; botsMySeat=0;
+    botsMyName=$('botsName').value.trim()||'Toi';
+    bs.mode='chal'; bs.chal=ch; bs.timer=45; bs.phase='lobby'; bs.bots=0;
+    bs.players=[{name:botsMyName, tank:ch.tank, team:0, paint:mySkin.paint, acc:mySkin.acc, weapon:mySkin.weapon}];
+    bs.connected=[true]; bs.clientIds=['solo'];
+    botsSetNetStatus('connected','DÉFI SOLO');
+    hostStartMatch();
+  }
+  function chalUnlocked(id){
+    var i=CHALLENGES.map(function(c){ return c.id; }).indexOf(id);
+    return i<=0 || ((prog.chal||{})[CHALLENGES[i-1].id]||0)>0;
+  }
+  function renderChallenges(){
+    var html='', got=prog.chal||{}, total=0;
+    CHALLENGES.forEach(function(c, i){
+      var st=got[c.id]||0, open=chalUnlocked(c.id); total+=st;
+      html+='<button type="button" class="bots-chal-card'+(open?'':' locked')+'" data-chal="'+c.id+'"'+(open?'':' disabled')+'>'+
+        '<span class="ico">'+(open?c.ico:'🔒')+'</span><b>'+(i+1)+'. '+escapeHtml(c.name)+'</b>'+
+        '<span class="bots-chal-stars">'+'★★★'.slice(0,st)+'<i>'+'★★★'.slice(st)+'</i></span>'+
+        '<small>'+escapeHtml(c.desc)+'</small><small class="bots-chal-tank">'+TANKS[c.tank].name+' · '+MAPS[c.map].ico+' '+MAPS[c.map].name+'</small></button>';
+    });
+    $('botsChalGrid').innerHTML=html;
+    $('botsChalTotal').textContent=total+' / '+CHALLENGES.length*3+' ★';
+  }
+  $('botsChalGrid').addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.bots-chal-card') : null; if(!b || b.disabled) return;
+    sfxValidate(); startChallenge(b.getAttribute('data-chal'));
+  });
+  renderChallenges();
   /* ===================== SURVIE : VAGUES DE BOTS ===================== */
   /* types de bots débloqués au fil des vagues */
   var AI_TYPES=['viper','ranger','titan','frelon','bousier'];
@@ -1055,6 +1180,7 @@
     return {kind:'move', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/(s.jump*0.85),0.35,1)};
   }
   function aiChooseAction(m, t){
+    if(t.dummy) return {kind:'pass', a:t.aim, p:0};
     var s=TANKS[t.type];
     var foes=m.tanks.filter(function(o){ return o.alive && o.team!==t.team; });
     if(!foes.length) return {kind:'pass', a:t.aim, p:0};
@@ -1088,6 +1214,11 @@
     return {kind:useAtk?'atk':'shot', a:aimed.a, p:aimed.p};
   }
 
+  $('botsChalRetryBtn').addEventListener('click',function(){ sfxValidate(); if(bs.chal) startChallenge(bs.chal.id); });
+  $('botsChalNextBtn').addEventListener('click',function(){
+    var i=CHALLENGES.indexOf(bs.chal); sfxValidate(); if(CHALLENGES[i+1]) startChallenge(CHALLENGES[i+1].id);
+  });
+  $('botsChalBackBtn').addEventListener('click',function(){ sfxToggle(); cleanupOnline(); renderChallenges(); gotoScreen('online'); });
   $('botsRematchBtn').addEventListener('click',function(){
     sfxToggle();
     bs.phase='lobby'; bs.match=null; bs.lastEnd=null;
@@ -1122,7 +1253,7 @@
         endRewatch(); lastTurn=null;
         view.wave=0;
         view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
-        view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.strike=null; view.hill=msg.hill||null; view.koth={};
+        view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.strike=null; view.hill=msg.hill||null; view.koth={}; view.chal=null;
         setupMapVisuals(msg);
         gotoScreen('battle');
         break;
@@ -1140,7 +1271,9 @@
         endRewatch();
         flushReplay();
         view.tanks=keepVisual(msg.tanks); view.waterY=msg.waterY; view.turn=msg.turn;
-        view.strike=msg.strike||null; view.wind=msg.wind||0; view.crates=msg.crates||[]; view.hill=msg.hill||view.hill||null; view.koth=msg.koth||{};
+        if(Math.abs(msg.wind||0)>=1.1 && Math.abs(view.wind||0)<1.1){ addText(W/2, H/3+40, '🌪️ TEMPÊTE !', '#ff5a4a'); view.texts[view.texts.length-1].big=true; }
+        view.strike=msg.strike||null; view.wind=msg.wind||0; view.crates=msg.crates||[]; view.hill=msg.hill||view.hill||null; view.koth=msg.koth||{}; view.chal=msg.chal||null;
+        if(view.chal && msg.turn===1){ addText(W/2, H/3, '🎯 '+view.chal.name.toUpperCase(), '#FFE600'); view.texts[view.texts.length-1].big=true; }
         renderRoster();
         if(view.crates.some(function(c){ return c.fresh; })){ addText(W/2, H/4, '📦 UNE CAISSE TOMBE DU CIEL !', '#FFE600'); bSnd('crate'); }
         if(view.strike){ addText(view.strike.x, 70, '⚠ FRAPPE AÉRIENNE ⚠', '#FF3344'); view.texts[view.texts.length-1].big=true; bSnd('siren'); }
@@ -1365,9 +1498,13 @@
     for(var bi=0;bi<nb;bi++) html+=CG.playerRow({name:'BOT-'+(bi+1), color:AI_COLOR, me:false, off:false, extra:'<span class="imp-tag">🤖 bot (tank au hasard)</span>'});
     $('botsPlayerList').innerHTML=html;
     $('botsBotPicker').style.display = BOT_MODES.indexOf(bs.mode)!==-1 ? 'block' : 'none';
+    /* l'hôte : si des joueurs arrivent, on retire les bots en trop */
+    var mb=maxBots();
+    if(botsNetRole==='host' && bs.phase==='lobby' && (bs.bots||0)>mb){ bs.bots=mb; hostBroadcastLobby(); }
     Array.prototype.forEach.call($('botsBotToggle').querySelectorAll('button'), function(b){
-      b.classList.toggle('active', parseInt(b.getAttribute('data-bots'),10)===(bs.bots||0));
-      b.disabled = botsNetRole!=='host' || bs.phase!=='lobby';
+      var n=parseInt(b.getAttribute('data-bots'),10);
+      b.classList.toggle('active', n===(bs.bots||0));
+      b.disabled = botsNetRole!=='host' || bs.phase!=='lobby' || n>mb;
     });
     var problem= botsNetRole==='host' ? lobbyProblem() : null;
     var st=$('botsLobbyStatus');
@@ -1597,7 +1734,11 @@
   /* fait avancer une lecture (replay en direct, ou « revoir le tour ») ; true quand c'est fini */
   function playStep(r, now, speed){
     var msg=r.msg, frames=msg.frames;
-    var tick=(now-r.start)/1000*TPS*speed;
+    /* temps cumulé : un K.O. passe au ralenti (×0,35) pendant un peu moins d'une seconde */
+    if(r.last===undefined){ r.last=r.start; r.tick=0; }
+    var slow=(r.slowUntil && now<r.slowUntil) ? 0.35 : 1;
+    r.tick+=Math.max(0, now-r.last)/1000*TPS*speed*slow; r.last=now;
+    var tick=r.tick;
     /* événements arrivés à ce moment */
     while(r.evIdx<msg.events.length && msg.events[r.evIdx].t<=tick){
       applyEvent(msg.events[r.evIdx]);
@@ -1718,14 +1859,24 @@
   function drawWind(){
     var w=view.wind||0;
     if(!w || view.phase==='ended') return;
+    var aw=Math.abs(w), dir=w>0?1:-1, name=windName(w), now=performance.now();
+    var col = aw<0.55 ? '#9ad7ff' : aw<1.1 ? '#ffd34d' : '#ff5a4a';
     ctx.save();
-    var cx=W/2, y=22, len=24+Math.abs(w)*70, dir=w>0?1:-1;
-    ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(cx-70, 6, 140, 32);
-    ctx.font='bold 11px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff';
-    ctx.fillText('VENT '+Math.round(Math.abs(w)*10), cx, 17);
-    ctx.strokeStyle='#9ad7ff'; ctx.lineWidth=3; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(cx-dir*len/2, 29); ctx.lineTo(cx+dir*len/2, 29); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx+dir*len/2, 29); ctx.lineTo(cx+dir*(len/2-7), 24); ctx.moveTo(cx+dir*len/2, 29); ctx.lineTo(cx+dir*(len/2-7), 34); ctx.stroke();
+    /* traînées qui balaient l'écran, plus nombreuses et plus rapides quand ça souffle fort */
+    var n=Math.round(4+aw*14), sp=120+aw*420;
+    ctx.strokeStyle='rgba(255,255,255,'+(0.08+aw*0.08).toFixed(2)+')'; ctx.lineWidth=1.5;
+    for(var i=0;i<n;i++){
+      var yy=(i*97+37)%(H-60)+30, off=((now/1000*sp)+i*173)%(W+200)-100, x=dir>0 ? off : W-off, L=18+aw*40;
+      ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x-dir*L, yy); ctx.stroke();
+    }
+    /* bandeau : force et sens */
+    var cx=W/2, len=24+Math.min(1.6,aw)*55;
+    ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(cx-80, 6, 160, 34);
+    ctx.font='bold 11px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle=col;
+    ctx.fillText('VENT '+name+' · '+Math.round(aw*10), cx, 18);
+    ctx.strokeStyle=col; ctx.lineWidth=aw>=1.1?4:3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx-dir*len/2, 30); ctx.lineTo(cx+dir*len/2, 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+dir*len/2, 30); ctx.lineTo(cx+dir*(len/2-7), 25); ctx.moveTo(cx+dir*len/2, 30); ctx.lineTo(cx+dir*(len/2-7), 35); ctx.stroke();
     ctx.restore();
   }
   /* éclairs de l'arc électrique */
@@ -1884,7 +2035,7 @@
     if(e.type==='boom'){
       carve(view.grid, e.x, e.y, e.r, e.wr);
       markDirty(e.x-e.r-8, e.y-e.r-8, e.x+e.r+8, e.y+e.r+16);
-      if(!quiet){ addExplosion(e.x, e.y, e.r); bBoom(e.r); }
+      if(!quiet){ addExplosion(e.x, e.y, e.r); bBoom(e.r); if(e.r>=40) addShake(Math.min(10, e.r/8), 380); }
     } else if(e.type==='wall'){
       e.cells.forEach(function(i){
         view.grid[i]=STONE;
@@ -1893,7 +2044,10 @@
       });
     } else if(e.type==='dmg'){
       t=findViewTank(e.seat);
-      if(t){ t.hp=Math.max(0,t.hp-e.n); addText(t.x, t.y-30, '-'+e.n, '#FF0033'); }
+      if(t){
+        t.hp=Math.max(0,t.hp-e.n); dmgText(t, e.n);
+        if(!quiet && e.seat===botsMySeat){ CG.buzz && CG.buzz(e.n>=30 ? [90,40,90] : [50]); addShake(Math.min(8, 2+e.n/8), 260); }
+      }
       renderRoster();
     } else if(e.type==='heal'){
       t=findViewTank(e.seat);
@@ -1901,7 +2055,14 @@
       renderRoster();
     } else if(e.type==='kill'){
       t=findViewTank(e.seat);
-      if(t){ t.alive=false; addExplosion(t.x, t.y, 34); addText(t.x, t.y-46, 'K.O. !', '#FFE600'); if(!quiet) bSnd('ko'); }
+      if(t){
+        t.alive=false; addExplosion(t.x, t.y, 34); addText(t.x, t.y-46, 'K.O. !', '#FFE600', 36);
+        if(!quiet){
+          bSnd('ko'); addShake(10, 600);
+          var rp=view.replay||view.rewatch; if(rp) rp.slowUntil=performance.now()+900;
+          if(e.seat===botsMySeat && CG.buzz) CG.buzz([140,60,220]);
+        }
+      }
       renderRoster();
     } else if(e.type==='drill'){
       carve(view.grid, e.x, e.y, 9, 9);
@@ -1933,7 +2094,7 @@
   function keepVisual(tanks){
     tanks.forEach(function(t){
       var old=findViewTank(t.seat);
-      if(old){ t._tilt=old._tilt; t._px=old._px; }
+      if(old){ t._tilt=old._tilt; t._px=old._px; t._hpShown=old._hpShown; }
     });
     return tanks;
   }
@@ -1957,7 +2118,17 @@
         c:Math.random()<0.5?'#FFE600':'#FF0033', s:2+Math.random()*3});
     }
   }
-  function addText(x,y,txt,c){ view.texts.push({x:x, y:y, txt:txt, c:c, life:1.3}); }
+  function addText(x,y,txt,c,size){ view.texts.push({x:x, y:y, txt:txt, c:c, life:1.3, size:size}); }
+  /* secousse de l'écran (grosses explosions, K.O.) */
+  function addShake(amp, ms){
+    var now=performance.now();
+    if(!view.shake || view.shake.until<now || view.shake.amp<amp) view.shake={amp:amp, until:now+ms, ms:ms};
+  }
+  /* chiffre de dégâts : plus gros et plus rouge quand ça fait mal */
+  function dmgText(t, n){
+    var size=16+Math.min(22, n/2), col = n>=40 ? '#ff2a2a' : n>=20 ? '#ff7a1a' : '#ffd34d';
+    addText(t.x+(Math.random()-0.5)*16, t.y-30, (n>=40?'💥 ':'')+'-'+n, col, size);
+  }
   /* petites étincelles : forage et rebonds */
   function addSparks(x,y,c,n){
     for(var i=0;i<n;i++) view.particles.push({x:x, y:y, vx:(Math.random()-0.5)*140, vy:-40-Math.random()*90, life:0.35, max:0.35, c:c, s:2});
@@ -1969,14 +2140,27 @@
     var mine=msg.winners.indexOf(botsMySeat)!==-1;
     var names=msg.tanks.filter(function(t){ return msg.winners.indexOf(t.seat)!==-1; }).map(function(t){ return t.name; });
     var banner=$('botsEndBanner');
-    if(msg.surv){
+    $('botsChalEndBtns').style.display = msg.chal ? 'flex' : 'none';
+    if(msg.chal){
+      var ch=chalById(msg.chal.id);
+      if(msg.chal.win){
+        prog.chal=prog.chal||{}; prog.chal[ch.id]=Math.max(prog.chal[ch.id]||0, msg.chal.stars); saveProg();
+        banner.textContent='🎯 DÉFI RÉUSSI ! '+'★★★'.slice(0,msg.chal.stars)+'☆☆☆'.slice(msg.chal.stars); banner.className='cham-result-banner b-perfect';
+      } else { banner.textContent='❌ DÉFI RATÉ'; banner.className='cham-result-banner b-fail'; }
+      var nextC=CHALLENGES[CHALLENGES.indexOf(ch)+1];
+      $('botsChalNextBtn').style.display = msg.chal.win && nextC ? 'inline-block' : 'none';
+      renderChallenges();
+    } else if(msg.surv){
       var w=msg.surv.wave;
       banner.textContent='🤖 LES BOTS ONT GAGNÉ… À LA VAGUE '+w; banner.className='cham-result-banner '+(w>=5?'b-great':w>=3?'b-ok':'b-fail');
       $('botsEndText').innerHTML='Vous avez tenu jusqu’à la <b>vague '+(+w||0)+'</b> et détruit <b>'+(+msg.surv.kills||0)+' bot'+(msg.surv.kills>1?'s':'')+'</b>.';
     } else if(msg.draw){ banner.textContent='💥 DESTRUCTION MUTUELLE !'; banner.className='cham-result-banner b-meh'; }
     else if(!msg.tanks.some(function(t){ return t.seat===botsMySeat; })){ banner.textContent='🏁 COMBAT TERMINÉ'; banner.className='cham-result-banner b-ok'; }
     else { banner.textContent= mine ? '🏆 VICTOIRE !' : '💀 DÉFAITE...'; banner.className='cham-result-banner '+(mine?'b-perfect':'b-fail'); }
-    if(!msg.surv) $('botsEndText').innerHTML = msg.draw ? 'Aucun survivant.' : ('Vainqueur'+(names.length>1?'s':'')+' : <b>'+names.map(escapeHtml).join(' & ')+'</b>');
+    if(msg.chal){
+      var chd=chalById(msg.chal.id);
+      $('botsEndText').innerHTML='<b>'+escapeHtml(chd.name)+'</b> — '+escapeHtml(chd.desc)+'<br>'+(msg.chal.win ? 'Réussi au tour '+msg.chal.turn+'.' : 'Réessaie, tu peux le faire !');
+    } else if(!msg.surv) $('botsEndText').innerHTML = msg.draw ? 'Aucun survivant.' : ('Vainqueur'+(names.length>1?'s':'')+' : <b>'+names.map(escapeHtml).join(' & ')+'</b>');
     var rows=msg.tanks.slice().sort(function(a,b){ return (msg.stats[b.seat]||{}).dmg-(msg.stats[a.seat]||{}).dmg; });
     var html='';
     rows.forEach(function(t){
@@ -1987,9 +2171,9 @@
         kp+'<span class="imp-tag">'+st.kills+' K.O.</span><span class="cham-vote-count">'+st.dmg+' dégâts</span></div>';
     });
     $('botsEndList').innerHTML=html;
-    var host=botsNetRole==='host';
+    var host=botsNetRole==='host' && !msg.chal;
     $('botsRematchBtn').style.display=host?'inline-block':'none';
-    $('botsEndWaitLabel').style.display=host?'none':'inline-block';
+    $('botsEndWaitLabel').style.display=(host||msg.chal)?'none':'inline-block';
     $('botsEndWaitLabel').textContent="⏳ En attente que l'hôte relance...";
     sfxReveal(mine?100:0);
     var xp=gainXp(msg);
@@ -2424,9 +2608,12 @@
     ctx.fillStyle='#000'; ctx.fillText(t.name, t.x+1, y+1);
     ctx.fillStyle=t.seat===botsMySeat?'#FFE600':'#fff'; ctx.fillText(t.name, t.x, y);
     if(!t.alive) return;
-    var bw=36, frac=t.hp/s.hp;
-    ctx.fillStyle='#000'; ctx.fillRect(t.x-bw/2-1, y+4, bw+2, 6);
-    ctx.fillStyle=col; ctx.fillRect(t.x-bw/2, y+5, bw*frac, 4);
+    var bw=40, frac=t.hp/s.hp;
+    if(t._hpShown===undefined || t._hpShown<t.hp) t._hpShown=t.hp;
+    t._hpShown+=(t.hp-t._hpShown)*0.06;
+    ctx.fillStyle='#000'; ctx.fillRect(t.x-bw/2-1, y+4, bw+2, 7);
+    ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillRect(t.x-bw/2, y+5, bw*Math.max(0,t._hpShown)/s.hp, 5);
+    ctx.fillStyle=frac<0.3 ? '#ff2a2a' : col; ctx.fillRect(t.x-bw/2, y+5, bw*frac, 5);
     if(view.phase==='aiming' && lockedSeats.indexOf(t.seat)!==-1){
       ctx.fillStyle='#7cff6e'; ctx.fillText('✔', t.x+bw/2+9, y+11);
     }
@@ -2539,6 +2726,10 @@
     ctx.setTransform(1,0,0,1,0,0);
     ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
     applyCamera();
+    if(view.shake && view.shake.until>now){
+      var k=(view.shake.until-now)/view.shake.ms, amp=view.shake.amp*k;
+      ctx.translate((Math.random()-0.5)*2*amp, (Math.random()-0.5)*2*amp);
+    }
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(bgCanvas,0,0);
     /* ombre portée du terrain, puis le terrain */
@@ -2557,6 +2748,12 @@
     drawHill(now);
     drawCrates(now);
     drawWind();
+    if(view.chal && view.phase!=='ended'){
+      var gl={destroy:'Détruis toutes les cibles', survive:'Survis', koth:'5 points dans la zone du roi'}[view.chal.goal]||'';
+      ctx.save(); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(8, 6, 250, 30);
+      ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#FFE600';
+      ctx.fillText('🎯 '+gl+' — tour '+view.turn+' / '+view.chal.limit, 16, 26); ctx.restore();
+    }
     if(view.rewatch){
       ctx.save(); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(W/2-110, H-40, 220, 28);
       ctx.font='bold 14px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#FFE600';
@@ -2585,7 +2782,7 @@
       tx.life-=dt; tx.y-=28*dt;
       if(tx.life<=0) return false;
       ctx.globalAlpha=Math.min(1,tx.life);
-      ctx.font='bold '+(tx.big?44:20)+'px "Bebas Neue", Oswald, sans-serif'; ctx.textAlign='center';
+      ctx.font='bold '+(tx.big?44:(tx.size||20))+'px "Bebas Neue", Oswald, sans-serif'; ctx.textAlign='center';
       ctx.fillStyle='#000'; ctx.fillText(tx.txt, tx.x+2, tx.y+2);
       ctx.fillStyle=tx.c; ctx.fillText(tx.txt, tx.x, tx.y);
       ctx.globalAlpha=1;
@@ -2647,7 +2844,7 @@
       $('botsJoinCode').value=CG.cleanRoomCode(decodeURIComponent(code));
     },
     /* exposé pour les tests */
-    _simulate: simulateTurn, _drop: dropTank, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
+    _simulate: simulateTurn, _drop: dropTank, _chal:{start:function(id){ startChallenge(id); }, list:CHALLENGES}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _wind:function(){ return rollWind(); }, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
   };
   /* réactions et petits messages dans le lobby (common.js) */
   CG.lobbyChat(net, $('botsPlayerList'), 'botsName');

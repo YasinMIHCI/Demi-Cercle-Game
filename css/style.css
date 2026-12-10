@@ -1324,3 +1324,16 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 #botsAccPicker .locked{opacity:.5;}
 .bots-xp{margin-top:8px;color:#7cff6e;font-family:var(--font-display);letter-spacing:1px;}
 #botsRewatchBtn[hidden]{display:none;}
+
+/* ===== BATTLE BOTS : défis solo ===== */
+.bots-chal-total{font-size:.8em;color:var(--yellow);margin-left:8px;}
+.bots-chal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px;}
+.bots-chal-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#141414;border:2px solid #333;border-radius:10px;padding:8px 10px;color:#fff;cursor:pointer;font:inherit;}
+.bots-chal-card:hover:not(:disabled){border-color:var(--yellow);}
+.bots-chal-card .ico{font-size:1.6rem;}
+.bots-chal-card b{font-family:var(--font-display);letter-spacing:1px;}
+.bots-chal-card small{color:#bbb;font-size:.8rem;}
+.bots-chal-card .bots-chal-tank{color:#8fd3ff;}
+.bots-chal-card.locked{opacity:.45;cursor:not-allowed;}
+.bots-chal-stars{color:#FFD700;letter-spacing:2px;}
+.bots-chal-stars i{color:#444;font-style:normal;}
