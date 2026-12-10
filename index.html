@@ -2283,6 +2283,7 @@
           <button class="btn ghost small format-opt" data-mode="2v2"><span>👥 2 VS 2</span></button>
           <button class="btn ghost small format-opt" data-mode="ffa"><span>💥 CHACUN POUR SOI</span></button>
           <button class="btn ghost small format-opt" data-mode="surv"><span>🤖 SURVIE (1-4 vs bots)</span></button>
+          <button class="btn ghost small format-opt" data-mode="koth"><span>👑 ROI DE LA COLLINE</span></button>
         </div>
         <label>Temps pour choisir son action</label>
         <div class="format-toggle" id="botsTimerToggle">
@@ -2332,6 +2333,15 @@
         <div class="bots-map-grid" id="botsMapGrid"></div>
 
         <h3 class="rules-subhead">JOUEURS</h3>
+        <div id="botsBotPicker" style="display:none;">
+          <label>🤖 Bots (choisis par l'hôte)</label>
+          <div class="format-toggle" id="botsBotToggle">
+            <button class="btn ghost small format-opt active" data-bots="0"><span>0</span></button>
+            <button class="btn ghost small format-opt" data-bots="1"><span>1</span></button>
+            <button class="btn ghost small format-opt" data-bots="2"><span>2</span></button>
+            <button class="btn ghost small format-opt" data-bots="3"><span>3</span></button>
+          </div>
+        </div>
         <div class="cham-player-list" id="botsPlayerList"></div>
         <p class="lobby-status" id="botsLobbyStatus">En attente de joueurs...</p>
         <div class="btn-row center lobby-start">
