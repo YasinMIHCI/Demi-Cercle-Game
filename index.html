@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=64">
+<link rel="stylesheet" href="css/style.css?v=65">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=64"></script>
-<script src="js/intro.js?v=64"></script>
+<script src="js/audio.js?v=65"></script>
+<script src="js/intro.js?v=65"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2283,6 +2283,7 @@
           <button class="btn ghost small format-opt" data-mode="2v2"><span>👥 2 VS 2</span></button>
           <button class="btn ghost small format-opt" data-mode="ffa"><span>💥 CHACUN POUR SOI</span></button>
           <button class="btn ghost small format-opt" data-mode="surv"><span>🤖 SURVIE (1-4 vs bots)</span></button>
+          <button class="btn ghost small format-opt" data-mode="koth"><span>👑 ROI DE LA COLLINE</span></button>
         </div>
         <label>Temps pour choisir son action</label>
         <div class="format-toggle" id="botsTimerToggle">
@@ -2310,6 +2311,7 @@
         </div>
 
         <h3 class="rules-subhead">CHOISIS TON TANK</h3>
+        <div class="bots-progress" id="botsProgress"></div>
         <div class="bots-tank-grid" id="botsTankGrid"></div>
 
         <h3 class="rules-subhead">PERSONNALISE TON TANK</h3>
@@ -2332,6 +2334,15 @@
         <div class="bots-map-grid" id="botsMapGrid"></div>
 
         <h3 class="rules-subhead">JOUEURS</h3>
+        <div id="botsBotPicker" style="display:none;">
+          <label>🤖 Bots (choisis par l'hôte)</label>
+          <div class="format-toggle" id="botsBotToggle">
+            <button class="btn ghost small format-opt active" data-bots="0"><span>0</span></button>
+            <button class="btn ghost small format-opt" data-bots="1"><span>1</span></button>
+            <button class="btn ghost small format-opt" data-bots="2"><span>2</span></button>
+            <button class="btn ghost small format-opt" data-bots="3"><span>3</span></button>
+          </div>
+        </div>
         <div class="cham-player-list" id="botsPlayerList"></div>
         <p class="lobby-status" id="botsLobbyStatus">En attente de joueurs...</p>
         <div class="btn-row center lobby-start">
@@ -2346,6 +2357,7 @@
         <div class="bots-timer"><div class="bots-timer-fill" id="botsTimerFill"></div><span id="botsTimerText"></span></div>
         <button class="btn ghost small bots-zoom-btn" id="botsZoomBtn"><span>🔍 Zoom sur mon tank</span></button>
         <button class="btn ghost small bots-zoom-btn" id="botsFullBtn" hidden><span>⛶ Plein écran</span></button>
+        <button class="btn ghost small bots-zoom-btn" id="botsRewatchBtn" hidden><span>⏪ Revoir le tour</span></button>
       </div>
       <div class="bots-canvas-frame">
         <canvas id="botsCanvas" width="960" height="540"></canvas>
@@ -2366,6 +2378,7 @@
         <div class="cham-word-reveal" id="botsEndText"></div>
         <div class="cham-player-list" id="botsEndList"></div>
         <div class="btn-row center" style="margin-top:16px;">
+          <button class="btn ghost" id="botsEndRewatchBtn" style="display:none;"><span>⏪ Revoir le dernier tour</span></button>
           <button class="btn yellow" id="botsRematchBtn" style="display:none;"><span>🔄 Retour au lobby</span></button>
           <span class="waiting-label" id="botsEndWaitLabel" style="display:none;"></span>
         </div>
@@ -2700,7 +2713,7 @@
       <li><b>Frappes aériennes surprises</b> : certains tours, une zone rouge ✈️ s'affiche dès le début du tour. Pendant le tour, des obus tombent dessus : sortez-en ! (Pas dans la Prison, qui a un toit.)</li>
       <li><b>À chaque tour</b>, tout le monde choisit <b>une action</b> en secret avant la fin du chrono : <b>Saut</b>, <b>Tir</b> (le même pour tous), <b>compétence d'attaque</b> ou <b>compétence de survie</b>, ou ton <b>arme spéciale</b>.</li>
       <li><b>Arme spéciale</b> (au choix dans le lobby) : 🌀 <b>Foreuse</b> (traverse le terrain puis explose), 🏀 <b>Rebondisseuse</b> (3 rebonds), 🎯 <b>Fusil de précision</b> (tout droit, sans gravité) ✈️ <b>Frappe aérienne</b> (3 obus tombent sur le point visé, depuis le ciel ou le plafond), 🔥 <b>Napalm</b> (répand des gouttes de feu), 💨 <b>Chevrotine</b> (5 plombs à courte portée), 💣 <b>Méga-bombe</b> (énorme cratère) ou 🔴 <b>Laser</b> (traverse le terrain en ligne droite).</li>
-      <li><b>Personnalise ton tank</b> : couleur de carrosserie et accessoire (couronne, cornes, casquette, drapeau, auréole). En 2 VS 2, la carrosserie garde la couleur de l'équipe.</li>
+      <li><b>Personnalise ton tank</b> : couleur de carrosserie et accessoire (couronne, cornes, casquette, drapeau, auréole, et d'autres à débloquer en montant de niveau). En 2 VS 2, la carrosserie garde la couleur de l'équipe.</li>
       <li><b>Viser, comme un lance-pierre :</b> tire vers l'arrière depuis ton tank, la flèche part dans l'autre sens. Plus tu tires loin, plus c'est puissant : grande flèche = grand saut ou tir puissant.</li>
       <li>Quand le chrono est fini (ou que tout le monde a validé), <b>toutes les actions partent en même temps</b>. Anticipe les déplacements adverses !</li>
       <li>Le terrain est <b>destructible</b> : les explosions creusent la terre, et les murs de pierre finissent par céder. Tomber à l'eau, c'est la fin.</li>
@@ -2708,6 +2721,14 @@
       <li><b>🤖 Mode Survie</b> (1 à 4 joueurs, dans le même camp) : des vagues de bots pilotés par l'ordinateur arrivent, de plus en plus nombreux et précis. Entre deux vagues, chaque survivant récupère 30 PV. Tenez le plus de vagues possible !</li>
       <li>Les compétences ont un <b>temps de recharge</b> en tours. Le tir allié est actif : attention à ton coéquipier.</li>
       <li>Le dernier tank (ou la dernière équipe) en vie gagne. À partir du tour 15, l'eau monte à chaque tour !</li>
+      <li><b>Aperçu de trajectoire</b> : pendant la visée, des points montrent le début de la course de ton obus (gravité de la carte et vent compris). À toi de deviner la suite !</li>
+      <li><b>💨 Vent</b> : il change à chaque tour (affiché en haut de l'écran) et dévie les obus. Le fusil de précision et le laser n'y sont pas sensibles. Pas de vent dans la Prison ni sur la Lune.</li>
+      <li><b>📦 Caisses de bonus</b> : de temps en temps, une caisse tombe en parachute. Touche-la pour l'ouvrir : ❤️ +35 PV, 💥 <b>tir double</b> (ton prochain tir fait 2 fois plus de dégâts) ou 🔋 <b>recharge</b> (toutes tes compétences sont prêtes au tour suivant).</li>
+      <li><b>🤖 Bots</b> : en 1 VS 1, chacun pour soi et roi de la colline, l'hôte peut ajouter 1 à 3 bots (tank et arme au hasard).</li>
+      <li><b>👑 Roi de la colline</b> : chaque tour que tu finis dans la zone dorée au centre (tous les étages comptent) rapporte 1 point. Le premier à 5 points gagne… ou le dernier debout.</li>
+      <li><b>⏪ Revoir le tour</b> : pendant la visée (et à la fin du combat), rejoue le dernier tour au ralenti.</li>
+      <li><b>⭐ Progression</b> : chaque combat rapporte de l'XP (plus si tu gagnes, fais des dégâts et des K.O.). Les niveaux débloquent de nouvelles couleurs et de nouveaux accessoires (étoile, antenne, ailes, crâne, flammes). Tes stats par tank s'affichent dans le lobby.</li>
+      <li><b>Chaque arme a son style</b> à l'écran (traînée, flammes, rayon…) et son propre son.</li>
     </ol>
   </div>
 </div>
@@ -3280,32 +3301,32 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=64"></script>
-<script src="js/net.js?v=64"></script>
+<script src="js/common.js?v=65"></script>
+<script src="js/net.js?v=65"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=64" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=64" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=64" as="script">
-<link rel="prefetch" href="js/loup.js?v=64" as="script">
-<link rel="prefetch" href="js/garou.js?v=64" as="script">
-<link rel="prefetch" href="js/classement.js?v=64" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=64" as="script">
-<link rel="prefetch" href="js/emoji.js?v=64" as="script">
-<link rel="prefetch" href="js/chaine.js?v=64" as="script">
-<link rel="prefetch" href="js/esprits.js?v=64" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=64" as="script">
-<link rel="prefetch" href="js/bac.js?v=64" as="script">
-<link rel="prefetch" href="js/bombe.js?v=64" as="script">
-<link rel="prefetch" href="js/dernier.js?v=64" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=64" as="script">
-<link rel="prefetch" href="js/enchere.js?v=64" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=64" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=64" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=64" as="script">
-<link rel="prefetch" href="js/bots.js?v=64" as="script">
-<script src="js/pwa.js?v=64"></script>
-<script src="js/party.js?v=64"></script>
-<script src="js/account.js?v=64"></script>
-<script src="js/hub.js?v=64"></script>
+<link rel="prefetch" href="js/demicercle.js?v=65" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=65" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=65" as="script">
+<link rel="prefetch" href="js/loup.js?v=65" as="script">
+<link rel="prefetch" href="js/garou.js?v=65" as="script">
+<link rel="prefetch" href="js/classement.js?v=65" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=65" as="script">
+<link rel="prefetch" href="js/emoji.js?v=65" as="script">
+<link rel="prefetch" href="js/chaine.js?v=65" as="script">
+<link rel="prefetch" href="js/esprits.js?v=65" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=65" as="script">
+<link rel="prefetch" href="js/bac.js?v=65" as="script">
+<link rel="prefetch" href="js/bombe.js?v=65" as="script">
+<link rel="prefetch" href="js/dernier.js?v=65" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=65" as="script">
+<link rel="prefetch" href="js/enchere.js?v=65" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=65" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=65" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=65" as="script">
+<link rel="prefetch" href="js/bots.js?v=65" as="script">
+<script src="js/pwa.js?v=65"></script>
+<script src="js/party.js?v=65"></script>
+<script src="js/account.js?v=65"></script>
+<script src="js/hub.js?v=65"></script>
 </body>
 </html>
