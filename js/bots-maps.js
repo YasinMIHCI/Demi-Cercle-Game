@@ -140,16 +140,54 @@
       cx=6+Math.floor(R()*(GW-20));
       fillRect(g, cx, zz[1]-5, 6, 5, DIRT);
     }
+    /* escaliers : sous chaque trappe, deux paliers de pierre pour que même les
+       tanks lourds puissent monter d'un étage */
+    [[F1, F2], [F2, GROUND]].forEach(function(fl){
+      (gaps[fl[0]]||[]).forEach(function(gp){
+        var gx=gp[0]+4, right = gx+36 < GW-4;
+        var hi = right ? gx+4 : gx-6;                   /* haut palier : à moitié sous la trappe */
+        var lo = right ? gx+20 : gx-22;                 /* bas palier : à côté */
+        fillRect(g, hi, fl[1]-22, 16, 2, STONE);
+        fillRect(g, lo, fl[1]-11, 14, 2, STONE);
+        fillRect(g, hi, fl[1]-30, 16, 8, EMPTY);        /* rien au-dessus des marches */
+        fillRect(g, lo, fl[1]-19, 14, 8, EMPTY);
+      });
+    });
+    /* téléporteurs : deux par étage, reliés en boucle (rez-de-chaussée ⇄ milieu ⇄ haut) */
+    var floorsY=[GROUND, F2, F1];
+    function padCol(row, fromLeft){
+      for(var i=0;i<60;i++){
+        var c = fromLeft ? 10+i : GW-11-i;
+        var bad=walls.some(function(w){ return c>w-7 && c<w+10; }) ||
+          (gaps[row]||[]).some(function(gp){ return c>gp[0]-6 && c<gp[1]+6; });
+        if(!bad) return c;
+      }
+      return fromLeft ? 10 : GW-11;
+    }
+    var pads=[];
+    function addPad(row, fromLeft){
+      var c=padCol(row, fromLeft);
+      fillRect(g, c-4, row-9, 9, 9, EMPTY);
+      fillRect(g, c-4, row, 9, 3, STONE);
+      pads.push({x:c*CELL+2, y:row*CELL});
+      return pads.length-1;
+    }
+    var links=[[0,true,1,false],[1,true,2,false],[2,true,0,false]];
+    links.forEach(function(l){
+      var a=addPad(floorsY[l[0]], l[1]), b=addPad(floorsY[l[2]], l[3]);
+      pads[a].to=b; pads[b].to=a;
+    });
     var cands=[];
     zones.forEach(function(z){
       for(var x=30;x<W-30;x+=18){
         var c=Math.floor(x/CELL);
         var nearWall=walls.some(function(w){ return c>w-6 && c<w+9; });
         var overGap=(gaps[z[1]]||[]).some(function(gp){ return c>gp[0] && c<gp[1]; });
-        if(!nearWall && !overGap) cands.push({x:x, y:(z[0]+2)*CELL+4});
+        var nearPad=pads.some(function(pd){ return Math.abs(pd.x-x)<40; });
+        if(!nearWall && !overGap && !nearPad) cands.push({x:x, y:(z[0]+2)*CELL+4});
       }
     });
-    return {grid:g, spawns:spreadPick(cands,n)};
+    return {grid:g, spawns:spreadPick(cands,n), pads:pads};
   }
 
   /* ===================== CARTE 3 : LES DOCKS ===================== */

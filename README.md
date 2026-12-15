@@ -158,8 +158,11 @@ dans `js/crousprison-photos.js`.
 
 ### 🤖 Battle Bots
 Combat de tanks en 2D sur un terrain destructible (façon *Worms*), en ligne : 1 vs 1,
-2 vs 2, chacun pour soi (jusqu'à 6), roi de la colline ou survie contre des vagues de bots.
-L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi et roi de la colline.
+2 vs 2, chacun pour soi (jusqu'à 6), roi de la colline, **🔭 Traque** ou survie contre des
+vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi de la colline et Traque.
+- **🔭 Traque** : chacun pour soi dans le brouillard de guerre. Caméra serrée sur son tank,
+  qui suit ensuite son obus en vol ; on ne voit que les alentours de son tank, ses tirs
+  éclairent la carte, un ennemi touché se dévoile et sa dernière position reste marquée (❓).
 - **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
   obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
   (rapide, rafale / propulsion), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
@@ -171,7 +174,8 @@ L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi et roi de la colline
   tanks au sol) et **cryo** (gèle : le tank touché rate son tour suivant).
 - À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
   lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
-- **10 cartes** (ou aléatoire) : Shibuya, La Prison, Les Docks, La Banquise, Le Volcan,
+- **10 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
+  téléporteurs entre étages), Les Docks, La Banquise, Le Volcan,
   La Lune (gravité réduite), Le Désert, **L'Usine** (passerelles d'acier, cuves d'acide),
   **La Jungle** (canopée praticable, rivière, temple) et la **Cité céleste** (îles
   flottantes au-dessus du vide, vent plus fort).
@@ -184,7 +188,8 @@ L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi et roi de la colline
   sur l'écran d'avant-match (gravité réduite, explosions XXL, pluie de caisses, tempête,
   recharge express, déluge, champ de mines, vampirisme), plus de temps en temps un
   événement de tour (☄️ météorites, ⚡ orage, 🎁 largage, 🫨 secousse) avec les points
-  d'impact affichés à l'avance.
+  d'impact affichés à l'avance. Et, très très rarement, quelque chose s'annonce un tour à
+  l'avance… « il arrive ».
 - **Avant le match** : un écran rappelle la carte, l'objectif du mode et les règles ; les
   règles complètes s'ouvrent aussi à la première visite.
 - **Interface** : boutons d'action + ✅ Valider toujours visibles (collés en bas, ou à droite
