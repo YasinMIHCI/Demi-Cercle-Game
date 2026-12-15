@@ -356,6 +356,8 @@
     ['cop_streak5','🔥','En feu','Crous ou Prison : 5 bonnes réponses d’affilée.'],
     ['bots_win','🤖','Dernier tank debout','Battle Bots : gagner un combat.'],
     ['bots_wave5','🛡️','Survivant','Battle Bots : atteindre la vague 5 en Survie.'],
+    ['bots_boss','👹','Tueur de géant','Battle Bots : donner le coup de grâce à un Méga-Titan.'],
+    ['bots_stars','🌟','Trois étoiles partout','Battle Bots : 3 étoiles à tous les défis solo.'],
     ['party_win','🎉','Roi de la soirée','Gagner une Soirée All in.'],
     ['emo_win','🤔','Décodeur d’emojis','Emoji Quiz : gagner une partie.'],
     ['adj_win','🔨','Commissaire-priseur','Adjugé, vendu ! : gagner une partie.'],

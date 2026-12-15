@@ -9,7 +9,7 @@
   var CG=window.CG;
 
   var W=960, H=540, CELL=4, GW=W/CELL, GH=H/CELL;
-  var EMPTY=0, DIRT=1, STONE=2, METAL_R=3, METAL_B=4, METAL_Y=5;
+  var EMPTY=0, DIRT=1, STONE=2, METAL_R=3, METAL_B=4, METAL_Y=5, LEAF=6;   /* LEAF : feuillage ou nuage, tendre comme la terre */
 
   /* ---------- hasard reproductible (décors identiques chez tous) ---------- */
   function rng(seed){
@@ -372,6 +372,176 @@
     return {grid:g, spawns:spreadPick(cands,n)};
   }
 
+  /* ===================== CARTE 8 : L'USINE ===================== */
+  /* Sol de béton et de gravats percé de cuves d'acide, passerelles d'acier
+     (rayées jaune et noir) sur deux niveaux, cheminées et piles de caisses. */
+  function genFactory(n, R){
+    var g=newGrid(), k, cx, cy, heights=[];
+    var p1=R()*6.28;
+    for(cx=0;cx<GW;cx++) heights.push(420+10*Math.sin(cx/GW*Math.PI*4+p1));
+    /* cuves d'acide : deux fosses dans le sol */
+    var vats=[];
+    for(k=0;k<2;k++){
+      var vc=(k===0?0.3:0.7)*W+(R()-0.5)*60, vw=60+R()*30;
+      vats.push([vc-vw/2, vc+vw/2]);
+      for(cx=Math.floor((vc-vw/2)/CELL);cx<=Math.floor((vc+vw/2)/CELL);cx++) if(cx>=0&&cx<GW) heights[cx]=GH*CELL;
+    }
+    for(cx=0;cx<GW;cx++) for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+    /* rebords d'acier des cuves */
+    vats.forEach(function(v){
+      [Math.floor(v[0]/CELL)-2, Math.floor(v[1]/CELL)+1].forEach(function(ex){ fillRect(g, ex, Math.floor(410/CELL), 2, GH, STONE); });
+    });
+    /* passerelles sur deux niveaux, avec des trous */
+    var cats=[];
+    [[Math.floor(300/CELL), 0.08],[Math.floor(190/CELL), 0.22]].forEach(function(lv, li){
+      var x=Math.floor(lv[1]*GW+R()*10);
+      while(x<GW-14){
+        var len=22+Math.floor(R()*20);
+        if(x+len>GW-6) len=GW-6-x;
+        fillRect(g, x, lv[0], len, 2, METAL_Y);
+        cats.push({x0:x*CELL, x1:(x+len)*CELL, y:lv[0]*CELL, lvl:li});
+        /* pilier sous la passerelle du bas (jusqu'au sol) */
+        if(li===0){
+          var pc=x+Math.floor(len/2);
+          if(!vats.some(function(v){ return pc*CELL>v[0]-12 && pc*CELL<v[1]+12; }))
+            for(cy=lv[0]+2;cy<GH && get(g,pc,cy)===EMPTY;cy++){ g[cy*GW+pc]=STONE; g[cy*GW+pc+1]=STONE; }
+        }
+        x+=len+10+Math.floor(R()*10);
+      }
+    });
+    /* cheminées en brique (roche dure) qui montent du sol */
+    var stacks=[];
+    for(k=0;k<2;k++){
+      var sx=Math.floor(((k===0?0.12:0.88)+(R()-0.5)*0.05)*GW);
+      var top=Math.floor((150+R()*60)/CELL);
+      for(cy=top;cy<GH && get(g,sx,cy)!==DIRT;cy++) fillRect(g, sx, cy, 5, 1, STONE);
+      stacks.push([sx*CELL-22, (sx+5)*CELL+22]);
+    }
+    /* piles de caisses (terre) */
+    for(k=0;k<4;k++){
+      var bx=Math.floor((0.1+0.8*R())*GW), bw=5+Math.floor(R()*3);
+      if(vats.some(function(v){ return bx*CELL>v[0]-30 && bx*CELL<v[1]+10; })) continue;
+      for(cy=0;cy<GH && get(g,bx+2,cy)===EMPTY;cy++);
+      fillRect(g, bx, cy-bw, bw, bw, DIRT);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-3;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    var cands=[];
+    for(var x=40;x<W-40;x+=18){
+      if(stacks.some(function(s){ return x>s[0] && x<s[1]; })) continue;
+      var overVat=vats.some(function(v){ return x>v[0]-14 && x<v[1]+14; });
+      if(!overVat) cands.push({x:x, y:330});
+      cats.forEach(function(c){ if(x>c.x0+14 && x<c.x1-14) cands.push({x:x, y:c.y-16}); });
+    }
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
+  /* ===================== CARTE 9 : LA JUNGLE ===================== */
+  /* Collines de terre et une rivière au milieu, d'immenses arbres dont la
+     canopée (feuillage, tendre) sert de plateforme, et un temple de pierre. */
+  function genJungle(n, R){
+    var g=newGrid(), k, cx, cy, heights=[];
+    var p1=R()*6.28, p2=R()*6.28, river=W/2+(R()-0.5)*120, rw=70+R()*20;
+    for(cx=0;cx<GW;cx++){
+      var x=cx*CELL, t=x/W*Math.PI*2;
+      var h=380+30*Math.sin(t*1.4+p1)+10*Math.sin(t*5+p2);
+      var rd=Math.abs(x-river);
+      if(rd<rw) h=Math.max(h, 400+90*Math.cos(rd/rw*Math.PI/2));
+      heights.push(h);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+    /* temple à degrés (pierre), creux, sur un côté */
+    var tc=river<W/2 ? W*0.78+(R()-0.5)*40 : W*0.22+(R()-0.5)*40;
+    var tb=Math.floor(heights[Math.floor(tc/CELL)]/CELL)+2;
+    for(k=0;k<4;k++){
+      var half=Math.floor((60-k*13)/CELL*2);
+      fillRect(g, Math.floor(tc/CELL)-half, tb-6*(k+1), half*2, 6, STONE);
+    }
+    fillRect(g, Math.floor(tc/CELL)-5, tb-14, 10, 6, EMPTY);           /* salle intérieure */
+    fillRect(g, Math.floor(tc/CELL)+5, tb-12, 14, 3, DIRT);            /* entrée murée de terre */
+    /* arbres : tronc (terre) et canopée (feuillage) */
+    var trees=[], spots=[0.08, 0.4, 0.6, 0.92];
+    spots.forEach(function(f){
+      var x=(f+(R()-0.5)*0.06)*W;
+      if(Math.abs(x-river)<rw+30 || Math.abs(x-tc)<90) return;
+      var tx=Math.floor(x/CELL), ground=Math.floor(heights[tx]/CELL);
+      var top=ground-Math.floor((150+R()*70)/CELL);
+      fillRect(g, tx-1, top, 3, ground-top+1, DIRT);
+      /* branches */
+      fillRect(g, tx-6, top+12+Math.floor(R()*6), 6, 1, DIRT);
+      fillRect(g, tx+2, top+18+Math.floor(R()*6), 6, 1, DIRT);
+      var cw=55+R()*30, ch=16+R()*6, ccy=top*CELL;
+      for(cy=0;cy<GH;cy++) for(cx=0;cx<GW;cx++){
+        var dx=(cx*CELL+2-tx*CELL)/cw, dy=(cy*CELL+2-ccy)/ch;
+        if(dx*dx+dy*dy+(hash(cx,cy)-0.5)*0.3<=1 && g[cy*GW+cx]===EMPTY) g[cy*GW+cx]=LEAF;
+      }
+      trees.push({x:tx*CELL, top:ccy-ch, w:cw});
+    });
+    /* rochers moussus dans la rivière */
+    for(k=0;k<2;k++){
+      var rx=Math.floor((river+(k?1:-1)*rw*0.45)/CELL);
+      for(cy=0;cy<GH && get(g,rx,cy)===EMPTY;cy++);
+      fillRect(g, rx-2, cy-3, 5, 4, STONE);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-4;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    var cands=[];
+    for(var x2=40;x2<W-40;x2+=20){
+      if(Math.abs(x2-river)<rw-10) continue;
+      if(trees.some(function(t){ return Math.abs(x2-t.x)<16; })) continue;
+      cands.push({x:x2, y:Math.floor(heights[Math.floor(x2/CELL)])-14});
+    }
+    trees.forEach(function(t){ cands.push({x:Math.round(t.x-t.w*0.45), y:Math.round(t.top-6)}); cands.push({x:Math.round(t.x+t.w*0.45), y:Math.round(t.top-6)}); });
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
+  /* ===================== CARTE 10 : LA CITÉ CÉLESTE ===================== */
+  /* Îles flottantes au-dessus d'une mer de nuages : rien en dessous ! Le
+     vent y souffle plus fort, et des nuages (tendres) relient certaines îles. */
+  function genSky(n, R){
+    var g=newGrid(), k, cx, cy;
+    var count=5+Math.floor(R()*2), isl=[];
+    for(k=0;k<count;k++){
+      var c=(k+0.5)/count*W+(R()-0.5)*36, w=(W/count)*(0.62+R()*0.2);
+      var top=(k%2 ? 230 : 330)+(R()-0.5)*70, depth=60+R()*50;
+      isl.push({c:c, w:w, top:top});
+      for(cx=Math.floor((c-w/2)/CELL);cx<=Math.floor((c+w/2)/CELL);cx++){
+        if(cx<0||cx>=GW) continue;
+        var u=Math.abs((cx*CELL-c)/(w/2));
+        var t0=top+Math.pow(u,4)*14+(R()-0.5)*3;
+        var bot=top+depth*Math.max(0,1-u*u)*(0.8+0.2*vnoise(cx/3,k*7))+8;
+        for(cy=Math.floor(t0/CELL);cy<=Math.floor(bot/CELL);cy++){
+          if(cy<0||cy>=GH) continue;
+          /* cœur de cristal (roche dure) au milieu de l'île */
+          var core=u<0.25 && cy*CELL>t0+24 && cy*CELL<bot-10;
+          g[cy*GW+cx]=core ? STONE : DIRT;
+        }
+      }
+      /* petite tour de pierre sur certaines îles */
+      if(R()<0.45){
+        var tx=Math.floor((c+(R()-0.5)*w*0.3)/CELL), th=8+Math.floor(R()*8);
+        fillRect(g, tx, Math.floor(top/CELL)-th, 3, th+2, STONE);
+        isl[k].tower=[tx*CELL-18, tx*CELL+30];
+      }
+    }
+    /* ponts de nuages entre îles voisines */
+    for(k=0;k<count-1;k++){
+      if(R()<0.4) continue;
+      var a=isl[k], b=isl[k+1];
+      var x0=a.c+a.w*0.3, x1=b.c-b.w*0.3, y0=Math.min(a.top,b.top)-30-R()*30;
+      for(cx=Math.floor(x0/CELL);cx<=Math.floor(x1/CELL);cx++){
+        var f=(cx*CELL-x0)/Math.max(1,x1-x0), yy=y0-Math.sin(f*Math.PI)*14;
+        for(cy=Math.floor(yy/CELL);cy<Math.floor(yy/CELL)+3;cy++) if(cy>=0 && hash(cx,cy)>0.12) g[cy*GW+cx]=LEAF;
+      }
+    }
+    var cands=[];
+    isl.forEach(function(i){
+      for(var x=i.c-i.w*0.32;x<=i.c+i.w*0.32;x+=14){
+        if(i.tower && x>i.tower[0] && x<i.tower[1]) continue;
+        cands.push({x:Math.round(x), y:Math.round(i.top-40)});
+      }
+    });
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
   /* ===================== THÈMES (couleurs + décors) ===================== */
   function clamp8(v){ return v<0?0:(v>255?255:v|0); }
   var THEMES={
@@ -503,6 +673,75 @@
     }
   };
 
+  THEMES.factory={
+    outline:[10,8,6],
+    water:'rgba(70,200,40,0.9)', wave:'rgba(220,255,120,0.95)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===DIRT){
+        /* béton fissuré et gravats */
+        if(rim) return [150+n*20,144+n*20,132+n*16];
+        if(band) return [96,90,82];
+        var crack=Math.abs(vnoise(px/13,py/13)-0.5)<0.03 ? -40 : 0, pebble=hash(px,py)>0.95 ? 24 : 0;
+        return [104+n*30+crack+pebble, 98+n*28+crack+pebble, 90+n*24+crack+pebble];
+      }
+      if(m===METAL_Y){
+        /* passerelle rayée jaune et noir */
+        if(((px+py)%16)<8) return [230+n*20,180+n*20,20];
+        return [30,28,26];
+      }
+      /* acier riveté / brique de cheminée */
+      var row=Math.floor(py/8), bx=px+(row%2)*8;
+      if((py%8)<1 || (bx%16)<1) return [52,30,24];
+      var b=hash(Math.floor(bx/16), row)*26+(rim?24:0);
+      return [126+b+n*14, 62+b*0.6+n*10, 46+b*0.4+n*8];
+    }
+  };
+  THEMES.jungle={
+    outline:[6,16,4],
+    water:'rgba(30,110,90,0.9)', wave:'rgba(170,255,210,0.85)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===LEAF){
+        /* feuillage : taches claires et sombres */
+        var lf=vnoise(px/6,py/6);
+        if(rim) return [110+n*40,200+n*30,60];
+        if(lf>0.7) return [70+n*30,160+n*30,50];
+        if(lf<0.3) return [16,70+n*20,24];
+        return [34+n*24,110+n*30,36];
+      }
+      if(m===DIRT){
+        if(rim) return [92+n*30,190+n*30,48];          /* herbe */
+        if(band) return [50,110,30];
+        var root=Math.abs(vnoise(px/18,py/9)-0.5)<0.035 ? 30 : 0;
+        return [96+n*26+root, 62+n*18+root*0.7, 36+n*12];
+      }
+      /* pierre du temple, moussue */
+      var row=Math.floor(py/10), bx=px+(row%2)*10;
+      if((py%10)<1 || (bx%20)<1) return [40,50,36];
+      var moss=vnoise(px/10,py/10)>0.62 ? 1 : 0, b=hash(Math.floor(bx/20), row)*22+(rim?20:0);
+      return moss ? [70+b,120+b,56] : [128+b+n*10, 126+b+n*10, 110+b+n*8];
+    }
+  };
+  THEMES.sky={
+    outline:[40,30,70],
+    water:'rgba(250,246,255,0.96)', wave:'rgba(190,180,255,0.9)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===LEAF){
+        /* nuage moelleux */
+        var v=232+n*20-(vnoise(px/8,py/8)<0.35?18:0);
+        return [v, v, Math.min(255,v+12)];
+      }
+      if(m===DIRT){
+        if(rim) return [120+n*40,230,140];             /* gazon céleste */
+        if(band) return [70,170,110];
+        var vein=vnoise(px/12,py/12)>0.72 ? 22 : 0;
+        return [150+n*30+vein, 118+n*24+vein, 150+n*26+vein];
+      }
+      /* cristal */
+      var shine=((px*2+py)%22)<3 ? 70 : 0;
+      return [110+n*30+shine, 200+n*30+shine, 255];
+    }
+  };
+
   /* Décors de fond (peints une fois, mêmes pour tous grâce à la graine). */
   function paintBackground(c, key, seed){
     var R=rng(seed*7+3), i, x, y, w, h, gr;
@@ -628,6 +867,68 @@
       /* vautours */
       c.strokeStyle='rgba(70,30,10,0.6)'; c.lineWidth=2;
       for(i=0;i<4;i++){ x=120+R()*700; y=60+R()*120; c.beginPath(); c.moveTo(x-10,y); c.quadraticCurveTo(x-5,y-7,x,y); c.quadraticCurveTo(x+5,y-7,x+10,y); c.stroke(); }
+    } else if(key==='factory'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#1d120c'); gr.addColorStop(0.5,'#4a2a14'); gr.addColorStop(1,'#a05a1e');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      /* bâtiments et cheminées au loin, fumée */
+      c.fillStyle='rgba(20,12,8,0.75)';
+      x=0; while(x<W){ w=60+R()*90; h=90+R()*120; c.fillRect(x, H-h-80, w, h+80); if(R()<0.5){ c.fillRect(x+w*0.3, H-h-80-90, 14, 90); } x+=w+10+R()*30; }
+      for(i=0;i<10;i++){ c.fillStyle='rgba(60,50,44,'+(0.18+R()*0.2)+')'; c.beginPath(); c.arc(R()*W, 60+R()*160, 30+R()*50, 0, Math.PI*2); c.fill(); }
+      /* engrenages géants en silhouette */
+      c.strokeStyle='rgba(30,18,10,0.55)'; c.lineWidth=10;
+      [[150,170,60],[820,140,80],[470,90,40]].forEach(function(gg){
+        c.beginPath(); c.arc(gg[0],gg[1],gg[2],0,Math.PI*2); c.stroke();
+        for(var tt=0;tt<10;tt++){ var aa=tt*Math.PI/5; c.beginPath(); c.moveTo(gg[0]+Math.cos(aa)*gg[2],gg[1]+Math.sin(aa)*gg[2]); c.lineTo(gg[0]+Math.cos(aa)*(gg[2]+14),gg[1]+Math.sin(aa)*(gg[2]+14)); c.stroke(); }
+      });
+      /* lampes suspendues */
+      for(i=0;i<6;i++){
+        x=80+i*160+R()*30; y=40+R()*40;
+        c.strokeStyle='rgba(0,0,0,0.6)'; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,0); c.lineTo(x,y); c.stroke();
+        gr=c.createRadialGradient(x,y+4,2,x,y+4,70); gr.addColorStop(0,'rgba(255,200,90,0.45)'); gr.addColorStop(1,'rgba(255,200,90,0)');
+        c.fillStyle=gr; c.beginPath(); c.arc(x,y+4,70,0,Math.PI*2); c.fill();
+        c.fillStyle='#ffd27a'; c.beginPath(); c.arc(x,y+4,4,0,Math.PI*2); c.fill();
+      }
+    } else if(key==='jungle'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#0e2a16'); gr.addColorStop(0.5,'#1f5a2a'); gr.addColorStop(1,'#5f9a3a');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      /* rayons de soleil */
+      c.fillStyle='rgba(255,250,190,0.08)';
+      for(i=0;i<5;i++){ x=100+i*190+R()*40; c.beginPath(); c.moveTo(x,0); c.lineTo(x+40,0); c.lineTo(x+180,H); c.lineTo(x+90,H); c.closePath(); c.fill(); }
+      /* temple lointain */
+      c.fillStyle='rgba(20,50,25,0.6)';
+      for(i=0;i<5;i++){ var tw=200-i*36; c.fillRect(620-tw/2, 330-i*26, tw, 26); }
+      /* rangées d'arbres en silhouette */
+      [['rgba(14,48,20,0.7)',300],['rgba(8,30,12,0.85)',370]].forEach(function(l){
+        c.fillStyle=l[0];
+        for(x=-20;x<W+40;x+=50+R()*40){ var r=40+R()*40; c.fillRect(x-4, l[1], 8, H-l[1]); c.beginPath(); c.arc(x, l[1]-r*0.4, r, 0, Math.PI*2); c.fill(); }
+      });
+      /* lianes */
+      c.strokeStyle='rgba(20,70,25,0.8)'; c.lineWidth=3;
+      for(i=0;i<9;i++){ x=R()*W; c.beginPath(); c.moveTo(x,0); c.quadraticCurveTo(x+(R()-0.5)*60, 80, x+(R()-0.5)*30, 60+R()*120); c.stroke(); }
+      /* lucioles */
+      for(i=0;i<40;i++){ c.fillStyle='rgba(230,255,120,'+(0.3+R()*0.6)+')'; c.beginPath(); c.arc(R()*W, 120+R()*300, 1.5, 0, Math.PI*2); c.fill(); }
+    } else if(key==='sky'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#3d6fd8'); gr.addColorStop(0.55,'#9cc8ff'); gr.addColorStop(1,'#ffd9ec');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      c.fillStyle='rgba(255,255,230,0.9)'; c.beginPath(); c.arc(140,100,46,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(255,255,200,0.25)'; c.beginPath(); c.arc(140,100,86,0,Math.PI*2); c.fill();
+      /* îles lointaines */
+      c.fillStyle='rgba(110,120,190,0.35)';
+      [[330,200,70],[600,150,50],[820,240,80]].forEach(function(f){
+        c.beginPath(); c.moveTo(f[0]-f[2],f[1]); c.lineTo(f[0]+f[2],f[1]); c.lineTo(f[0]+f[2]*0.2,f[1]+f[2]*0.8); c.lineTo(f[0]-f[2]*0.3,f[1]+f[2]*0.6); c.closePath(); c.fill();
+      });
+      /* nuages */
+      for(i=0;i<14;i++){
+        x=R()*W; y=60+R()*380; var cs=20+R()*30;
+        c.fillStyle='rgba(255,255,255,'+(0.35+R()*0.35)+')';
+        c.beginPath(); c.arc(x,y,cs,0,Math.PI*2); c.arc(x+cs,y+6,cs*0.8,0,Math.PI*2); c.arc(x-cs,y+8,cs*0.7,0,Math.PI*2); c.fill();
+      }
+      /* oiseaux */
+      c.strokeStyle='rgba(40,40,90,0.55)'; c.lineWidth=2;
+      for(i=0;i<5;i++){ x=200+R()*600; y=50+R()*120; c.beginPath(); c.moveTo(x-7,y); c.quadraticCurveTo(x-3,y-5,x,y); c.quadraticCurveTo(x+3,y-5,x+7,y); c.stroke(); }
     } else {
       gr=c.createLinearGradient(0,0,0,H);
       gr.addColorStop(0,'#2b0b3a'); gr.addColorStop(0.45,'#b02a3a'); gr.addColorStop(0.75,'#ff9a3c'); gr.addColorStop(1,'#ffd27a');
@@ -700,13 +1001,17 @@
     prison:{name:'LA PRISON', ico:'⛓️', desc:'Bâtiment fermé sur 3 étages : trappes, cellules et murs à faire sauter.', gen:genPrison, waterStart:516},
     docks:{name:'LES DOCKS', ico:'⚓', desc:'Îles, quais et conteneurs au coucher du soleil. Gare au plongeon !', gen:genDocks, waterStart:468},
     ice:{name:'LA BANQUISE', ico:'🧊', desc:'Icebergs à pic, piliers et arche de glace sous l’aurore boréale.', gen:genIce, waterStart:480},
-    volcano:{name:'LE VOLCAN', ico:'🌋', desc:'Un cratère au centre, des plateaux… et c’est la lave qui monte.', gen:genVolcano, waterStart:500},
+    volcano:{name:'LE VOLCAN', ico:'🌋', desc:'Un cratère au centre, des plateaux… et c’est la lave qui monte.', gen:genVolcano, waterStart:500, rise:'🌋 La lave monte !'},
     moon:{name:'LA LUNE', ico:'🌙', desc:'Gravité réduite : on saute plus haut, les obus vont plus loin. Cratères et astéroïdes.', gen:genMoon, waterStart:516, grav:0.55},
-    desert:{name:'LE DÉSERT', ico:'🏜️', desc:'Dunes, cactus, une grande cuvette… et une pyramide avec sa chambre secrète.', gen:genDesert, waterStart:504}
+    desert:{name:'LE DÉSERT', ico:'🏜️', desc:'Dunes, cactus, une grande cuvette… et une pyramide avec sa chambre secrète.', gen:genDesert, waterStart:504},
+    factory:{name:'L’USINE', ico:'🏭', desc:'Passerelles d’acier sur deux étages, cheminées… et deux cuves d’acide où l’on fond.', gen:genFactory, waterStart:470, rise:'🧪 L’acide monte !'},
+    jungle:{name:'LA JUNGLE', ico:'🌴', desc:'Arbres géants (on tient sur la canopée), une rivière et un temple oublié.', gen:genJungle, waterStart:470},
+    sky:{name:'CITÉ CÉLESTE', ico:'☁️', desc:'Îles flottantes et ponts de nuages, rien en dessous. Le vent y souffle plus fort.', gen:genSky, waterStart:504, windMul:1.35, rise:'☁️ Les nuages montent !'}
   };
 
   CG.botsMaps={
-    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert'],
+    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert','factory','jungle','sky'],
+    LEAF:LEAF,
     EMPTY:EMPTY, DIRT:DIRT, STONE:STONE,
     generate:function(key, n, seed){ return MAPS[key].gen(n, rng(seed)); },
     paintBackground:paintBackground,

@@ -158,22 +158,28 @@ dans `js/crousprison-photos.js`.
 
 ### 🤖 Battle Bots
 Combat de tanks en 2D sur un terrain destructible (façon *Worms*), en ligne : 1 vs 1,
-2 vs 2 ou chacun pour soi (jusqu'à 6).
-- 3 tanks : **Titan** (lourd, 160 PV, Obus lourd / Rempart), **Ranger** (équilibré,
-  115 PV, Fragmentation / Réparation), **Viper** (rapide, 80 PV, Rafale / Propulsion).
-- À chaque tour, tout le monde choisit **une action** en secret (saut, tir, compétence
-  d'attaque, compétence de survie) et vise **comme un lance-pierre** : on tire vers
-  l'arrière, la flèche part à l'opposé et sa longueur donne la puissance. À la fin du
-  chrono, toutes les actions partent en même temps.
-- 3 cartes (ou aléatoire, choisie par l'hôte) : **Shibuya** (collines et îlots sous la
-  lune rouge), **La Prison** (bâtiment fermé sur 3 étages, trappes, cellules et murs à
-  faire sauter) et **Les Docks** (îles, quais et conteneurs au milieu de la mer).
-- Chaque tank a sa silhouette : le Titan est un blindé riveté, le Ranger un char-soldat
-  casqué, le Viper un serpent mécanique. Les tanks rebondissent à l'atterrissage et après
-  un choc, sauf s'ils retombent bien droit sur leurs roues.
-- Les explosions creusent la terre ; la pierre résiste mieux. Les compétences ont un
-  temps de recharge. Le tir allié est actif. À partir du tour 15, l'eau monte de plus en
-  plus vite.
+2 vs 2, chacun pour soi (jusqu'à 6), roi de la colline ou survie contre des vagues de bots.
+L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi et roi de la colline.
+- **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
+  obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
+  (rapide, rafale / propulsion), **Bousier** (boule de démolition / carapace), **Frelon**
+  (arc électrique / téléportation), **Mortier** (barrage de 4 obus / bunker de pierre) et
+  **Spectre** (missile à tête chercheuse / siphon de PV).
+- **12 armes spéciales** au choix : foreuse, rebondisseuse, fusil de précision, frappe
+  aérienne, napalm, chevrotine, méga-bombe, laser, **mines** (restent au sol d'un tour à
+  l'autre), **trou noir** (aspire puis implose), **séisme** (onde de choc qui soulève les
+  tanks au sol) et **cryo** (gèle : le tank touché rate son tour suivant).
+- À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
+  lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
+- **10 cartes** (ou aléatoire) : Shibuya, La Prison, Les Docks, La Banquise, Le Volcan,
+  La Lune (gravité réduite), Le Désert, **L'Usine** (passerelles d'acier, cuves d'acide),
+  **La Jungle** (canopée praticable, rivière, temple) et la **Cité céleste** (îles
+  flottantes au-dessus du vide, vent plus fort).
+- Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
+  recharge, bouclier… ou piégées), eau qui monte à partir du tour 15.
+- **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
+- **14 défis solo** avec 1 à 3 étoiles, **progression** (XP, niveaux jusqu'à 12 qui
+  débloquent couleurs et accessoires), stats par tank, revoir le dernier tour au ralenti.
 - L'hôte simule chaque tour et envoie le résultat à tous : tout le monde voit exactement
   la même chose. Sur téléphone, la caméra zoome sur ton tank pendant la visée.
 
