@@ -162,7 +162,7 @@ Combat de tanks en 2D sur un terrain destructible (façon *Worms*), en ligne : 1
 L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi et roi de la colline.
 - **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
   obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
-  (rapide, rafale / propulsion), **Bousier** (boule de démolition / carapace), **Frelon**
+  (rapide, rafale / propulsion), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
   (arc électrique / téléportation), **Mortier** (barrage de 4 obus / bunker de pierre) et
   **Spectre** (missile à tête chercheuse / siphon de PV).
 - **12 armes spéciales** au choix : foreuse, rebondisseuse, fusil de précision, frappe
@@ -180,6 +180,19 @@ L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi et roi de la colline
 - **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
 - **14 défis solo** avec 1 à 3 étoiles, **progression** (XP, niveaux jusqu'à 12 qui
   débloquent couleurs et accessoires), stats par tank, revoir le dernier tour au ralenti.
+- **Événements** (l'hôte peut les couper) : un événement de match tiré au hasard et annoncé
+  sur l'écran d'avant-match (gravité réduite, explosions XXL, pluie de caisses, tempête,
+  recharge express, déluge, champ de mines, vampirisme), plus de temps en temps un
+  événement de tour (☄️ météorites, ⚡ orage, 🎁 largage, 🫨 secousse) avec les points
+  d'impact affichés à l'avance.
+- **Avant le match** : un écran rappelle la carte, l'objectif du mode et les règles ; les
+  règles complètes s'ouvrent aussi à la première visite.
+- **Interface** : boutons d'action + ✅ Valider toujours visibles (collés en bas, ou à droite
+  en paysage sur téléphone), fourchette de dégâts sous le nom de chaque capacité, zone
+  affichée pour les capacités sans tir (arc électrique, siphon, rempart, bunker,
+  téléportation, saut…), **raccourcis clavier réglables** (⌨️ : 1-5 actions, Entrée
+  valider, flèches pour viser) et, au doigt, **visée libre** : on peut tirer depuis
+  n'importe quel point de l'écran (pratique quand le tank est collé au bord).
 - L'hôte simule chaque tour et envoie le résultat à tous : tout le monde voit exactement
   la même chose. Sur téléphone, la caméra zoome sur ton tank pendant la visée.
 
