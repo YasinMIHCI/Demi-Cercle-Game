@@ -247,7 +247,7 @@
     atk:{key:'barrage', name:'Barrage', ico:'🎇', cd:2, aim:true,
          desc:'4 obus en cloche, de plus en plus loin (15 dégâts chacun) : idéal pour arroser une zone.'},
     surv:{key:'bunker', name:'Bunker', ico:'🏰', cd:3, aim:false,
-          desc:'Fait surgir un dôme de pierre au-dessus de lui, qui arrête les obus venus d’en haut.'}
+          desc:'Fait surgir un toit de pierre au-dessus de lui, qui arrête les obus venus d’en haut. Il s’ouvre dès que le Mortier saute, et s’effondre seul au bout de 2 tours.'}
   };
   TANKS.spectre={
     name:'SPECTRE', role:'Furtif', hp:95, w:26, h:15, jump:380, mass:0.85,
@@ -447,18 +447,27 @@
       ev({type:'siphon', pts:[[Math.round(best.x), Math.round(best.y)], from]});
       if(heal>0){ t.hp+=heal; ev({type:'heal', seat:t.seat, n:heal}); }
     }
-    /* Bunker (Mortier) : demi-dôme de pierre au-dessus du tank, ouvert sur les côtés */
+    /* Bunker (Mortier) : toit de pierre en arc au-dessus du tank, bien ouvert sur les
+       côtés pour pouvoir en ressortir en sautant de biais */
     function bunker(t){
-      var s=tankSpec(t), cx=t.x, cy=t.y, R0=Math.max(s.w, s.h)/2+12, cells=[];
+      var s=tankSpec(t), cx=t.x, cy=t.y-s.h/2+4, R0=s.w/2+22, cells=[], cand=[];
       for(var gy=Math.floor((cy-R0-10)/CELL); gy<=Math.floor(cy/CELL); gy++) for(var gx=Math.floor((cx-R0-10)/CELL); gx<=Math.floor((cx+R0+10)/CELL); gx++){
         if(gx<0||gx>=GW||gy<0||gy>=GH) continue;
         var px=gx*CELL+2, py=gy*CELL+2, d=Math.hypot(px-cx, py-cy), ang=Math.atan2(cy-py, px-cx);
-        if(d<R0 || d>R0+7 || ang<0.45 || ang>Math.PI-0.45) continue;
+        if(d<R0 || d>R0+7 || ang<0.85 || ang>Math.PI-0.85) continue;
         var i=gy*GW+gx; if(g[i]!==EMPTY) continue;
         var onTank=tanks.some(function(o){ var os=tankSpec(o); return o.alive && Math.abs(px-o.x)<os.w/2+3 && Math.abs(py-o.y)<os.h/2+3; });
-        if(!onTank){ g[i]=STONE; cells.push(i); }
+        /* le toit ne touche jamais le terrain : on garde un passage pour ressortir */
+        var nearGround=false;
+        for(var dy2=1;dy2<=4 && !nearGround;dy2++) for(var dx2=-1;dx2<=1;dx2++){
+          var gx2=gx+dx2, gy2=gy+dy2;
+          if(gx2>=0 && gx2<GW && gy2<GH && g[gy2*GW+gx2]!==EMPTY && cells.indexOf(gy2*GW+gx2)===-1){ nearGround=true; break; }
+        }
+        if(!onTank && !nearGround) cand.push(i);
       }
+      cand.forEach(function(i){ g[i]=STONE; cells.push(i); });
       ev({type:'wall', cells:cells});
+      (state.bunkers||(state.bunkers=[])).push({seat:t.seat, cells:cells, age:0});
     }
     /* mines posées au sol : elles restent d'un tour à l'autre (9 au plus sur la carte) */
     var mines=state.mines||(state.mines=[]);
@@ -593,6 +602,20 @@
       }
     }
     /* ----- tick 0 : actions ----- */
+    /* bunkers : ils s'ouvrent si leur Mortier saute (ou en refait un), et s'effondrent
+       d'eux-mêmes au bout de 2 tours ; on ne reste jamais coincé dedans */
+    if(state.bunkers && state.bunkers.length){
+      state.bunkers=state.bunkers.filter(function(bk){
+        bk.age++;
+        var ow=tanks.filter(function(o){ return o.seat===bk.seat; })[0], act=actions[bk.seat];
+        var open = !ow || !ow.alive || bk.age>=2 || (act && (act.kind==='move' || act.kind==='surv'));
+        if(!open) return true;
+        var gone=bk.cells.filter(function(i){ return g[i]===STONE; });
+        gone.forEach(function(i){ g[i]=EMPTY; });
+        if(gone.length) ev({type:'unwall', cells:gone});
+        return false;
+      });
+    }
     tanks.forEach(function(t){
       t.shielded=false; t.shieldF=0.5; t.anchored=false; t.dblShot=false;
       /* gelé au tour d'avant : il passe ce tour-ci (l'hôte a déjà mis « pass ») */
@@ -2540,6 +2563,13 @@
       carve(view.grid, e.x, e.y, e.r, e.wr);
       markDirty(e.x-e.r-8, e.y-e.r-8, e.x+e.r+8, e.y+e.r+16);
       if(!quiet){ addExplosion(e.x, e.y, e.r); bBoom(e.r); if(e.cat) addShake(22, 1400); else if(e.r>=40) addShake(Math.min(10, e.r/8), 380); }
+    } else if(e.type==='unwall'){
+      e.cells.forEach(function(i){
+        view.grid[i]=EMPTY;
+        var cx=(i%GW)*CELL, cy=Math.floor(i/GW)*CELL;
+        markDirty(cx-8, cy-8, cx+CELL+8, cy+CELL+16);
+      });
+      if(!quiet && e.cells.length){ var c0=e.cells[Math.floor(e.cells.length/2)]; addSparks((c0%GW)*CELL, Math.floor(c0/GW)*CELL, '#b8b8c0', 16); }
     } else if(e.type==='wall'){
       e.cells.forEach(function(i){
         view.grid[i]=STONE;
@@ -3462,9 +3492,9 @@
     } else if(key==='carapace'){
       dashedCircle(t.x, t.y-4, Math.max(s.w,s.h)*0.95, 'rgba(0,229,255,0.9)', 'rgba(0,229,255,0.12)');
     } else if(key==='bunker'){
-      var R0=Math.max(s.w, s.h)/2+12;
+      var R0=s.w/2+22;
       ctx.strokeStyle='rgba(200,200,210,'+(0.55+0.3*pulse)+')'; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.arc(t.x, t.y, R0+3.5, -Math.PI+0.45, -0.45); ctx.stroke();
+      ctx.beginPath(); ctx.arc(t.x, t.y-s.h/2+4, R0+3.5, -Math.PI+0.85, -0.85); ctx.stroke();
     } else if(key==='rampart'){
       var v=aimVec(pa), dist=50+pp*190, wx=t.x+v.x*dist, wy=t.y+v.y*dist;
       var cx0=(Math.floor(wx/CELL)-2)*CELL, cy0=(Math.floor(wy/CELL)-10)*CELL;

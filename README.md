@@ -165,7 +165,7 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   dans son champ de vision, sinon sa dernière position connue reste marquée (❓).- **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
   obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
   (rapide, rafale / propulsion), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
-  (arc électrique / téléportation), **Mortier** (barrage de 4 obus / bunker de pierre) et
+  (arc électrique / téléportation), **Mortier** (barrage de 4 obus / toit-bunker qui s’ouvre quand il saute) et
   **Spectre** (missile à tête chercheuse / siphon de PV).
 - **12 armes spéciales** au choix : foreuse, rebondisseuse, fusil de précision, frappe
   aérienne, napalm, chevrotine, méga-bombe, laser, **mines** (restent au sol d'un tour à
