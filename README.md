@@ -189,6 +189,9 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   événement de tour (☄️ météorites, ⚡ orage, 🎁 largage, 🫨 secousse) avec les points
   d'impact affichés à l'avance. Et, très très rarement, quelque chose s'annonce un tour à
   l'avance… « il arrive ».
+- **Rejouer sans quitter la salle** : en fin de combat, l'hôte lance une **🔁 Revanche** (mêmes
+  réglages) ou revient au lobby, où il peut changer le **mode** et le **temps par tour** ; les
+  autres joueurs restent dans la salle.
 - **Avant le match** : un écran rappelle la carte, l'objectif du mode et les règles ; les
   règles complètes s'ouvrent aussi à la première visite.
 - **Interface** : boutons d'action + ✅ Valider toujours visibles (collés en bas, ou à droite

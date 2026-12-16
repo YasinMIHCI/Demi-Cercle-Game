@@ -1620,14 +1620,48 @@
     var i=CHALLENGES.indexOf(bs.chal); sfxValidate(); if(CHALLENGES[i+1]) startChallenge(CHALLENGES[i+1].id);
   });
   $('botsChalBackBtn').addEventListener('click',function(){ sfxToggle(); cleanupOnline(); renderChallenges(); gotoScreen('online'); });
-  $('botsRematchBtn').addEventListener('click',function(){
-    sfxToggle();
-    bs.phase='lobby'; bs.match=null; bs.lastEnd=null;
+  /* fin de combat en ligne : l'hôte remet la salle au lobby… */
+  function hostBackToLobby(){
+    clearTimeout(bs.nextTimer); clearTimeout(bs.turnTimer);
+    bs.phase='lobby'; bs.match=null; bs.lastEnd=null; bs.actions={};
     /* les joueurs partis pendant le combat libèrent leur place */
     for(var s=1;s<bs.players.length;s++){ if(bs.players[s] && !isConnected(s)){ bs.players[s]=null; bs.clientIds[s]=null; } }
     seatWatchers();
+    if((bs.bots||0)>maxBots()) bs.bots=maxBots();
     hostBroadcastLobby();
-    gotoScreen('lobby');
+  }
+  $('botsRematchBtn').addEventListener('click',function(){
+    if(botsNetRole!=='host') return;
+    sfxToggle(); hostBackToLobby(); gotoScreen('lobby');
+  });
+  /* … ou relance tout de suite un combat avec les mêmes réglages */
+  $('botsReplayBtn').addEventListener('click',function(){
+    if(botsNetRole!=='host') return;
+    sfxValidate(); hostBackToLobby();
+    var pb=lobbyProblem();
+    if(pb){ gotoScreen('lobby'); $('botsLobbyStatus').textContent='⚠️ '+pb; return; }
+    hostStartMatch();
+  });
+  /* mode et temps par tour, modifiables par l'hôte dans le lobby */
+  Array.prototype.forEach.call($('botsLobbyModeToggle').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      var m=b.getAttribute('data-mode');
+      if(botsNetRole!=='host' || bs.phase!=='lobby' || !MODE_CAP[m] || m===bs.mode) return;
+      bs.mode=m; botsSelectedMode=m;
+      /* trop de joueurs pour ce mode : les derniers arrivés regardent */
+      var act=activeSeats();
+      for(var i=act.length-1;i>=0 && act.length>MODE_CAP[m];i--){ if(act[i]!==0){ bs.players[act[i]].watch=true; act.splice(i,1); } }
+      seatWatchers();
+      if((bs.bots||0)>maxBots()) bs.bots=maxBots();
+      sfxToggle(); hostBroadcastLobby(); renderLobby();
+    });
+  });
+  Array.prototype.forEach.call($('botsLobbyTimerToggle').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      if(botsNetRole!=='host' || bs.phase!=='lobby') return;
+      bs.timer=parseInt(b.getAttribute('data-timer'),10)||30; botsSelectedTimer=bs.timer;
+      sfxToggle(); hostBroadcastLobby(); renderLobby();
+    });
   });
 
   /* ===================== MESSAGES ===================== */
@@ -1888,6 +1922,13 @@
   }
   function renderLobby(){
     $('botsLobbyTitle').textContent='LOBBY — '+MODE_LABEL[bs.mode];
+    var canSet = botsNetRole==='host' && bs.phase==='lobby';
+    Array.prototype.forEach.call($('botsLobbyModeToggle').querySelectorAll('button'), function(b){
+      b.classList.toggle('active', b.getAttribute('data-mode')===bs.mode); b.disabled=!canSet;
+    });
+    Array.prototype.forEach.call($('botsLobbyTimerToggle').querySelectorAll('button'), function(b){
+      b.classList.toggle('active', parseInt(b.getAttribute('data-timer'),10)===bs.timer); b.disabled=!canSet;
+    });
     renderTankCards();
     renderSkinPicker();
     renderMapGrid();
@@ -2728,9 +2769,11 @@
     });
     $('botsEndList').innerHTML=html;
     var host=botsNetRole==='host' && !msg.chal;
+    $('botsRoomEndBtns').style.display = msg.chal ? 'none' : 'flex';
+    $('botsReplayBtn').style.display=host?'inline-block':'none';
     $('botsRematchBtn').style.display=host?'inline-block':'none';
     $('botsEndWaitLabel').style.display=(host||msg.chal)?'none':'inline-block';
-    $('botsEndWaitLabel').textContent="⏳ En attente que l'hôte relance...";
+    $('botsEndWaitLabel').textContent="⏳ L’hôte peut lancer la revanche ou revenir au lobby : reste dans la salle !";
     sfxReveal(mine?100:0);
     var xp=gainXp(msg);
     if(xp) $('botsEndText').innerHTML+='<div class="bots-xp">+'+xp.gain+' XP · niveau '+xp.level+(xp.up ? ' — 🆙 <b>NIVEAU SUPÉRIEUR !</b>'+(xp.news.length?' Débloqué : '+escapeHtml(xp.news.join(', ')):'') : '')+'</div>';

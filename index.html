@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=73">
+<link rel="stylesheet" href="css/style.css?v=74">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=73"></script>
-<script src="js/intro.js?v=73"></script>
+<script src="js/audio.js?v=74"></script>
+<script src="js/intro.js?v=74"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2317,6 +2317,22 @@
           <button class="btn ghost small" id="botsCopyLinkBtn"><span>🔗 Copier le lien</span></button>
         </div>
 
+        <h3 class="rules-subhead">MODE DE JEU</h3>
+        <div class="format-toggle" id="botsLobbyModeToggle">
+          <button class="btn ghost small format-opt" data-mode="1v1"><span>👤 1 VS 1</span></button>
+          <button class="btn ghost small format-opt" data-mode="2v2"><span>👥 2 VS 2</span></button>
+          <button class="btn ghost small format-opt" data-mode="ffa"><span>💥 CHACUN POUR SOI</span></button>
+          <button class="btn ghost small format-opt" data-mode="surv"><span>🤖 SURVIE</span></button>
+          <button class="btn ghost small format-opt" data-mode="koth"><span>👑 ROI DE LA COLLINE</span></button>
+          <button class="btn ghost small format-opt" data-mode="traque"><span>🔭 TRAQUE</span></button>
+        </div>
+        <div class="format-toggle" id="botsLobbyTimerToggle">
+          <button class="btn ghost small format-opt" data-timer="20"><span>⏱ 20 s</span></button>
+          <button class="btn ghost small format-opt" data-timer="30"><span>⏱ 30 s</span></button>
+          <button class="btn ghost small format-opt" data-timer="45"><span>⏱ 45 s</span></button>
+        </div>
+        <p class="theme-count" id="botsLobbyModeNote">L'hôte choisit le mode et le temps par tour : on peut en changer entre deux combats sans quitter la salle.</p>
+
         <h3 class="rules-subhead">CHOISIS TON TANK</h3>
         <div class="bots-progress" id="botsProgress"></div>
         <div class="bots-tank-grid" id="botsTankGrid"></div>
@@ -2403,9 +2419,14 @@
           <button class="btn yellow" id="botsChalRetryBtn"><span>🔁 Réessayer</span></button>
           <button class="btn yellow" id="botsChalNextBtn" style="display:none;"><span>▶ Défi suivant</span></button>
           <button class="btn ghost" id="botsChalBackBtn"><span>🎯 Retour aux défis</span></button>
-          <button class="btn yellow" id="botsRematchBtn" style="display:none;"><span>🔄 Retour au lobby</span></button>
+        </div>
+        <!-- salle en ligne : on rejoue sans quitter la salle -->
+        <div class="btn-row center" id="botsRoomEndBtns" style="display:none;">
+          <button class="btn yellow" id="botsReplayBtn" style="display:none;"><span>🔁 Revanche (mêmes réglages)</span></button>
+          <button class="btn ghost" id="botsRematchBtn" style="display:none;"><span>🔄 Retour au lobby (changer de tank, de mode…)</span></button>
           <span class="waiting-label" id="botsEndWaitLabel" style="display:none;"></span>
         </div>
+        <p class="lobby-status" id="botsReplayNote" style="display:none;"></p>
       </div>
     </section>
 
@@ -3342,32 +3363,32 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=73"></script>
-<script src="js/net.js?v=73"></script>
+<script src="js/common.js?v=74"></script>
+<script src="js/net.js?v=74"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=73" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=73" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=73" as="script">
-<link rel="prefetch" href="js/loup.js?v=73" as="script">
-<link rel="prefetch" href="js/garou.js?v=73" as="script">
-<link rel="prefetch" href="js/classement.js?v=73" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=73" as="script">
-<link rel="prefetch" href="js/emoji.js?v=73" as="script">
-<link rel="prefetch" href="js/chaine.js?v=73" as="script">
-<link rel="prefetch" href="js/esprits.js?v=73" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=73" as="script">
-<link rel="prefetch" href="js/bac.js?v=73" as="script">
-<link rel="prefetch" href="js/bombe.js?v=73" as="script">
-<link rel="prefetch" href="js/dernier.js?v=73" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=73" as="script">
-<link rel="prefetch" href="js/enchere.js?v=73" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=73" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=73" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=73" as="script">
-<link rel="prefetch" href="js/bots.js?v=73" as="script">
-<script src="js/pwa.js?v=73"></script>
-<script src="js/party.js?v=73"></script>
-<script src="js/account.js?v=73"></script>
-<script src="js/hub.js?v=73"></script>
+<link rel="prefetch" href="js/demicercle.js?v=74" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=74" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=74" as="script">
+<link rel="prefetch" href="js/loup.js?v=74" as="script">
+<link rel="prefetch" href="js/garou.js?v=74" as="script">
+<link rel="prefetch" href="js/classement.js?v=74" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=74" as="script">
+<link rel="prefetch" href="js/emoji.js?v=74" as="script">
+<link rel="prefetch" href="js/chaine.js?v=74" as="script">
+<link rel="prefetch" href="js/esprits.js?v=74" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=74" as="script">
+<link rel="prefetch" href="js/bac.js?v=74" as="script">
+<link rel="prefetch" href="js/bombe.js?v=74" as="script">
+<link rel="prefetch" href="js/dernier.js?v=74" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=74" as="script">
+<link rel="prefetch" href="js/enchere.js?v=74" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=74" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=74" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=74" as="script">
+<link rel="prefetch" href="js/bots.js?v=74" as="script">
+<script src="js/pwa.js?v=74"></script>
+<script src="js/party.js?v=74"></script>
+<script src="js/account.js?v=74"></script>
+<script src="js/hub.js?v=74"></script>
 </body>
 </html>
