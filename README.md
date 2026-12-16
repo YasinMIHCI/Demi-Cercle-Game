@@ -195,7 +195,7 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
 - **Interface** : boutons d'action + ✅ Valider toujours visibles (collés en bas, ou à droite
   en paysage sur téléphone), fourchette de dégâts sous le nom de chaque capacité, zone
   affichée pour les capacités sans tir (arc électrique, siphon, rempart, bunker,
-  téléportation, saut…), **raccourcis clavier réglables** (⌨️ : 1-5 actions, Entrée
+  téléportation ; pour le saut, seulement la direction de départ), **raccourcis clavier réglables** (⌨️ : 1-5 actions, Entrée
   valider, flèches pour viser) et, au doigt, **visée libre** : on peut tirer depuis
   n'importe quel point de l'écran (pratique quand le tank est collé au bord).
 - L'hôte simule chaque tour et envoie le résultat à tous : tout le monde voit exactement

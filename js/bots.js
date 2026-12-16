@@ -3486,16 +3486,14 @@
       drawTank(ctx, {type:t.type, x:tx, y:ty, aim:t.aim, alive:true, acc:t.acc}, tankColor(t), 1);
       ctx.globalAlpha= aim.set ? 1 : 0.6; dashedCircle(tx, ty, Math.max(s.w,s.h)*0.8, 'rgba(179,136,255,0.95)');
     }
-    /* saut et propulsion : trajectoire du tank */
+    /* saut et propulsion : seulement le départ de la trajectoire (on ne montre
+       pas où le tank va atterrir) */
     if(d.kind==='move' || key==='boost'){
       var jv=aimVec(pa), sp=Math.max(JUMP_MIN, pp)*(key==='boost' ? 720 : s.jump);
       var x=t.x, y=t.y, vx=jv.x*sp, vy=jv.y*sp, G=GRAVITY*((MAPS[view.map]||{}).grav||1)*(view.mevent==='lowgrav'?0.6:1);
-      ctx.fillStyle='rgba(0,229,255,0.85)';
-      for(var i=0;i<110;i++){
+      for(var i=0;i<16;i++){
         vy+=G*DT; x+=vx*DT; y+=vy*DT;
-        if(x<0||x>W||y>H) break;
-        if(i>4 && view.grid && solidPx(view.grid, x, y+s.h/2)) { ctx.strokeStyle='#00e5ff'; ctx.lineWidth=2; ctx.strokeRect(x-s.w/2, y-s.h/2, s.w, s.h); break; }
-        if(i%5===0){ ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill(); }
+        if(i%5===0){ ctx.fillStyle='rgba(0,229,255,'+(0.85*(1-i/16)).toFixed(2)+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill(); }
       }
     }
     ctx.restore();
