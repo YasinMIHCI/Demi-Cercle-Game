@@ -160,10 +160,9 @@ dans `js/crousprison-photos.js`.
 Combat de tanks en 2D sur un terrain destructible (façon *Worms*), en ligne : 1 vs 1,
 2 vs 2, chacun pour soi (jusqu'à 6), roi de la colline, **🔭 Traque** ou survie contre des
 vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi de la colline et Traque.
-- **🔭 Traque** : chacun pour soi dans le brouillard de guerre. Caméra serrée sur son tank,
-  qui suit ensuite son obus en vol ; on ne voit que les alentours de son tank, ses tirs
-  éclairent la carte, un ennemi touché se dévoile et sa dernière position reste marquée (❓).
-- **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
+- **🔭 Traque** : chacun pour soi dans le brouillard de guerre. On ne voit que les alentours
+  de son tank ; ses obus et leurs explosions éclairent la brume. Un ennemi n'est visible que
+  dans son champ de vision, sinon sa dernière position connue reste marquée (❓).- **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
   obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
   (rapide, rafale / propulsion), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
   (arc électrique / téléportation), **Mortier** (barrage de 4 obus / bunker de pierre) et

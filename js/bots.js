@@ -1655,7 +1655,6 @@
         flushReplay();
         hideIntro();
         view.tevent=msg.tevent||null; view.mevent=msg.mevent||view.mevent||null;
-        if(view.mode==='traque') cam.mode='auto';
         if(view.tevent){ var tev=TURN_EVENTS[view.tevent.k]; if(tev){ addText(W/2, H/3+80, tev.ico+' '+tev.name+' !', '#ffb020'); view.texts[view.texts.length-1].big=true; bSnd(view.tevent.k==='thunder'?'thunder':'siren'); } }
         view.tanks=keepVisual(msg.tanks); view.waterY=msg.waterY; view.turn=msg.turn;
         if(Math.abs(msg.wind||0)>=1.1 && Math.abs(view.wind||0)<1.1){ addText(W/2, H/3+40, '🌪️ TEMPÊTE !', '#ff5a4a'); view.texts[view.texts.length-1].big=true; }
@@ -2030,17 +2029,6 @@
   var cam={zoom:1, cx:W/2, cy:H/2, mode:'auto'};
   function camTarget(){
     var small=canvas.getBoundingClientRect().width<700;
-    if(view.mode==='traque' && cam.mode!=='overview' && view.phase!=='ended'){
-      /* Traque : toujours au plus près ; pendant l'action, on suit son obus */
-      var me=myTank(), z2=small ? 2.4 : 2.2, fx, fy;
-      var mine=(view.replay || view.rewatch) ? view.projs.filter(function(pp){ return pp.o===botsMySeat; })[0] : null;
-      if(mine){ fx=mine.x; fy=mine.y; view.follow={x:mine.x, y:mine.y, until:performance.now()+900}; }
-      else if(view.follow && view.follow.until>performance.now()){ fx=view.follow.x; fy=view.follow.y; }
-      else if(me && me.alive){ fx=me.x; fy=me.y-30; }
-      else { z2=1; fx=W/2; fy=H/2; }
-      var hw2=W/2/z2, hh2=H/2/z2;
-      return {zoom:z2, cx:clamp(fx,hw2,W-hw2), cy:clamp(fy,hh2,H-hh2)};
-    }
     var close = cam.mode==='close' || (cam.mode==='auto' && small && view.phase==='aiming');
     var t=myTank();
     if(!t || !t.alive) t=view.tanks.filter(function(x){ return x.alive; })[0];
@@ -2060,8 +2048,7 @@
     var small=canvas.getBoundingClientRect().width<700;
     var zoomedNow=cam.zoom>1.5;
     cam.mode = zoomedNow ? 'overview' : 'close';
-    if(cam.mode==='overview' && !small && view.mode!=='traque') cam.mode='auto';
-    if(cam.mode==='close' && view.mode==='traque') cam.mode='auto';
+    if(cam.mode==='overview' && !small) cam.mode='auto';
     sfxToggle();
   });
   function canvasPoint(evt){
@@ -2562,7 +2549,6 @@
     } else if(e.type==='cat'){
       if(!quiet){ view.cat={start:performance.now()}; bSnd('meteor'); }
     } else if(e.type==='dmg'){
-      if(view.mode==='traque' && e.seat!==botsMySeat){ view.spot=view.spot||{}; view.spot[e.seat]=performance.now()+2500; }
       t=findViewTank(e.seat);
       if(t){
         t.hp=Math.max(0,t.hp-e.n); dmgText(t, e.n);
@@ -3373,7 +3359,7 @@
   var FOG_C=20, FOG_W=W/FOG_C, FOG_H=Math.ceil(H/FOG_C), SIGHT=230, PROJ_SIGHT=150;
   function resetFog(){
     view.fog = view.mode==='traque' ? new Uint8Array(FOG_W*FOG_H) : null;
-    view.seen={}; view.spot={}; view.flares=[]; view.follow=null;
+    view.seen={}; view.flares=[];
   }
   function reveal(x, y, r){
     if(!view.fog) return;
@@ -3401,7 +3387,13 @@
     view.flares=(view.flares||[]).filter(function(f){ return f.until>now; });
     fogSrc=sightSources();
     fogSrc.forEach(function(s0){ reveal(s0[0], s0[1], s0[2]); });
-    view.tanks.forEach(function(t){ if(t.alive && tankVisible(t)) view.seen[t.seat]={x:t.x, y:t.y}; });
+    /* position connue : seulement dans le champ de vision (tank, obus, explosion) ;
+       sinon la dernière vue reste marquée, jusqu'à ce qu'on revoie l'endroit vide */
+    view.tanks.forEach(function(t){
+      if(!t.alive){ delete view.seen[t.seat]; return; }
+      if(tankVisible(t)) view.seen[t.seat]={x:t.x, y:t.y};
+      else { var sn=view.seen[t.seat]; if(sn && inSight(sn.x, sn.y, fogSrc)) delete view.seen[t.seat]; }
+    });
   }
   function fogActive(){
     var me=myTank();
@@ -3410,7 +3402,6 @@
   function tankVisible(t){
     if(!fogActive() || t.seat===botsMySeat || !t.alive) return true;
     var me=myTank(); if(me && t.team===me.team) return true;
-    if(view.spot && view.spot[t.seat]>performance.now()) return true;
     return inSight(t.x, t.y, fogSrc.length ? fogSrc : sightSources());
   }
   function drawFog(){
@@ -3726,7 +3717,7 @@
     '2v2':'Équipe rouge contre équipe bleue : la dernière équipe en vie gagne. Attention, le tir allié est actif !',
     'ffa':'Tous contre tous : le dernier tank debout gagne.',
     'surv':'Vous êtes tous dans le même camp. Des vagues de bots arrivent, de plus en plus fortes, avec un boss toutes les 5 vagues. Tenez le plus longtemps possible !',
-    'traque':'Brouillard de guerre : tu ne vois que les alentours de ton tank, la caméra le suit de près et suit tes obus en vol. Explore la carte, repère les ennemis (tes tirs éclairent leur trajet, un tank touché se dévoile), puis élimine-les. Le dernier debout gagne.',
+    'traque':'Brouillard de guerre : tu ne vois que les alentours de ton tank. Tes obus et leurs explosions éclairent la brume sur leur passage. Un ennemi n’est visible que dans ton champ de vision ; quand il en sort, sa dernière position connue reste marquée d’un ❓. Explore, localise, élimine : le dernier debout gagne.',
     'koth':'La zone dorée au centre, c’est la colline : chaque tour que tu finis dedans (à n’importe quel étage) rapporte 1 point. Le premier à 5 points gagne… ou le dernier tank debout.'
   };
   function showIntro(msg){
