@@ -107,9 +107,16 @@
     mines:{name:'Mines', ico:'🧨', cd:3, desc:'Lance 3 mines qui restent au sol jusqu’à ce qu’un tank passe dessus (22 dégâts chacune). Elles sautent aussi dans une explosion.'},
     hole:{name:'Trou noir', ico:'🕳️', cd:4, desc:'À l’impact, aspire les tanks proches pendant 1 seconde, puis implose (28 dégâts).'},
     quake:{name:'Séisme', ico:'🌋', cd:4, desc:'Onde de choc : 16 dégâts à tous les tanks posés au sol à moins de 260 px de l’impact, qui sont projetés en l’air.'},
-    cryo:{name:'Cryo', ico:'❄️', cd:3, desc:'Obus glacé (18 dégâts) : les tanks touchés sont gelés et ratent leur prochain tour.'}
+    cryo:{name:'Cryo', ico:'❄️', cd:3, desc:'Obus glacé (18 dégâts) : les tanks touchés sont gelés et ratent leur prochain tour.'},
+    /* gadgets utilitaires : pas de dégâts, mais de quoi bouger et construire */
+    pearl:{name:'Perle de téléportation', ico:'🟣', cd:3, util:true, desc:'Gadget : lance une perle (en cloche, comme un obus). Là où elle touche le terrain ou un tank, tu te téléportes. Perdue si elle tombe à l’eau ou sort de la carte.'},
+    hook:{name:'Grappin', ico:'🪝', cd:2, util:true, desc:'Gadget : crochet tiré tout droit (400 px, sans gravité). Sur le terrain, il te tracte jusqu’au point d’accroche (et te hisse sur le rebord). Sur un tank ennemi, c’est lui qui est tiré vers toi.'},
+    ladder:{name:'Échelle', ico:'🪜', cd:3, util:true, desc:'Gadget : une échelle se dresse sous ton tank et te hisse à la verticale. La puissance règle la hauteur (50 à 240 px). Elle reste en place (on peut la détruire).'},
+    bridge:{name:'Pont', ico:'🌉', cd:3, util:true, desc:'Gadget : pose un pont de planches depuis tes roues, dans la direction visée (pente de 30° au plus : ça fait aussi une rampe). La puissance règle la longueur (60 à 280 px).'}
   };
-  var WEAPON_ORDER=['drill','bounce','sniper','airstrike','napalm','shotgun','mega','laser','mines','hole','quake','cryo'];
+  var WEAPON_ORDER=['drill','bounce','sniper','airstrike','napalm','shotgun','mega','laser','mines','hole','quake','cryo','pearl','hook','ladder','bridge'];
+  /* les bots ne prennent que des armes offensives */
+  var BOT_WEAPONS=WEAPON_ORDER.filter(function(k){ return !WEAPONS[k].util; });
   function loadSkin(){
     var d={paint:PAINTS[0], acc:'none', weapon:'drill'};
     try{ var o=JSON.parse(localStorage.getItem(SKIN_KEY)||'{}'); if(o && typeof o==='object') return cleanSkin(o, d); }catch(e){}
@@ -129,7 +136,7 @@
      simulation de l'hôte, la visée des bots et l'aperçu de trajectoire. */
   var PROJ={plasma:{sp:760,g:0}, orb:{sp:430,g:0.35}, shot:{sp:640,g:1}, heavy:{sp:560,g:1.15}, cluster:{sp:600,g:1}, burst:{sp:660,g:1}, roller:{sp:520,g:1.25},
     drill:{sp:560,g:1}, bounce:{sp:600,g:1}, sniper:{sp:1100,g:0}, napalm:{sp:580,g:1}, pellet:{sp:820,g:0.35},
-    mega:{sp:500,g:1.2}, laser:{sp:1400,g:0},
+    mega:{sp:500,g:1.2}, laser:{sp:1400,g:0}, pearl:{sp:620,g:1}, hook:{sp:950,g:0},
     mortar:{sp:600,g:1}, homing:{sp:560,g:0.45}, mines:{sp:460,g:1}, hole:{sp:560,g:1}, quake:{sp:580,g:1.1}, cryo:{sp:620,g:1}};
   var WIND_ACC=120;                /* vent de force 1 : accélération horizontale des obus, px/s² (la tempête va jusqu'à 1,6) */
   /* Force du vent tirée par paliers, pour que les tours soient vraiment différents :
@@ -175,10 +182,10 @@
 
   /* Raccourcis clavier (modifiables, gardés dans le navigateur). On compare e.code
      (la touche physique) : ça marche en AZERTY comme en QWERTY. */
-  var KEY_ACTIONS=[['move','🦘 Saut'],['shot','💥 Tir'],['atk','⚔️ Attaque du tank'],['surv','🛡️ Survie du tank'],['spec','🎁 Arme spéciale'],
+  var KEY_ACTIONS=[['move','🦘 Saut'],['shot','💥 Tir'],['atk','⚔️ Attaque du tank'],['surv','🛡️ Survie du tank'],['spec','🎁 Arme spéciale'],['gad','🎒 Gadget bonus (caisse)'],
     ['lock','✅ Valider'],['zoom','🔍 Zoom / vue d’ensemble'],['rewatch','⏪ Revoir le tour']];
   var KEY_DEFAULT={move:{code:'Digit1',label:'1'}, shot:{code:'Digit2',label:'2'}, atk:{code:'Digit3',label:'3'}, surv:{code:'Digit4',label:'4'},
-    spec:{code:'Digit5',label:'5'}, lock:{code:'Enter',label:'Entrée'}, zoom:{code:'KeyV',label:'V'}, rewatch:{code:'KeyR',label:'R'}};
+    spec:{code:'Digit5',label:'5'}, gad:{code:'Digit6',label:'6'}, lock:{code:'Enter',label:'Entrée'}, zoom:{code:'KeyV',label:'V'}, rewatch:{code:'KeyR',label:'R'}};
   var KEYS_KEY='bots_keys_v1';
   function loadKeys(){
     var k=JSON.parse(JSON.stringify(KEY_DEFAULT));
@@ -193,10 +200,11 @@
   function rng(d){ return Math.round(d*0.35)+'–'+d; }
   var DMG_TXT={
     move:'Déplacement', shot:rng(22), heavy:rng(55), cluster:rng(20)+' + 4×'+rng(12), burst:'3 × '+rng(13), roller:rng(34), zap:'22 (+10 rebond)',
-    barrage:'4 × '+rng(15), homing:rng(26), plasma:'3 × '+rng(11), orb:rng(24), fly:'Vole jusqu’à 420 px', dash:'Malédiction 5 × 6 PV',
+    barrage:'4 × '+rng(15), homing:rng(26), plasma:'3 × '+rng(11), orb:rng(24), fly:'Décolle et reste en l’air', dash:'Malédiction 5 × 6 PV',
     repair:'+35 PV', carapace:'−66 % dégâts', rampart:'Mur de pierre', boost:'Grand saut + onde '+rng(20), tele:'Jusqu’à 340 px', bunker:'Bloque les obus (1 tour)', siphon:'Vole 20 PV',
     drill:rng(30), bounce:rng(28), sniper:rng(24), airstrike:'3 × '+rng(18), napalm:rng(14)+' + 6×'+rng(9), shotgun:'5 × '+rng(10), mega:rng(40), laser:'24',
-    mines:'3 × '+rng(22), hole:rng(28), quake:rng(12)+' + 16 (onde)', cryo:rng(18)+' + gel'
+    mines:'3 × '+rng(22), hole:rng(28), quake:rng(12)+' + 16 (onde)', cryo:rng(18)+' + gel',
+    pearl:'Téléportation', hook:'Se tracter / attirer', ladder:'Monte de 50 à 240 px', bridge:'Pont ou rampe'
   };
 
   /* Les trois tanks. jump = vitesse max du saut ; mass réduit le recul. */
@@ -269,12 +277,12 @@
   };
   /* deux nouveaux : le Drone qui vole (très fragile) et le Phantom qui traverse tout */
   TANKS.drone={
-    name:'DRONE', role:'Volant', hp:70, w:26, h:14, jump:390, mass:0.6,
-    stats:{hp:0.25, speed:1, power:0.5},
+    name:'DRONE', role:'Volant', hp:45, w:26, h:14, jump:390, mass:0.6,
+    stats:{hp:0.12, speed:1, power:0.5},
     atk:{key:'plasma', name:'Rafale plasma', ico:'🔷', cd:1, aim:true,
          desc:'3 traits de plasma tirés tout droit, sans gravité ni vent (11 dégâts chacun). Courte portée : ils s’éteignent au bout de 420 px.'},
     surv:{key:'fly', name:'Vol', ico:'🛸', cd:2, aim:true,
-          desc:'Le Drone s’envole en ligne droite dans la direction visée (jusqu’à 420 px, il s’arrête contre un obstacle), puis redescend lentement, sans dégâts de chute.'}
+          desc:'Le Drone décolle en ligne droite dans la direction visée (jusqu’à 420 px, il s’arrête contre un obstacle) et RESTE EN L’AIR, aussi longtemps que tu veux : en vol, l’action Saut devient « Voler » (déplacement libre en ligne droite ; vise le sol pour atterrir). Mais le moindre dégât le fait tomber (doucement, sans dégâts de chute).'}
   };
   TANKS.phantom={
     name:'PHANTOM', role:'Spectral', hp:100, w:28, h:16, jump:370, mass:0.9,
@@ -398,6 +406,15 @@
   /* Simule un tour complet. state = {grid, tanks, waterY}, actions[seat] = {kind,a,p}.
      Modifie state et renvoie {frames, events, stats}. */
   function simulateTurn(state, actions){
+    /* gadget bonus (caisse) : utilisé une fois, comme une arme spéciale sans recharge */
+    actions=Object.assign({}, actions);
+    (state.tanks||[]).forEach(function(t){
+      var a=actions[t.seat];
+      if(a && a.kind==='gad'){
+        if(t.bonusGad && WEAPONS[t.bonusGad]){ actions[t.seat]={kind:'spec', a:a.a, p:a.p, wk:t.bonusGad, bonus:true}; t.bonusGad=null; }
+        else actions[t.seat]={kind:'pass', a:a.a, p:0};
+      }
+    });
     var g=state.grid, tanks=state.tanks, waterY=state.waterY, GRAV=GRAVITY*(state.grav||1), WIND=(state.wind||0)*WIND_ACC;
     var events=[], frames=[], projs=[], spawns=[], nextId=1;
     var dmgDealt={}, kills={};
@@ -411,7 +428,7 @@
       projs.push({id:nextId++, owner:owner, x:x, y:y, vx:vx, vy:vy, age:0,
         dmg:spec.dmg, r:spec.r, wr:spec.wr, grav:spec.grav===undefined?1:spec.grav, frag:!!spec.frag, kind:spec.kind||'shot',
         drill:spec.drill||0, bounces:spec.bounces||0, life:spec.life||0, fire:!!spec.fire, laser:!!spec.laser, dig:!!spec.dig,
-        fx:spec.fx||null, homing:!!spec.homing});
+        fx:spec.fx||null, homing:!!spec.homing, phase:!!spec.phase, fizz:!!spec.fizz, util:spec.util||null});
     }
     function muzzle(t, a){
       var s=tankSpec(t), v=aimVec(a);
@@ -419,6 +436,8 @@
     }
     function damageTank(t, amount, owner){
       if(!t.alive || amount<=0 || t.ghost) return;      /* Phantom en ruée : immortel ce tour */
+      /* Drone en vol stationnaire : touché, il tombe (doucement) */
+      if(t.hover){ t.hover=false; t.soft=true; t.grounded=false; t.fly=null; ev({type:'downed', seat:t.seat}); }
       if(t.shielded) amount=Math.round(amount*(t.shieldF||0.5));
       amount=Math.min(amount, t.hp);
       t.hp-=amount;
@@ -642,7 +661,8 @@
             else if(cr.k==='double') tk.dbl=true;
             else if(cr.k==='reload') tk.reload=true;
             else if(cr.k==='shield') tk.shieldNext=true;
-            ev({type:'crate', id:cr.id, seat:tk.seat, k:cr.k});
+            else if(cr.k==='gadget') tk.bonusGad=GADGETS[Math.floor(Math.random()*GADGETS.length)];
+            ev({type:'crate', id:cr.id, seat:tk.seat, k:cr.k, g:cr.k==='gadget' ? tk.bonusGad : undefined});
             if(cr.k==='trap') explode(cr.x, cr.y, 34, 10, 22);
             break;
           }
@@ -681,6 +701,10 @@
         siphon(t);
       } else if(act.kind==='surv' && s.surv.key==='bunker'){
         bunker(t);
+      } else if(act.kind==='spec' && (act.wk||t.weapon)==='ladder'){
+        ladder(t, clamp(act.p,0,1));
+      } else if(act.kind==='spec' && (act.wk||t.weapon)==='bridge'){
+        bridge(t, act.a, clamp(act.p,0,1));
       } else if(act.kind==='surv' && s.surv.key==='rampart'){
         var v=aimVec(act.a), dist=50+act.p*190;
         var wx=t.x+v.x*dist, wy=t.y+v.y*dist;
@@ -702,7 +726,11 @@
       if(!t.alive || !act) return;
       var s=tankSpec(t), v=aimVec(act.a), p=clamp(act.p,0,1), m;
       if(act.kind!=='pass' && !(act.kind==='surv' && !s.surv.aim)) t.aim=act.a;
-      if(act.kind==='move' && Math.sin(act.a)<DRIVE_SIN && t.grounded){
+      if(act.kind==='move' && t.hover){
+        /* Drone en vol : l'action « Saut » devient un déplacement en vol */
+        t.fly={vx:v.x*FLY_SPEED, vy:v.y*FLY_SPEED, left:60+p*320};
+        ev({type:'fly', seat:t.seat});
+      } else if(act.kind==='move' && Math.sin(act.a)<DRIVE_SIN && t.grounded){
         /* flèche presque à l'horizontale : le tank roule au sol (et gravit les petites marches) */
         t.drive={dir: v.x>=0 ? 1 : -1, left: 40+Math.max(JUMP_MIN,p)*DRIVE_DIST};
       } else if(act.kind==='move'){
@@ -740,7 +768,7 @@
           addProj(t.seat, m.x, m.y, v.x*p*PROJ.homing.sp, v.y*p*PROJ.homing.sp, {dmg:26, r:24, wr:6, grav:PROJ.homing.g, kind:'homing', homing:true});
         }
       } else if(act.kind==='spec'){
-        var wk=WEAPONS[t.weapon] ? t.weapon : 'drill';
+        var wk=act.wk || (WEAPONS[t.weapon] ? t.weapon : 'drill');
         m=muzzle(t,act.a);
         if(wk==='drill') addProj(t.seat, m.x, m.y, v.x*p*PROJ.drill.sp, v.y*p*PROJ.drill.sp, {dmg:30, r:26, wr:12, kind:'drill', drill:0.22});
         else if(wk==='bounce') addProj(t.seat, m.x, m.y, v.x*p*PROJ.bounce.sp, v.y*p*PROJ.bounce.sp, {dmg:28, r:30, wr:10, kind:'bounce', bounces:3, life:5});
@@ -768,6 +796,8 @@
         else if(wk==='hole') addProj(t.seat, m.x, m.y, v.x*p*PROJ.hole.sp, v.y*p*PROJ.hole.sp, {dmg:28, r:44, wr:14, kind:'hole', fx:'hole'});
         else if(wk==='quake') addProj(t.seat, m.x, m.y, v.x*p*PROJ.quake.sp, v.y*p*PROJ.quake.sp, {dmg:12, r:22, wr:6, grav:PROJ.quake.g, kind:'quake', fx:'quake'});
         else if(wk==='cryo') addProj(t.seat, m.x, m.y, v.x*p*PROJ.cryo.sp, v.y*p*PROJ.cryo.sp, {dmg:18, r:30, wr:8, kind:'cryo', fx:'cryo'});
+        else if(wk==='pearl') addProj(t.seat, m.x, m.y, v.x*p*PROJ.pearl.sp, v.y*p*PROJ.pearl.sp, {dmg:0, r:0, wr:0, kind:'pearl', util:'pearl'});
+        else if(wk==='hook') addProj(t.seat, m.x, m.y, v.x*PROJ.hook.sp, v.y*PROJ.hook.sp, {dmg:0, r:0, wr:0, grav:0, kind:'hook', util:'hook', life:0.42, fizz:true});
       } else if(act.kind==='surv' && s.surv.key==='tele'){
         teleport(t, v, p);
       } else if(act.kind==='surv' && s.surv.key==='fly'){
@@ -786,7 +816,9 @@
       var s=tankSpec(t);
       if(t.dash){ stepDash(t, s); return; }
       if(t.fly){ stepFly(t, s); return; }
+      if(t.climb){ t.y=Math.max(t.climb.y, t.y-240*DT); if(t.y<=t.climb.y){ t.climb=null; t.grounded=true; t.vx=0; t.vy=0; } return; }
       if(t.y-s.h/2>waterY){ ev({type:'drown', seat:t.seat}); damageTank(t, t.hp); return; }
+      if(t.hover){ t.vx=0; t.vy=0; return; }            /* Drone en vol stationnaire */
       if(t.drive) stepDrive(t, s);
       if(t.grounded && !boxHits(g,t.x,t.y+1,s.w,s.h)){
         /* petite descente en roulant : on suit le sol plutôt que de décoller */
@@ -854,11 +886,98 @@
     }
     /* Vol (Drone) : ligne droite sans gravité, arrêt contre un obstacle, puis descente lente */
     function stepFly(t, s){
-      var f=t.fly, sp=Math.hypot(f.vx, f.vy)||1, step=Math.min(FLY_SPEED*DT, f.left);
+      var f=t.fly, sp=Math.hypot(f.vx, f.vy)||1, step=Math.min((f.sp||FLY_SPEED)*DT, f.left), blocked=false;
       var nx=t.x+f.vx/sp*step, ny=t.y+f.vy/sp*step;
-      if(nx<s.w/2+1 || nx>W-s.w/2-1 || ny<s.h/2 || boxHits(g,nx,ny,s.w,s.h)) f.left=0;
+      /* tracté par le grappin : on franchit les petites bosses au lieu de s'y arrêter */
+      if(f.hook && boxHits(g,nx,ny,s.w,s.h)) for(var su=2;su<=10;su+=2){ if(!boxHits(g,nx,ny-su,s.w,s.h)){ ny-=su; break; } }
+      if(nx<s.w/2+1 || nx>W-s.w/2-1 || ny<s.h/2 || boxHits(g,nx,ny,s.w,s.h)){ f.left=0; blocked=true; }
       else { t.x=nx; t.y=ny; f.left-=step; }
-      if(f.left<=0){ t.fly=null; t.soft=true; t.vx=0; t.vy=0; t.grounded=false; }
+      if(f.left>0) return;
+      t.fly=null; t.vx=0; t.vy=0; t.grounded=false;
+      if(f.hook){
+        /* grappin : on se hisse sur le rebord s'il y a de la place juste au-dessus */
+        /* on remonte la corde : première place libre juste au-dessus du point d'accroche */
+        if(f.hx!==undefined){
+          var hx=clamp(f.hx, s.w/2+2, W-s.w/2-2);
+          for(var up=0;up<=72;up+=2){
+            var yy=f.hy-s.h/2-2-up;
+            if(yy<s.h) break;
+            if(!boxHits(g,hx,yy,s.w,s.h)){ t.x=hx; t.y=yy; break; }
+          }
+        }
+        t.soft=true; return;
+      }
+      /* Drone : il reste en l'air, sauf s'il vient de se poser en descendant */
+      if(t.type==='drone' && !(blocked && f.vy/sp>0.35 && boxHits(g,t.x,t.y+2,s.w,s.h))) t.hover=true;
+      else t.soft=true;
+    }
+    /* Échelle : une colonne de terre se dresse sous le tank, qui monte dessus */
+    function ladder(t, p){
+      var s=tankSpec(t), want=50+p*190, up=0;
+      while(up<want && t.y-s.h/2-up-2>4 && !boxHits(g,t.x,t.y-up-2,s.w,s.h)) up+=2;
+      if(up<8){ ev({type:'nobuild', seat:t.seat}); return; }
+      var ny=t.y-up, top=Math.ceil((ny+s.h/2+1)/CELL), cells=[];
+      var c0=Math.floor((t.x-7)/CELL), c1=Math.floor((t.x+7)/CELL);
+      for(var cx=Math.max(0,c0);cx<=Math.min(GW-1,c1);cx++){
+        for(var cy=Math.max(0,top);cy<GH && cy*CELL<waterY+8;cy++){
+          var i=cy*GW+cx;
+          if(g[i]!==EMPTY) break;
+          if(tanks.some(function(o){ var os=tankSpec(o); return o!==t && o.alive && Math.abs(cx*CELL+2-o.x)<os.w/2+3 && Math.abs(cy*CELL+2-o.y)<os.h/2+3; })) continue;
+          g[i]=DIRT; cells.push(i);
+        }
+      }
+      t.climb={y:ny}; t.hover=false; t.vx=0; t.vy=0; t.grounded=false;
+      var b={id:(state.buildId=(state.buildId||0)+1), k:'ladder', x:Math.round(t.x), y0:Math.round(ny+s.h/2), y1:Math.round(ny+s.h/2+up)};
+      (state.builds=state.builds||[]).push(b);
+      ev({type:'build', cells:cells, b:b});
+    }
+    /* Pont : planches posées depuis les roues, dans la direction visée (30° de pente au plus) */
+    function bridge(t, a, p){
+      var s=tankSpec(t), dir=Math.cos(a)>=0 ? 1 : -1, ang=clamp(Math.atan2(Math.sin(a), Math.abs(Math.cos(a))), -0.52, 0.52);
+      var len=60+p*220, x0=t.x+dir*(s.w/2-6), y0=t.y+s.h/2+1, cells=[], x1=x0, y1=y0, seen={};
+      for(var d=0; d<=len; d+=2){
+        var x=x0+dir*Math.cos(ang)*d, y=y0-Math.sin(ang)*d;
+        if(x<0 || x>=W || y<0 || y>=waterY+6) break;
+        x1=x; y1=y;
+        for(var th=0;th<2;th++){
+          var cx=Math.floor(x/CELL), cy=Math.floor(y/CELL)+th, i=cy*GW+cx;
+          if(cy<0 || cy>=GH || seen[i] || g[i]!==EMPTY) continue;
+          if(tanks.some(function(o){ var os=tankSpec(o); return o.alive && Math.abs(cx*CELL+2-o.x)<os.w/2+2 && Math.abs(cy*CELL+2-o.y)<os.h/2+2; })) continue;
+          seen[i]=1; g[i]=DIRT; cells.push(i);
+        }
+      }
+      if(!cells.length){ ev({type:'nobuild', seat:t.seat}); return; }
+      var b={id:(state.buildId=(state.buildId||0)+1), k:'bridge', x0:Math.round(x0), y0:Math.round(y0), x1:Math.round(x1), y1:Math.round(y1)};
+      (state.builds=state.builds||[]).push(b);
+      ev({type:'build', cells:cells, b:b});
+    }
+    /* Perle : on se téléporte au point d'impact */
+    function pearlLand(pr, hitTank){
+      var t=tanks.filter(function(o){ return o.seat===pr.owner; })[0];
+      if(!t || !t.alive) return;
+      var s=tankSpec(t), x0=Math.round(t.x), y0=Math.round(t.y);
+      t.x=clamp(pr.x - (hitTank ? 0 : pr.vx*DT), s.w/2+2, W-s.w/2-2); t.y=pr.y-s.h/2-2;
+      while(t.y>s.h && boxHits(g,t.x,t.y,s.w,s.h)) t.y-=2;
+      t.vx=0; t.vy=0; t.grounded=false; t.hover=false; t.fly=null; t.drive=null; t.climb=null;
+      ev({type:'tele', seat:t.seat, x0:x0, y0:y0, x:Math.round(t.x), y:Math.round(t.y)});
+    }
+    /* Grappin : terrain → on se tracte ; tank → il est tiré vers nous */
+    function hookLand(pr, hitTank){
+      var t=tanks.filter(function(o){ return o.seat===pr.owner; })[0];
+      if(!t || !t.alive) return;
+      ev({type:'hook', seat:t.seat, x:Math.round(pr.x), y:Math.round(pr.y)});
+      if(hitTank && hitTank!==t){
+        if(hitTank.anchored || hitTank.ghost) return;
+        var dx=t.x-hitTank.x, dy=t.y-hitTank.y, d=Math.hypot(dx,dy);
+        if(d<50) return;
+        hitTank.hover=false; hitTank.drive=null;
+        hitTank.fly={vx:dx, vy:dy, left:d-44, sp:560, hook:true}; hitTank.grounded=false;
+        return;
+      }
+      var s=tankSpec(t), hx=pr.x-t.x, hy=pr.y-(t.y-s.h/2), hd=Math.hypot(hx,hy);
+      if(hd<20) return;
+      t.hover=false; t.drive=null; t.climb=null;
+      t.fly={vx:hx, vy:hy, left:hd, sp:620, hook:true, hx:pr.x, hy:pr.y}; t.grounded=false;
     }
     /* Propulsion (Viper) : l'atterrissage envoie une onde de choc sur les ennemis proches */
     function boostLanding(t, s){
@@ -899,9 +1018,9 @@
         if(!t.alive || t.ghost) continue;
         if(t.seat===pr.owner && pr.age<0.25) continue;
         var s=tankSpec(t);
-        if(Math.abs(pr.x-t.x)<=s.w/2+2 && Math.abs(pr.y-t.y)<=s.h/2+2) return true;
+        if(Math.abs(pr.x-t.x)<=s.w/2+2 && Math.abs(pr.y-t.y)<=s.h/2+2) return t;
       }
-      return false;
+      return null;
     }
     function stepProj(pr){
       var sub=3, d=DT/sub;
@@ -922,6 +1041,10 @@
         if(domes.length && domeBlocks(pr)){ pr.dead=true; explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
         /* une foreuse qui descend sous le niveau de l'eau en creusant explose là */
         if(pr.kind==='drill' && pr.dtick!==undefined && pr.y>waterY){ pr.dead=true; explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
+        if(pr.util){
+          var uIn=pr.y>=0 && pr.x>=0 && pr.x<W && solidPx(g,pr.x,pr.y), uTank=projHitsTank(pr);
+          if(uIn || uTank){ pr.dead=true; if(pr.util==='pearl') pearlLand(pr, uTank); else hookLand(pr, uTank); return; }
+        }
         if(pr.x<-40||pr.x>W+40||pr.y>waterY||(pr.grav===0 && pr.age>2)){ pr.dead=true; if(pr.y>waterY && pr.x>=0 && pr.x<W) ev({type:'splash', x:Math.round(pr.x), y:Math.round(waterY)}); return; }
         if(pr.life && pr.age>pr.life && pr.fizz){ pr.dead=true; return; }
         if(pr.life && pr.age>pr.life){ pr.dead=true; if(pr.kind==='roller') explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner, 46, 16); else explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
@@ -1043,11 +1166,11 @@
       projs=projs.filter(function(pr){ return !pr.dead; });
       if(tick%FRAME_EVERY===0) snapshot();
       var settled = tick>20 && !projs.length && !spawns.length && !holes.length && !mines.some(function(mn){ return mn.trig; }) &&
-        tanks.every(function(t){ return !t.alive || (t.grounded && !t.drive && !t.fly && !t.dash); });
+        tanks.every(function(t){ return !t.alive || ((t.grounded || t.hover) && !t.drive && !t.fly && !t.dash && !t.climb); });
       if(settled) break;
     }
     snapshot();
-    tanks.forEach(function(t){ t.vx=0; t.vy=0; t.shielded=false; t.shieldF=0.5; t.anchored=false; t.bumped=false; t.bounces=0; t.dblShot=false; t.drive=null; t.boostHit=false; t.fly=null; t.dash=null; t.ghost=false; t.soft=false; });
+    tanks.forEach(function(t){ t.vx=0; t.vy=0; t.shielded=false; t.shieldF=0.5; t.anchored=false; t.bumped=false; t.bounces=0; t.dblShot=false; t.drive=null; t.boostHit=false; t.fly=null; t.dash=null; t.ghost=false; t.soft=false; if(t.climb){ t.y=t.climb.y; t.climb=null; } });
     return {frames:frames, events:events, dmg:dmgDealt, kills:kills};
   }
 
@@ -1252,7 +1375,7 @@
   }
   function hostSyncMsg(seat){
     var m=bs.match;
-    return {type:'sync', grid:gridEncode(m.grid), tanks:m.tanks, waterY:m.waterY, turn:m.turn, wave:m.wave, wind:m.wind||0, crates:m.crates||[], mines:m.mines||[], strike:m.strike||null, tevent:m.tevent||null, mevent:m.mevent||null, hill:m.hill||null, pads:m.pads||[], koth:m.koth||{}, chal:m.chal||null,
+    return {type:'sync', grid:gridEncode(m.grid), tanks:m.tanks, waterY:m.waterY, turn:m.turn, wave:m.wave, wind:m.wind||0, crates:m.crates||[], mines:m.mines||[], strike:m.strike||null, tevent:m.tevent||null, mevent:m.mevent||null, hill:m.hill||null, pads:m.pads||[], koth:m.koth||{}, chal:m.chal||null, builds:m.builds||[],
       map:m.map, seed:m.seed, waterStart:MAPS[m.map].waterStart,
       mode:bs.mode, phase:bs.phase, msLeft:Math.max(0,bs.turnDeadline-Date.now()),
       locked:Object.keys(bs.actions).map(Number), myLocked:bs.actions.hasOwnProperty(seat)};
@@ -1303,7 +1426,7 @@
       var btype=AI_TYPES[Math.floor(Math.random()*AI_TYPES.length)];
       tanks.push({seat:AI_SEAT+bi, type:btype, team:seats.length+bi, name:'BOT-'+(bi+1), hp:TANKS[btype].hp, alive:true, ai:true,
         x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:0, surv:0, spec:0}, paint:AI_COLOR, acc:'none',
-        weapon:WEAPON_ORDER[Math.floor(Math.random()*WEAPON_ORDER.length)]});
+        weapon:BOT_WEAPONS[Math.floor(Math.random()*BOT_WEAPONS.length)]});
     }
     /* défi : cibles immobiles ou bots, tous dans le camp d'en face */
     if(ch && ch.weapon && tanks[0]) tanks[0].weapon=ch.weapon;
@@ -1447,7 +1570,8 @@
       locked:Object.keys(bs.actions).map(Number)});
     hostCheckAllLocked();
   }
-  var CRATE_KINDS=['hp','double','reload','hp','shield','trap'];
+  var CRATE_KINDS=['hp','double','reload','hp','shield','trap','gadget','gadget'];
+  var GADGETS=['pearl','hook','ladder','bridge'];
   function settleCrate(m, c){
     while(c.y<H-6 && !solidPx(m.grid, c.x-5, c.y+8) && !solidPx(m.grid, c.x+5, c.y+8)) c.y+=2;
   }
@@ -1468,7 +1592,8 @@
     var t=bs.match.tanks.filter(function(x){ return x.seat===seat; })[0];
     if(!t || !t.alive) return;
     var kind=msg.kind;
-    if(['move','shot','atk','surv','spec','pass'].indexOf(kind)===-1) return;
+    if(['move','shot','atk','surv','spec','pass','gad'].indexOf(kind)===-1) return;
+    if(kind==='gad' && !t.bonusGad) return;
     if((kind==='atk'||kind==='surv'||kind==='spec') && t.cds[kind]>0) return;
     var a=+msg.a, p=+msg.p;
     if(!isFinite(a)||!isFinite(p)) return;
@@ -1638,7 +1763,7 @@
     for(var i=0;i<count;i++){
       var pool=aiTypesFor(m.wave), type=pool[(m.wave+i+Math.floor(Math.random()*pool.length))%pool.length], seat=AI_SEAT+(m.aiCount++);
       /* une arme spéciale au hasard dès la vague 2 (la foreuse avant) */
-      var wpn = m.wave>=2 ? WEAPON_ORDER[Math.floor(Math.random()*WEAPON_ORDER.length)] : 'drill';
+      var wpn = m.wave>=2 ? BOT_WEAPONS[Math.floor(Math.random()*BOT_WEAPONS.length)] : 'drill';
       var t={seat:seat, type:type, team:1, name:'BOT-'+(m.aiCount), hp:TANKS[type].hp, alive:true, ai:true,
         x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:AI_COLOR, acc:'none', weapon:wpn};
       var p=pts[i%pts.length];
@@ -1834,7 +1959,7 @@
         view.wave=0;
         view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
         view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.mines=msg.mines||[]; view.holes=[]; view.strike=null; view.tevent=null; view.hill=msg.hill||null; view.koth={}; view.chal=null;
-        view.mevent=msg.mevent||null; view.pads=msg.pads||[]; view.phase='intro'; resetFog();
+        view.mevent=msg.mevent||null; view.pads=msg.pads||[]; view.builds=[]; view.phase='intro'; resetFog();
         setupMapVisuals(msg);
         gotoScreen('battle');
         renderActionBar(); setTurnStatus('Le combat va commencer…');
@@ -1843,7 +1968,7 @@
       case 'sync':
         view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
         view.turn=msg.turn; view.replay=null; view.projs=[];
-        view.wind=msg.wind||0; view.crates=msg.crates||[]; view.mines=msg.mines||[]; view.strike=msg.strike||null; view.hill=msg.hill||null; view.koth=msg.koth||{}; view.pads=msg.pads||[]; if(!view.fog) resetFog();
+        view.wind=msg.wind||0; view.crates=msg.crates||[]; view.mines=msg.mines||[]; view.strike=msg.strike||null; view.hill=msg.hill||null; view.koth=msg.koth||{}; view.pads=msg.pads||[]; view.builds=msg.builds||[]; if(!view.fog) resetFog();
         setupMapVisuals(msg);
         lockedSeats=msg.locked||[];
         gotoScreen('battle');
@@ -2126,13 +2251,16 @@
     var wk=WEAPONS[t.weapon] ? t.weapon : 'drill';
     function dmg(k, isAtk){ var d=DMG_TXT[k]||''; return (t.dbl && isAtk && /\d/.test(d)) ? d+' ×2' : d; }
     return [
+      t.hover ? {kind:'move', ico:'🛸', name:'Voler', sub:'Vol libre (60 à 380 px)', aim:true, cd:0,
+        desc:'Tu es en vol : le Drone file en ligne droite dans la direction visée (la puissance règle la distance) et reste en l’air. Vise vers le sol pour atterrir. Attention : le moindre dégât te fait tomber.'} :
       {kind:'move', ico:'🦘', name:'Saut', sub:'Puissance = hauteur', aim:true, cd:0,
         desc:'Saute dans la direction visée, la puissance règle la hauteur. Visée presque à plat (moins de 15°) : le tank roule au sol, grimpe les petites marches et glisse dans les descentes.'},
       {kind:'shot', ico:SHOT.ico, name:SHOT.name, sub:dmg('shot', true), aim:true, cd:0, desc:SHOT.desc+' 22 dégâts, poussé par le vent.'},
       {kind:'atk', ico:s.atk.ico, name:s.atk.name, sub:dmg(s.atk.key, true), aim:s.atk.aim, cd:t.cds.atk, desc:s.atk.desc},
       {kind:'surv', ico:s.surv.ico, name:s.surv.name, sub:dmg(s.surv.key), aim:s.surv.aim, cd:t.cds.surv, desc:s.surv.desc},
       {kind:'spec', ico:WEAPONS[wk].ico, name:WEAPONS[wk].name, sub:dmg(wk, true), aim:true, cd:t.cds.spec||0, desc:WEAPONS[wk].desc}
-    ];
+    ].concat(t.bonusGad && WEAPONS[t.bonusGad] ? [{kind:'gad', ico:WEAPONS[t.bonusGad].ico, name:WEAPONS[t.bonusGad].name, sub:'🎒 Bonus : 1 seule fois', aim:true, cd:0,
+      desc:'Trouvé dans une caisse, utilisable une seule fois. '+WEAPONS[t.bonusGad].desc}] : []);
   }
   function beginAiming(ms, alreadyLocked){
     view.phase='aiming'; view.replay=null; view.projs=[];
@@ -2357,6 +2485,7 @@
     if(k==='move') return 'saut'; if(k==='shot') return 'tir';
     if(k==='atk') return s.atk.name.toLowerCase(); if(k==='surv') return s.surv.name.toLowerCase();
     if(k==='spec') return (WEAPONS[t.weapon]||WEAPONS.drill).name.toLowerCase();
+    if(k==='gad') return 'gadget bonus';
     return 'rien';
   }
   function stepReplay(now){
@@ -2611,7 +2740,17 @@
   function drawProj(c, p, tr, now){
     var k=p.k, a, i;
     c.save();
-    if(k==='plasma'){
+    if(k==='pearl'){
+      trailLine(c, tr, p, 'rgba(160,60,255,A)', 5, 8);
+      var pg=c.createRadialGradient(p.x-1,p.y-1,0,p.x,p.y,6);
+      pg.addColorStop(0,'#e8d0ff'); pg.addColorStop(0.5,'#7a2cd6'); pg.addColorStop(1,'#1d0640');
+      c.fillStyle=pg; c.beginPath(); c.arc(p.x,p.y,5,0,Math.PI*2); c.fill();
+    } else if(k==='hook'){
+      var ow=findViewTank(p.o);
+      if(ow){ c.strokeStyle='rgba(60,40,20,0.9)'; c.lineWidth=1.6; c.beginPath(); c.moveTo(ow.x, ow.y-4); c.lineTo(p.x, p.y); c.stroke(); }
+      c.strokeStyle='#d8dce4'; c.lineWidth=2.2; c.beginPath(); c.arc(p.x, p.y, 4, 0.3, Math.PI-0.3); c.stroke();
+      c.beginPath(); c.moveTo(p.x, p.y+4); c.lineTo(p.x, p.y-5); c.stroke();
+    } else if(k==='plasma'){
       trailLine(c, tr, p, 'rgba(60,200,255,A)', 6);
       c.shadowColor='#40d0ff'; c.shadowBlur=10; ball(c,p.x,p.y,3,'#e8fbff','#40d0ff');
     } else if(k==='orb'){
@@ -2784,7 +2923,7 @@
     bTone(110-big*50, 30, 0.25+big*0.4, 'sine', 0.2+big*0.15);
   }
   var FIRE_SND={shot:'shot', heavy:'heavy', mega:'mega', laser:'laser', sniper:'sniper', napalm:'napalm', pellet:'pellet', drill:'drill',
-    bounce:'shot', roller:'roller', cluster:'shot', burst:'shot', air:'air', meteor:'meteor', thunder:'thunder', mortar:'mortar', homing:'homing', mine:'shot', hole:'hole', quake:'heavy', cryo:'cryo'};
+    bounce:'shot', roller:'roller', cluster:'shot', burst:'shot', air:'air', meteor:'meteor', thunder:'thunder', mortar:'mortar', homing:'homing', mine:'shot', hole:'hole', quake:'heavy', cryo:'cryo', pearl:'tele', hook:'sniper'};
   function applyEvent(e, quiet){
     var t;
     if(e.type==='boom' && view.mode==='traque' && e.o===botsMySeat){ reveal(e.x, e.y, 130); (view.flares=view.flares||[]).push({x:e.x, y:e.y, until:performance.now()+1600}); }
@@ -2841,7 +2980,7 @@
       view.crates=(view.crates||[]).filter(function(c){ return c.id!==e.id; });
       t=findViewTank(e.seat);
       if(t && !quiet){
-        addText(t.x, t.y-48, {hp:'+35 PV ❤️', double:'💥 TIR DOUBLE !', reload:'🔋 RECHARGÉ !', shield:'🛡️ BOUCLIER AU PROCHAIN TOUR', trap:'💀 CAISSE PIÉGÉE !'}[e.k]||'📦', e.k==='trap' ? '#ff5a4a' : '#7cff6e');
+        addText(t.x, t.y-48, {hp:'+35 PV ❤️', double:'💥 TIR DOUBLE !', reload:'🔋 RECHARGÉ !', shield:'🛡️ BOUCLIER AU PROCHAIN TOUR', trap:'💀 CAISSE PIÉGÉE !', gadget:'🎒 GADGET : '+(WEAPONS[e.g] ? WEAPONS[e.g].ico+' '+WEAPONS[e.g].name.toUpperCase() : '?')}[e.k]||'📦', e.k==='trap' ? '#ff5a4a' : '#7cff6e');
         addSparks(t.x, t.y-10, '#FFE600', 16); bSnd('crate');
       }
     } else if(e.type==='proj'){
@@ -2869,6 +3008,21 @@
     } else if(e.type==='dash'){
       (view.dashSeats=view.dashSeats||{})[e.seat]=true;
       if(!quiet){ t=findViewTank(e.seat); if(t) addSparks(t.x, t.y, '#b070ff', 16); bSnd('tele'); }
+    } else if(e.type==='build'){
+      e.cells.forEach(function(i){
+        view.grid[i]=DIRT;
+        var cx=(i%GW)*CELL, cy=Math.floor(i/GW)*CELL;
+        markDirty(cx-8, cy-8, cx+CELL+8, cy+CELL+16);
+      });
+      view.builds=view.builds||[];
+      if(!view.builds.some(function(b){ return b.id===e.b.id; })) view.builds.push(e.b);
+      if(!quiet) bSnd('crate');
+    } else if(e.type==='nobuild'){
+      t=findViewTank(e.seat); if(t && !quiet) addText(t.x, t.y-40, 'Pas de place !', '#ffb020');
+    } else if(e.type==='hook'){
+      if(!quiet){ addSparks(e.x, e.y, '#d0d4dc', 8); bSnd('bounce'); }
+    } else if(e.type==='downed'){
+      t=findViewTank(e.seat); if(t && !quiet){ addText(t.x, t.y-44, '💥 ABATTU EN VOL', '#ff5a4a'); addSparks(t.x, t.y, '#cfe8ff', 12); }
     } else if(e.type==='fly'){
       if(!quiet){ t=findViewTank(e.seat); if(t) addSparks(t.x, t.y+6, '#cfe8ff', 10); bSnd('tele'); }
     } else if(e.type==='curse'){
@@ -3391,6 +3545,15 @@
     /* œil-caméra */
     c.fillStyle='#0b0c10'; c.beginPath(); c.arc(hw*0.38, hh*0.05, 3.6, 0, Math.PI*2); c.fill();
     c.save(); c.shadowColor='#ff3048'; c.shadowBlur=6; c.fillStyle='#ff3048'; c.beginPath(); c.arc(hw*0.42, hh*0.05, 1.6, 0, Math.PI*2); c.fill(); c.restore();
+    /* en vol stationnaire : jets de poussée sous la nacelle */
+    if(t && t.hover){
+      var fl=0.6+0.4*Math.sin(now*40);
+      [-hw*0.35, hw*0.35].forEach(function(jx){
+        var jg=c.createLinearGradient(0, hh, 0, hh+10+fl*6);
+        jg.addColorStop(0,'rgba(140,230,255,0.9)'); jg.addColorStop(1,'rgba(140,230,255,0)');
+        c.fillStyle=jg; c.beginPath(); c.moveTo(jx-3, hh); c.lineTo(jx+3, hh); c.lineTo(jx, hh+10+fl*6); c.closePath(); c.fill();
+      });
+    }
     /* patins */
     c.strokeStyle='#1c1f26'; c.lineWidth=1.6;
     c.beginPath(); c.moveTo(-hw*0.5, hh*0.55); c.lineTo(-hw*0.6, hh+1); c.lineTo(-hw*0.15, hh+1); c.moveTo(hw*0.45, hh*0.55); c.lineTo(hw*0.55, hh+1); c.lineTo(hw*0.15, hh+1); c.stroke();
@@ -3623,6 +3786,7 @@
     if(d.kind==='shot') key='shot';
     else if(d.kind==='atk') key=s.atk.key==='barrage' ? 'mortar' : s.atk.key;
     else if(d.kind==='spec') key=t.weapon;
+    else if(d.kind==='gad') key=t.bonusGad;
     var pr=key && PROJ[key];
     return (pr && pr.g>0 && key!=='pellet') ? pr : null;
   }
@@ -3778,7 +3942,8 @@
   function drawAbilityPreview(now){
     var t=myTank(), d=currentDef();
     if(view.rewatch || view.phase!=='aiming' || !t || !t.alive || !d || aim.locked) return;
-    var s=TANKS[t.type], key = d.kind==='atk' ? s.atk.key : d.kind==='surv' ? s.surv.key : d.kind;
+    var s=TANKS[t.type], key = d.kind==='atk' ? s.atk.key : d.kind==='surv' ? s.surv.key : d.kind==='spec' ? t.weapon : d.kind==='gad' ? t.bonusGad : d.kind;
+    if(d.kind==='move' && t.hover) key='fly';
     var pulse=0.5+0.5*Math.sin(now/200);
     /* pas encore visé : on montre la zone avec la visée actuelle du tank */
     var pa = aim.set ? aim.a : t.aim, pp = aim.set ? aim.p : (aim.p || 0.6);
@@ -3803,7 +3968,7 @@
     } else if(key==='carapace'){
       dashedCircle(t.x, t.y-4, Math.max(s.w,s.h)*0.95, 'rgba(0,229,255,0.9)', 'rgba(0,229,255,0.12)');
     } else if(key==='fly' || key==='dash'){
-      var fv=aimVec(pa), fd = key==='fly' ? 80+pp*340 : 120+pp*380, fx=t.x, fy=t.y, step=6, n=Math.round(fd/step);
+      var fv=aimVec(pa), fd = key==='fly' ? (d.kind==='move' ? 60+pp*320 : 80+pp*340) : 120+pp*380, fx=t.x, fy=t.y, step=6, n=Math.round(fd/step);
       ctx.strokeStyle= key==='fly' ? 'rgba(200,230,255,0.85)' : 'rgba(190,120,255,0.9)'; ctx.lineWidth=2; ctx.setLineDash([6,6]);
       ctx.beginPath(); ctx.moveTo(fx, fy);
       for(var fi=0;fi<n;fi++){
@@ -3818,6 +3983,22 @@
       ctx.strokeStyle='rgba(80,210,255,0.6)'; ctx.lineWidth=2; ctx.setLineDash([3,7]);
       [-0.05,0,0.05].forEach(function(da){ var vv=aimVec(pa+da); ctx.beginPath(); ctx.moveTo(t.x, t.y-s.h/2); ctx.lineTo(t.x+vv.x*420, t.y-s.h/2+vv.y*420); ctx.stroke(); });
       ctx.setLineDash([]);
+    } else if(key==='hook'){
+      var hv=aimVec(pa), hx=t.x, hy=t.y-s.h/2, hn=0;
+      while(hn<400){ var qx=hx+hv.x*4, qy=hy+hv.y*4; if(qx<0||qx>W||qy<0||qy>H) break; hx=qx; hy=qy; hn+=4; if(view.grid && solidPx(view.grid, hx, hy)) break; }
+      ctx.strokeStyle='rgba(220,225,235,0.85)'; ctx.lineWidth=2; ctx.setLineDash([3,5]);
+      ctx.beginPath(); ctx.moveTo(t.x, t.y-s.h/2); ctx.lineTo(hx, hy); ctx.stroke(); ctx.setLineDash([]);
+      dashedCircle(hx, hy, 8, 'rgba(220,225,235,0.95)');
+    } else if(key==='ladder'){
+      var lh=50+pp*190, lt=t.y-lh;
+      ctx.strokeStyle='rgba(230,170,100,'+(0.6+0.3*pulse)+')'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+      ctx.strokeRect(t.x-8, lt+s.h/2, 16, lh); ctx.setLineDash([]);
+      ctx.globalAlpha*=0.4; drawTank(ctx, {type:t.type, x:t.x, y:lt, aim:t.aim, alive:true, acc:t.acc}, tankColor(t), 1);
+    } else if(key==='bridge'){
+      var bdir=Math.cos(pa)>=0 ? 1 : -1, bang=clamp(Math.atan2(Math.sin(pa), Math.abs(Math.cos(pa))), -0.52, 0.52), bl=60+pp*220;
+      var bx0=t.x+bdir*(s.w/2-6), by0=t.y+s.h/2+1;
+      ctx.strokeStyle='rgba(230,170,100,'+(0.6+0.3*pulse)+')'; ctx.lineWidth=7; ctx.setLineDash([6,3]);
+      ctx.beginPath(); ctx.moveTo(bx0, by0+3); ctx.lineTo(bx0+bdir*Math.cos(bang)*bl, by0+3-Math.sin(bang)*bl); ctx.stroke(); ctx.setLineDash([]);
     } else if(key==='bunker'){
       drawDome(t.x, t.y-s.h/2, DOME_R, 0.55+0.3*pulse, now);
     } else if(key==='rampart'){
@@ -3834,7 +4015,9 @@
     }
     /* saut et propulsion : seulement le départ de la trajectoire (on ne montre
        pas où le tank va atterrir) */
-    if(d.kind==='move' && Math.sin(pa)<DRIVE_SIN){
+    if(d.kind==='move' && t.hover){
+      /* en vol : la ligne pointillée suffit */
+    } else if(d.kind==='move' && Math.sin(pa)<DRIVE_SIN){
       /* roulage au sol : chevrons dans le sens de la marche */
       var dir=Math.cos(pa)>=0?1:-1;
       ctx.strokeStyle='rgba(0,229,255,0.85)'; ctx.lineWidth=3;
@@ -3852,6 +4035,31 @@
         if(i%5===0){ ctx.fillStyle='rgba(0,229,255,'+(0.85*(1-i/16)).toFixed(2)+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill(); }
       }
     }
+    ctx.restore();
+  }
+  /* échelles et ponts posés par les gadgets : dessinés là où le terrain tient encore */
+  function drawBuilds(){
+    var bl=view.builds; if(!bl || !bl.length || !view.grid) return;
+    ctx.save();
+    bl.forEach(function(b){
+      if(b.k==='ladder'){
+        for(var y=b.y0; y<b.y1; y+=4){
+          if(!solidPx(view.grid, b.x, y+2)) continue;
+          ctx.fillStyle='#6b4423'; ctx.fillRect(b.x-8, y, 3, 4); ctx.fillRect(b.x+5, y, 3, 4);
+          if(((y-b.y0)%8)===0){ ctx.fillStyle='#c08a4e'; ctx.fillRect(b.x-7, y+1, 14, 2.5); }
+        }
+      } else if(b.k==='bridge'){
+        var L=Math.hypot(b.x1-b.x0, b.y1-b.y0), n=Math.max(1, Math.round(L/6)), ang=Math.atan2(b.y1-b.y0, b.x1-b.x0);
+        for(var i=0;i<=n;i++){
+          var x=b.x0+(b.x1-b.x0)*i/n, y=b.y0+(b.y1-b.y0)*i/n;
+          if(!solidPx(view.grid, x, y+3)) continue;
+          ctx.save(); ctx.translate(x, y+1); ctx.rotate(ang);
+          ctx.fillStyle= i%2 ? '#b07a42' : '#c48c50'; ctx.fillRect(-3, 0, 6, 6);
+          ctx.fillStyle='#5a3a1c'; ctx.fillRect(-3, 0, 1, 6);
+          ctx.restore();
+        }
+      }
+    });
     ctx.restore();
   }
   /* téléporteurs (la Prison) : plot lumineux + numéro de la paire */
@@ -3987,6 +4195,7 @@
     drawCrates(now);
     drawMines(now);
     drawPads(now);
+    drawBuilds();
     drawDomes(now);
     drawHoles(dt, now);
     if(view.mode==='traque') drawFog();

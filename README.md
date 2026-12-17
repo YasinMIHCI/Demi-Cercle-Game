@@ -167,9 +167,10 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
   (rapide, rafale qui creuse / propulsion avec onde de choc à l'atterrissage), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
   (arc électrique / téléportation), **Mortier** (barrage de 4 obus / dôme d’énergie qui arrête les obus ennemis),
-  **Spectre** (missile à tête chercheuse / siphon de PV), **Drone** (très fragile : plasma / vol) et
+  **Spectre** (missile à tête chercheuse / siphon de PV), **Drone** (45 PV : plasma / vol stationnaire illimité, abattu au moindre dégât) et
   **Phantom** (orbe qui traverse le terrain / ruée spectrale intangible qui maudit : -6 PV pendant 5 tours).
-- **12 armes spéciales** au choix : foreuse, rebondisseuse, fusil de précision, frappe
+- **16 armes spéciales** au choix, dont 4 **gadgets utilitaires** : perle de téléportation,
+  grappin, échelle et pont (rampe). Les autres : foreuse, rebondisseuse, fusil de précision, frappe
   aérienne, napalm, chevrotine, méga-bombe, laser, **mines** (restent au sol d'un tour à
   l'autre), **trou noir** (aspire puis implose), **séisme** (onde de choc qui soulève les
   tanks au sol) et **cryo** (gèle : le tank touché rate son tour suivant).
@@ -183,7 +184,7 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   corniches), la **Grotte de cristal** (plafond bas, portails, pas de vent) et **Le Récif**
   (coraux, épave, gravité réduite). Les petits débris de mur isolés disparaissent après une explosion.
 - Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
-  recharge, bouclier… ou piégées), eau qui monte à partir du tour 15.
+  recharge, bouclier, gadget bonus à usage unique… ou piégées), eau qui monte à partir du tour 15.
 - **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
 - **14 défis solo** avec 1 à 3 étoiles, **progression** (XP, niveaux jusqu'à 12 qui
   débloquent couleurs et accessoires), stats par tank, revoir le dernier tour au ralenti.

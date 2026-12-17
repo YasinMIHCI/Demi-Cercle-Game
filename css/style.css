@@ -1343,7 +1343,7 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .bots-canvas-frame{max-width:calc((100dvh - 250px) * 16 / 9);min-width:min(100%,420px);margin:0 auto;}
 .bots-controls{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;
   background:rgba(8,8,8,0.95);padding:8px 6px 6px;margin-top:8px;border-top:2px solid #2a2a2a;}
-.bots-controls .bots-actionbar{grid-template-columns:repeat(5,1fr);margin-top:0;gap:6px;}
+.bots-controls .bots-actionbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:0;gap:6px;}
 .bots-controls .bots-aim-info{grid-column:1/-1;margin-top:0;}
 .bots-controls .bots-lock{margin:0;min-width:130px;font-size:1.05rem;}
 .bots-action-btn small{color:#ffcf6b;}
@@ -1362,7 +1362,7 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
   .bots-battle-main{display:flex;gap:6px;align-items:flex-start;}
   .bots-battle-main .bots-canvas-frame{flex:1;max-width:calc((100dvh - 46px) * 16 / 9);min-width:0;margin:0;}
   .bots-battle-main .bots-controls{flex:0 0 190px;grid-template-columns:1fr;position:static;margin-top:0;border-top:0;padding:0;background:none;}
-  .bots-battle-main .bots-controls .bots-actionbar{grid-template-columns:repeat(2,1fr);}
+  .bots-battle-main .bots-controls .bots-actionbar{grid-template-columns:repeat(2,1fr);grid-auto-flow:row;}
   .bots-battle-main .bots-action-btn{padding:3px 1px;font-size:0.66rem;}
   .bots-battle-main .bots-action-btn .ico{font-size:1rem;margin:0;}
   .bots-battle-main .bots-aim-info{font-size:0.72rem;}
