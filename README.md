@@ -162,22 +162,26 @@ Combat de tanks en 2D sur un terrain destructible (façon *Worms*), en ligne : 1
 vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi de la colline et Traque.
 - **🔭 Traque** : chacun pour soi dans le brouillard de guerre. On ne voit que les alentours
   de son tank ; ses obus et leurs explosions éclairent la brume. Un ennemi n'est visible que
-  dans son champ de vision, sinon sa dernière position connue reste marquée (❓).- **7 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
+  dans son champ de vision, sinon sa dernière position connue reste marquée (❓).
+- **9 tanks**, chacun avec une attaque et une compétence de survie : **Titan** (lourd,
   obus lourd / rempart), **Ranger** (équilibré, fragmentation / réparation), **Viper**
-  (rapide, rafale / propulsion), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
-  (arc électrique / téléportation), **Mortier** (barrage de 4 obus / toit-bunker qui s’ouvre quand il saute) et
-  **Spectre** (missile à tête chercheuse / siphon de PV).
+  (rapide, rafale qui creuse / propulsion avec onde de choc à l'atterrissage), **Bousier** (boule de démolition, qui creuse large / carapace), **Frelon**
+  (arc électrique / téléportation), **Mortier** (barrage de 4 obus / dôme d’énergie qui arrête les obus ennemis),
+  **Spectre** (missile à tête chercheuse / siphon de PV), **Drone** (très fragile : plasma / vol) et
+  **Phantom** (orbe qui traverse le terrain / ruée spectrale intangible qui maudit : -6 PV pendant 5 tours).
 - **12 armes spéciales** au choix : foreuse, rebondisseuse, fusil de précision, frappe
   aérienne, napalm, chevrotine, méga-bombe, laser, **mines** (restent au sol d'un tour à
   l'autre), **trou noir** (aspire puis implose), **séisme** (onde de choc qui soulève les
   tanks au sol) et **cryo** (gèle : le tank touché rate son tour suivant).
 - À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
   lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
-- **10 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
+- **13 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
   téléporteurs entre étages), Les Docks, La Banquise, Le Volcan,
-  La Lune (gravité réduite), Le Désert, **L'Usine** (passerelles d'acier, cuves d'acide),
+  La Lune (gravité réduite), Le Désert, **L'Usine** (passerelles d'acier, monte-charges, cuve d'acide au centre),
   **La Jungle** (canopée praticable, rivière, temple) et la **Cité céleste** (îles
-  flottantes au-dessus du vide, vent plus fort).
+  flottantes au-dessus du vide, vent plus fort), **Le Canyon** (mesas, pont de planches,
+  corniches), la **Grotte de cristal** (plafond bas, portails, pas de vent) et **Le Récif**
+  (coraux, épave, gravité réduite). Les petits débris de mur isolés disparaissent après une explosion.
 - Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
   recharge, bouclier… ou piégées), eau qui monte à partir du tour 15.
 - **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
@@ -192,13 +196,15 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
 - **Rejouer sans quitter la salle** : en fin de combat, l'hôte lance une **🔁 Revanche** (mêmes
   réglages) ou revient au lobby, où il peut changer le **mode** et le **temps par tour** ; les
   autres joueurs restent dans la salle.
-- **Avant le match** : un écran rappelle la carte, l'objectif du mode et les règles ; les
+- **Avant le match** : un écran rappelle la carte, l'objectif du mode et les règles ; le
+  combat démarre dès que tous les joueurs ont cliqué « Compris » ; les
   règles complètes s'ouvrent aussi à la première visite.
 - **Interface** : boutons d'action + ✅ Valider toujours visibles (collés en bas, ou à droite
   en paysage sur téléphone), fourchette de dégâts sous le nom de chaque capacité, zone
-  affichée pour les capacités sans tir (arc électrique, siphon, rempart, bunker,
+  affichée pour les capacités sans tir (arc électrique, siphon, rempart, dôme,
   téléportation ; pour le saut, seulement la direction de départ), **raccourcis clavier réglables** (⌨️ : 1-5 actions, Entrée
-  valider, flèches pour viser) et, au doigt, **visée libre** : on peut tirer depuis
+  valider, flèches pour viser), **description de chaque action** quand on la choisit,
+  **saut à plat = on roule au sol**, points de chacun affichés en roi de la colline et, au doigt, **visée libre** : on peut tirer depuis
   n'importe quel point de l'écran (pratique quand le tank est collé au bord).
 - L'hôte simule chaque tour et envoie le résultat à tous : tout le monde voit exactement
   la même chose. Sur téléphone, la caméra zoome sur ton tank pendant la visée.

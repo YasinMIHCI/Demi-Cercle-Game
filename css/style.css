@@ -560,6 +560,7 @@ footer b{color:#777;}
 .bots-action-btn:disabled{opacity:0.35;cursor:not-allowed;}
 .bots-action-btn .cd{position:absolute;top:3px;right:5px;font-family:var(--font-display);color:var(--red-bright);font-size:0.9rem;}
 .bots-aim-info{text-align:center;color:#ccc;font-size:0.9rem;min-height:1.3em;margin-top:8px;}
+.bots-act-desc{display:block;color:#9fe8ff;font-size:0.82em;line-height:1.25;margin-top:3px;}
 .bots-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;}
 .bots-roster-item{background:#111;border:2px solid #333;padding:6px 8px;font-size:0.82rem;}
 .bots-roster-item.dead{opacity:0.35;}
@@ -1365,6 +1366,8 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
   .bots-battle-main .bots-action-btn{padding:3px 1px;font-size:0.66rem;}
   .bots-battle-main .bots-action-btn .ico{font-size:1rem;margin:0;}
   .bots-battle-main .bots-aim-info{font-size:0.72rem;}
+  .bots-battle-main .bots-act-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;}
+  .bots-battle-main .bots-act-desc.open{display:block;}
   .bots-hud{margin:2px 0 4px;}
 }
 .bots-intro{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;padding:14px;}

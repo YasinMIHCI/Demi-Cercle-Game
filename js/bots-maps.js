@@ -411,66 +411,63 @@
   }
 
   /* ===================== CARTE 8 : L'USINE ===================== */
-  /* Sol de béton et de gravats percé de cuves d'acide, passerelles d'acier
-     (rayées jaune et noir) sur deux niveaux, cheminées et piles de caisses. */
+  /* Atelier de béton : une cuve d'acide au centre (enjambée par une
+     passerelle), des passerelles d'acier rayées sur deux étages et deux
+     monte-charges (téléporteurs) pour y grimper. Plus aucun mur au départ. */
   function genFactory(n, R){
     var g=newGrid(), k, cx, cy, heights=[];
     var p1=R()*6.28;
-    for(cx=0;cx<GW;cx++) heights.push(420+10*Math.sin(cx/GW*Math.PI*4+p1));
-    /* cuves d'acide : deux fosses dans le sol */
-    var vats=[];
-    for(k=0;k<2;k++){
-      var vc=(k===0?0.3:0.7)*W+(R()-0.5)*60, vw=60+R()*30;
-      vats.push([vc-vw/2, vc+vw/2]);
-      for(cx=Math.floor((vc-vw/2)/CELL);cx<=Math.floor((vc+vw/2)/CELL);cx++) if(cx>=0&&cx<GW) heights[cx]=GH*CELL;
-    }
+    for(cx=0;cx<GW;cx++) heights.push(424+6*Math.sin(cx/GW*Math.PI*4+p1));
+    /* la cuve d'acide, au milieu */
+    var vc=W/2+(R()-0.5)*60, vw=80+R()*24, vat=[vc-vw/2, vc+vw/2];
+    var v0=Math.floor(vat[0]/CELL), v1=Math.floor(vat[1]/CELL);
+    for(cx=v0;cx<=v1;cx++) heights[cx]=H+40;
     for(cx=0;cx<GW;cx++) for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
-    /* rebords d'acier des cuves */
-    vats.forEach(function(v){
-      [Math.floor(v[0]/CELL)-2, Math.floor(v[1]/CELL)+1].forEach(function(ex){ fillRect(g, ex, Math.floor(410/CELL), 2, GH, STONE); });
-    });
-    /* passerelles sur deux niveaux, avec des trous */
+    /* rebords d'acier bas (franchissables) */
+    fillRect(g, v0-2, Math.floor(heights[v0-3]/CELL)-2, 2, GH, STONE);
+    fillRect(g, v1+1, Math.floor(heights[v1+3]/CELL)-2, 2, GH, STONE);
+    /* passerelles : une au-dessus de la cuve, deux à l'étage, une tout en haut */
     var cats=[];
-    [[Math.floor(300/CELL), 0.08],[Math.floor(190/CELL), 0.22]].forEach(function(lv, li){
-      var x=Math.floor(lv[1]*GW+R()*10);
-      while(x<GW-14){
-        var len=22+Math.floor(R()*20);
-        if(x+len>GW-6) len=GW-6-x;
-        fillRect(g, x, lv[0], len, 2, METAL_Y);
-        cats.push({x0:x*CELL, x1:(x+len)*CELL, y:lv[0]*CELL, lvl:li});
-        /* pilier sous la passerelle du bas (jusqu'au sol) */
-        if(li===0){
-          var pc=x+Math.floor(len/2);
-          if(!vats.some(function(v){ return pc*CELL>v[0]-12 && pc*CELL<v[1]+12; }))
-            for(cy=lv[0]+2;cy<GH && get(g,pc,cy)===EMPTY;cy++){ g[cy*GW+pc]=STONE; g[cy*GW+pc+1]=STONE; }
-        }
-        x+=len+10+Math.floor(R()*10);
-      }
-    });
-    /* cheminées en brique (roche dure) qui montent du sol */
-    var stacks=[];
-    for(k=0;k<2;k++){
-      var sx=Math.floor(((k===0?0.12:0.88)+(R()-0.5)*0.05)*GW);
-      var top=Math.floor((150+R()*60)/CELL);
-      for(cy=top;cy<GH && get(g,sx,cy)!==DIRT;cy++) fillRect(g, sx, cy, 5, 1, STONE);
-      stacks.push([sx*CELL-22, (sx+5)*CELL+22]);
+    function cat(x0, x1, y){
+      var a=Math.max(2,Math.floor(x0/CELL)), b=Math.min(GW-2,Math.floor(x1/CELL)), r=Math.floor(y/CELL);
+      fillRect(g, a, r, b-a, 2, METAL_Y);
+      cats.push({x0:a*CELL, x1:b*CELL, y:r*CELL});
     }
-    /* piles de caisses (terre) */
+    cat(vat[0]-60, vat[1]+60, 330);
+    var e2=0.1+R()*0.04;
+    cat(W*e2, W*(0.34+R()*0.03), 220);
+    cat(W*(0.63+R()*0.03), W*(1-e2), 220);
+    cat(W/2-70-R()*20, W/2+70+R()*20, 130);
+    /* piles de caisses (terre), loin des bords et de la cuve */
     for(k=0;k<4;k++){
-      var bx=Math.floor((0.1+0.8*R())*GW), bw=5+Math.floor(R()*3);
-      if(vats.some(function(v){ return bx*CELL>v[0]-30 && bx*CELL<v[1]+10; })) continue;
-      for(cy=0;cy<GH && get(g,bx+2,cy)===EMPTY;cy++);
+      var bx=Math.floor((0.14+0.72*R())*GW), bw=5+Math.floor(R()*3);
+      if(bx*CELL>vat[0]-50 && bx*CELL<vat[1]+40) continue;
+      cy=Math.floor(heights[bx]/CELL);
       fillRect(g, bx, cy-bw, bw, bw, DIRT);
+      if(R()<0.4) fillRect(g, bx+1, cy-bw-4, 4, 4, DIRT);
     }
     for(cx=0;cx<GW;cx++) for(cy=GH-3;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    /* monte-charges : sol de gauche ⇄ passerelle de gauche, idem à droite */
+    var pads=[];
+    function pad(x, row){
+      var c=Math.floor(x/CELL);
+      fillRect(g, c-4, row-9, 9, 9, EMPTY);
+      fillRect(g, c-4, row, 9, 2, STONE);
+      pads.push({x:c*CELL+2, y:row*CELL});
+      return pads.length-1;
+    }
+    var gl=Math.floor(W*0.05), gr2=Math.floor(W*0.95);
+    var a=pad(gl, Math.floor(heights[Math.floor(gl/CELL)]/CELL)), b=pad(cats[1].x0+20, cats[1].y/CELL);
+    pads[a].to=b; pads[b].to=a;
+    a=pad(gr2, Math.floor(heights[Math.floor(gr2/CELL)]/CELL)); b=pad(cats[2].x1-20, cats[2].y/CELL);
+    pads[a].to=b; pads[b].to=a;
     var cands=[];
     for(var x=40;x<W-40;x+=18){
-      if(stacks.some(function(s){ return x>s[0] && x<s[1]; })) continue;
-      var overVat=vats.some(function(v){ return x>v[0]-14 && x<v[1]+14; });
-      if(!overVat) cands.push({x:x, y:330});
+      if(pads.some(function(pd){ return Math.abs(pd.x-x)<40; })) continue;
+      if(!(x>vat[0]-24 && x<vat[1]+24)) cands.push({x:x, y:330});
       cats.forEach(function(c){ if(x>c.x0+14 && x<c.x1-14) cands.push({x:x, y:c.y-16}); });
     }
-    return {grid:g, spawns:spreadPick(cands,n)};
+    return {grid:g, spawns:spreadPick(cands,n), pads:pads};
   }
 
   /* ===================== CARTE 9 : LA JUNGLE ===================== */
@@ -577,6 +574,234 @@
         cands.push({x:Math.round(x), y:Math.round(i.top-40)});
       }
     });
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
+  /* ===================== CARTE 11 : LE CANYON ===================== */
+  /* Deux mesas de grès rouge (strates de roche dure) séparées par un canyon
+     profond. Un pont de planches relie les sommets ; des corniches et des
+     niches creusées dans les falaises permettent de remonter. */
+  function genCanyon(n, R){
+    var g=newGrid(), k, cx, cy, heights=[];
+    var L=W*(0.34+(R()-0.5)*0.04), Rr=W*(0.66+(R()-0.5)*0.04);
+    var top1=250+R()*30, top2=250+R()*30, floor=452, p1=R()*6.28;
+    for(cx=0;cx<GW;cx++){
+      var x=cx*CELL, h;
+      if(x<L) h=top1+10*Math.sin(x/70+p1);
+      else if(x>Rr) h=top2+10*Math.sin(x/70+p1);
+      else { var u=(x-L)/(Rr-L); h=floor+28*Math.sin(u*Math.PI)+6*Math.sin(x/23); }
+      /* bord des falaises un peu arrondi */
+      if(x>=L-16 && x<L) h+=(x-L+16)*1.2;
+      if(x<=Rr+16 && x>Rr) h+=(Rr+16-x)*1.2;
+      heights.push(h);
+    }
+    for(cx=0;cx<GW;cx++){
+      var top=Math.floor(heights[cx]/CELL);
+      for(cy=top;cy<GH;cy++){
+        var py=cy*CELL;
+        /* strates de roche dure dans les mesas */
+        var strata=py>heights[cx]+14 && ((py+8*Math.sin(cx/9)+400)%46)<5 && hash(cx,cy>>1)>0.12;
+        g[cy*GW+cx]= strata ? STONE : DIRT;
+      }
+    }
+    /* corniches : une large en bas, une niche taillée dans la falaise plus haut */
+    function ledges(wallX, dir){
+      var wc=Math.floor(wallX/CELL);
+      var r1=Math.floor((floor-70)/CELL), r2=Math.floor((floor-142)/CELL);
+      var a=dir>0 ? wc : wc-18;
+      fillRect(g, a, r1, 18, 2, STONE);
+      /* niche : on creuse la falaise, plancher en pierre qui dépasse un peu */
+      var na=dir>0 ? wc-11 : wc-6, nb=dir>0 ? wc+6 : wc+11;
+      fillRect(g, na, r2-9, nb-na, 9, EMPTY);
+      fillRect(g, na, r2, nb-na, 2, STONE);
+    }
+    ledges(L, 1); ledges(Rr, -1);
+    /* pont de planches (tendre) entre les deux sommets, parfois cassé au milieu */
+    var broken=R()<0.5, bx0=Math.floor((L-24)/CELL), bx1=Math.floor((Rr+24)/CELL);
+    for(cx=bx0;cx<=bx1;cx++){
+      var f=(cx-bx0)/(bx1-bx0), yy=top1+(top2-top1)*f+Math.sin(f*Math.PI)*22-6;
+      if(broken && Math.abs(f-0.5)<0.05) continue;
+      for(cy=Math.floor(yy/CELL);cy<Math.floor(yy/CELL)+2;cy++) if(g[cy*GW+cx]===EMPTY) g[cy*GW+cx]=LEAF;
+    }
+    /* rochers sur les mesas */
+    var rocks=[];
+    for(k=0;k<2;k++){
+      var rx=Math.floor((k===0 ? L*(0.35+R()*0.3) : Rr+(W-Rr)*(0.35+R()*0.3))/CELL);
+      cy=Math.floor(heights[rx]/CELL);
+      fillRect(g, rx-3, cy-4, 7, 5, STONE); fillRect(g, rx-2, cy-6, 5, 2, STONE);
+      rocks.push(rx*CELL);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-4;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    var cands=[];
+    for(var x=36;x<W-36;x+=18){
+      if(rocks.some(function(r){ return Math.abs(r-x)<26; })) continue;
+      if(Math.abs(x-L)<30 || Math.abs(x-Rr)<30) continue;
+      cands.push({x:x, y:Math.round(heights[Math.floor(x/CELL)])-20});
+    }
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
+  /* ===================== CARTE 12 : LA GROTTE DE CRISTAL ===================== */
+  /* Une caverne fermée : plafond bas hérissé de stalactites (pas de tirs en
+     cloche trop hauts !), un lac souterrain, une géode de cristal flottante
+     et deux portails qui relient les deux extrémités. Pas de vent. */
+  function genCave(n, R){
+    var g=newGrid(), k, cx, cy, heights=[], ceil=[];
+    var p1=R()*6.28, p2=R()*6.28, lake=W/2+(R()-0.5)*160, lw=70+R()*20;
+    for(cx=0;cx<GW;cx++){
+      var x=cx*CELL, t=x/W*Math.PI*2;
+      var h=405+22*Math.sin(t*2+p1)+8*Math.sin(t*7+p2);
+      var ld=Math.abs(x-lake);
+      if(ld<lw) h+=95*Math.cos(ld/lw*Math.PI/2);
+      heights.push(Math.min(520,h));
+      ceil.push(56+26*vnoise(cx/10, 3.7)+10*Math.sin(t*3+p2));
+    }
+    for(cx=0;cx<GW;cx++){
+      for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+      for(cy=0;cy<Math.floor(ceil[cx]/CELL);cy++) g[cy*GW+cx]= cy<4 ? STONE : DIRT;
+    }
+    /* stalactites (terre) qui pendent du plafond */
+    for(k=0;k<7;k++){
+      var sx=Math.floor(((k+0.5)/7+(R()-0.5)*0.08)*GW), sl=40+R()*70, sw=4+R()*4;
+      for(cy=0;cy<GH;cy++) for(cx=sx-Math.ceil(sw);cx<=sx+Math.ceil(sw);cx++){
+        if(cx<0||cx>=GW) continue;
+        var depth=cy*CELL-ceil[sx];
+        if(depth<0 || depth>sl) continue;
+        if(Math.abs(cx-sx)<=sw*(1-depth/sl)) g[cy*GW+cx]=DIRT;
+      }
+    }
+    /* la géode : coque de cristal (dure) creuse, une brèche de chaque côté */
+    var gx=W/2+(R()-0.5)*80, gy=225+R()*20, gr0=46;
+    for(cy=0;cy<GH;cy++) for(cx=0;cx<GW;cx++){
+      var dx=cx*CELL+2-gx, dy=(cy*CELL+2-gy)*1.25, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<gr0 && d>gr0-12 && Math.abs(dy)>16) g[cy*GW+cx]=STONE;
+    }
+    /* corniches flottantes de terre */
+    var shelves=[];
+    [0.2, 0.8].forEach(function(f){
+      var c=Math.floor((f+(R()-0.5)*0.06)*GW), len=18+Math.floor(R()*6), r=Math.floor((265+R()*30)/CELL);
+      fillRect(g, c-len/2|0, r, len, 3, DIRT);
+      fillRect(g, (c-len/2|0)+2, r+3, len-4, 2, DIRT);
+      shelves.push({x0:(c-len/2)*CELL, x1:(c+len/2)*CELL, y:r*CELL});
+    });
+    /* cristaux au sol (petits, on roule dessus) */
+    var crys=[];
+    for(k=0;k<5;k++){
+      var kx=Math.floor((0.1+0.8*R())*GW);
+      if(Math.abs(kx*CELL-lake)<lw+20) continue;
+      cy=Math.floor(heights[kx]/CELL);
+      fillRect(g, kx, cy-3, 2, 3, STONE); fillRect(g, kx-1, cy-2, 1, 2, STONE); fillRect(g, kx+2, cy-2, 1, 2, STONE);
+      crys.push(kx*CELL);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-4;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    /* portails de cristal : extrémité gauche ⇄ extrémité droite */
+    var pads=[];
+    [0.05, 0.95].forEach(function(f){
+      var c=Math.floor(f*GW), row=Math.floor(heights[c]/CELL);
+      fillRect(g, c-4, row-9, 9, 9, EMPTY);
+      fillRect(g, c-4, row, 9, 2, STONE);
+      pads.push({x:c*CELL+2, y:row*CELL});
+    });
+    pads[0].to=1; pads[1].to=0;
+    var cands=[];
+    for(var x=40;x<W-40;x+=18){
+      if(Math.abs(x-lake)<lw*0.75) continue;
+      if(pads.some(function(pd){ return Math.abs(pd.x-x)<40; })) continue;
+      if(crys.some(function(c){ return Math.abs(c-x)<14; })) continue;
+      cands.push({x:x, y:Math.round(heights[Math.floor(x/CELL)])-20});
+    }
+    shelves.forEach(function(s){ cands.push({x:Math.round((s.x0+s.x1)/2), y:s.y-14}); });
+    return {grid:g, spawns:spreadPick(cands,n), pads:pads};
+  }
+
+  /* ===================== CARTE 13 : LE RÉCIF ===================== */
+  /* Le fond de la mer : dunes de sable, rochers et arches couverts de
+     coraux (tendres), et une épave d'acier couchée sur le flanc.
+     Sous l'eau, tout flotte un peu : gravité réduite, courant faible. */
+  function genReef(n, R){
+    var g=newGrid(), k, cx, cy, heights=[];
+    var p1=R()*6.28, p2=R()*6.28;
+    for(cx=0;cx<GW;cx++){
+      var x=cx*CELL, t=x/W*Math.PI*2;
+      heights.push(410+26*Math.sin(t*1.3+p1)+12*Math.sin(t*4.2+p2));
+    }
+    for(cx=0;cx<GW;cx++) for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+    /* l'épave : coque d'acier à moitié ensablée, pont en haut, brèche dans le flanc */
+    var left=R()<0.5, sc=left ? W*0.27 : W*0.73, sw=190, sh=96;
+    var gnd=(heights[Math.floor((sc-sw/2)/CELL)]+heights[Math.floor(sc/CELL)]+heights[Math.floor((sc+sw/2)/CELL)])/3;
+    var sbase=gnd+34, deckY=sbase-sh;
+    for(cy=0;cy<GH;cy++) for(cx=0;cx<GW;cx++){
+      var px=cx*CELL+2, py=cy*CELL+2;
+      if(py<deckY || py>sbase) continue;
+      var v=(py-deckY)/sh, half=(sw/2)*(1-0.32*v*v);
+      var bow=(px-sc)*(left?-1:1)>half-26 && py<deckY+12;      /* proue relevée */
+      if(Math.abs(px-sc)>half) continue;
+      var shell=Math.abs(px-sc)>half-20 || py<deckY+14 || py>sbase-12;
+      g[cy*GW+cx]= shell ? METAL_R : (py>=heights[cx] ? DIRT : EMPTY);
+      if(bow) g[cy*GW+cx]=METAL_R;
+    }
+    /* brèche dans le flanc tourné vers le centre, au ras du sable */
+    var hx=left ? sc+sw/2-14 : sc-sw/2+14, hr=Math.floor(gnd/CELL);
+    fillRect(g, Math.floor(hx/CELL)-6, hr-11, 12, 11, EMPTY);
+    /* cabine à l'arrière, avec un hublot */
+    var cabX=Math.floor((sc+(left?-1:1)*sw*0.22)/CELL)-6, cabY=Math.floor(deckY/CELL);
+    fillRect(g, cabX, cabY-8, 13, 8, METAL_R);
+    fillRect(g, cabX+5, cabY-6, 3, 3, EMPTY);
+    /* mât brisé et sa vigie */
+    fillRect(g, Math.floor(sc/CELL)-1, Math.floor((deckY-80)/CELL), 3, 21, METAL_R);
+    fillRect(g, Math.floor(sc/CELL)-6, Math.floor((deckY-80)/CELL), 13, 2, METAL_R);
+    /* rochers et arche couverts de coraux */
+    var rocks=[];
+    var ac=left ? W*0.72 : W*0.28;
+    (function(){
+      var ac0=Math.floor((ac-60)/CELL), ac1=Math.floor((ac+60)/CELL), at=Math.floor((heights[Math.floor(ac/CELL)]-120)/CELL);
+      for(cy=at;cy<GH;cy++) for(cx=ac0;cx<=ac1;cx++){
+        var dx=(cx*CELL+2-ac)/60, dy=(cy*CELL+2-(at*CELL+120))/120;
+        var outer=dx*dx+dy*dy<=1, inner=(dx/0.6)*(dx/0.6)+(dy/0.72)*(dy/0.72)<=1;
+        if(outer && !inner && cy*CELL<heights[cx]+8) g[cy*GW+cx]=STONE;
+      }
+      rocks.push([ac-70, ac+70, at*CELL]);
+    })();
+    for(k=0;k<2;k++){
+      var rx=W*(k===0?0.08+R()*0.06:0.86+R()*0.06), rr=Math.floor(rx/CELL), rt=Math.floor(heights[rr]/CELL);
+      fillRect(g, rr-4, rt-5, 9, 6, STONE); fillRect(g, rr-2, rt-8, 5, 3, STONE);
+      rocks.push([rx-24, rx+24, (rt-8)*CELL]);
+    }
+    /* coraux (tendres) : branches qui s'ouvrent en éventail, boules au bout */
+    function blob(x, y, r){
+      for(var yy=Math.floor((y-r)/CELL);yy<=Math.floor((y+r)/CELL);yy++) for(var xx=Math.floor((x-r)/CELL);xx<=Math.floor((x+r)/CELL);xx++){
+        if(xx<0||xx>=GW||yy<0||yy>=GH) continue;
+        var dx=xx*CELL+2-x, dy=yy*CELL+2-y;
+        if(dx*dx+dy*dy<=r*r && g[yy*GW+xx]===EMPTY) g[yy*GW+xx]=LEAF;
+      }
+    }
+    function coral(x, base, size){
+      var nb=3+Math.floor(R()*3);
+      for(var bi=0;bi<nb;bi++){
+        var ang=Math.PI/2+((bi+0.5)/nb-0.5)*1.6+(R()-0.5)*0.2, len=size*(0.7+R()*0.5);
+        for(var d=0;d<len;d+=3) blob(x+Math.cos(ang)*d, base-Math.sin(ang)*d, 5);
+        blob(x+Math.cos(ang)*len, base-Math.sin(ang)*len, size*0.22+3);
+      }
+    }
+    coral(ac, rocks[0][2]+6, 40);
+    var corals=[];
+    for(k=0;k<6 && corals.length<3;k++){
+      var cxp=W*(0.12+0.76*R());
+      if(Math.abs(cxp-sc)<sw/2+40 || Math.abs(cxp-ac)<90) continue;
+      if(corals.some(function(c){ return Math.abs(c-cxp)<90; })) continue;
+      coral(cxp, heights[Math.floor(cxp/CELL)]+6, 36+R()*18);
+      corals.push(cxp);
+    }
+    for(cx=0;cx<GW;cx++) for(cy=GH-4;cy<GH;cy++) g[cy*GW+cx]=STONE;
+    var cands=[];
+    for(var x=40;x<W-40;x+=18){
+      if(Math.abs(x-sc)<sw/2+12) continue;
+      if(rocks.some(function(r){ return x>r[0] && x<r[1]; })) continue;
+      if(corals.some(function(c){ return Math.abs(c-x)<40; })) continue;
+      cands.push({x:x, y:Math.round(heights[Math.floor(x/CELL)])-24});
+    }
+    for(var x2=sc-sw*0.32;x2<=sc+sw*0.32;x2+=30) if(Math.abs(x2-sc)>20) cands.push({x:Math.round(x2), y:Math.round(deckY-16)});
+    cands.push({x:Math.round(ac), y:rocks[0][2]-40});
     return {grid:g, spawns:spreadPick(cands,n)};
   }
 
@@ -780,6 +1005,72 @@
     }
   };
 
+  THEMES.canyon={
+    outline:[40,12,6],
+    water:'rgba(40,120,150,0.9)', wave:'rgba(190,240,255,0.85)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===LEAF){
+        /* planches du pont, cordes */
+        if((py%8)<1) return [70,40,20];
+        if((px%18)<2) return [90,54,26];
+        return [176+n*30,120+n*22,64+n*12];
+      }
+      if(m===DIRT){
+        if(rim) return [236,170,104];
+        if(band) return [200,120,70];
+        /* grès rouge en couches */
+        var lay=Math.sin(py/5+vnoise(px/60,py/30)*3)*14;
+        return [196+n*30+lay, 96+n*20+lay*0.6, 56+n*14+lay*0.3];
+      }
+      /* strates et rochers : grès sombre */
+      var l2=(py%6)<1 ? -24 : 0;
+      return [124+n*24+l2+(rim?30:0), 64+n*16+l2+(rim?18:0), 44+n*10+l2];
+    }
+  };
+  THEMES.cave={
+    outline:[6,4,14],
+    water:'rgba(30,140,170,0.88)', wave:'rgba(140,255,240,0.9)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===DIRT){
+        if(rim) return [70+n*30,220+n*30,190];          /* mousse lumineuse */
+        if(band) return [40,110,110];
+        var vein=Math.abs(vnoise(px/16,py/16)-0.5)<0.03 ? 40 : 0;
+        return [58+n*26+vein*0.4, 48+n*20+vein, 82+n*26+vein];
+      }
+      /* cristal : facettes cyan et magenta */
+      var mag=vnoise(px/30,py/30)>0.55, shine=((px+py*2)%18)<3 ? 70 : 0;
+      return mag ? [210+shine, 90+n*40+shine, 230] : [90+n*30+shine, 210+n*30+shine, 255];
+    }
+  };
+  THEMES.reef={
+    outline:[8,20,40],
+    water:'rgba(6,14,40,0.94)', wave:'rgba(90,140,255,0.8)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===LEAF){
+        /* coraux : rose, orange ou violet selon la touffe */
+        var hue=Math.floor(vnoise(px/40,py/40)*3), dot=hash(px,py)>0.9 ? 40 : 0;
+        if(hue===0) return [255,110+n*40+dot,140];
+        if(hue===1) return [255,150+n*40+dot,60];
+        return [170+n*30+dot,90,230];
+      }
+      if(m===DIRT){
+        if(rim) return [250,236,190];
+        if(band) return [214,190,140];
+        var rip=Math.sin(px/7+vnoise(px/30,py/30)*5)>0.8 ? -16 : 0;
+        return [226+n*24+rip, 204+n*22+rip, 150+n*18+rip];
+      }
+      if(m===STONE){
+        var algae=vnoise(px/9,py/9)>0.66;
+        if(algae) return [50+n*30,130+n*30,90];
+        return [92+n*30+(rim?30:0), 104+n*30+(rim?30:0), 116+n*30];
+      }
+      /* acier rouillé de l'épave, rivets */
+      if((px%14)<2 && (py%14)<2) return [60,30,20];
+      var rust=vnoise(px/12,py/12);
+      return [120+rust*70+n*20, 60+rust*30+n*12, 44+n*10];
+    }
+  };
+
   /* Décors de fond (peints une fois, mêmes pour tous grâce à la graine). */
   function paintBackground(c, key, seed){
     var R=rng(seed*7+3), i, x, y, w, h, gr;
@@ -910,8 +1201,8 @@
       gr.addColorStop(0,'#1d120c'); gr.addColorStop(0.5,'#4a2a14'); gr.addColorStop(1,'#a05a1e');
       c.fillStyle=gr; c.fillRect(0,0,W,H);
       /* bâtiments et cheminées au loin, fumée */
-      c.fillStyle='rgba(20,12,8,0.75)';
-      x=0; while(x<W){ w=60+R()*90; h=90+R()*120; c.fillRect(x, H-h-80, w, h+80); if(R()<0.5){ c.fillRect(x+w*0.3, H-h-80-90, 14, 90); } x+=w+10+R()*30; }
+      c.fillStyle='rgba(20,12,8,0.38)';
+      x=0; while(x<W){ w=60+R()*90; h=70+R()*90; c.fillRect(x, H-h-80, w, h+80); if(R()<0.5){ c.fillRect(x+w*0.3, H-h-80-90, 14, 90); } x+=w+10+R()*30; }
       for(i=0;i<10;i++){ c.fillStyle='rgba(60,50,44,'+(0.18+R()*0.2)+')'; c.beginPath(); c.arc(R()*W, 60+R()*160, 30+R()*50, 0, Math.PI*2); c.fill(); }
       /* engrenages géants en silhouette */
       c.strokeStyle='rgba(30,18,10,0.55)'; c.lineWidth=10;
@@ -967,6 +1258,73 @@
       /* oiseaux */
       c.strokeStyle='rgba(40,40,90,0.55)'; c.lineWidth=2;
       for(i=0;i<5;i++){ x=200+R()*600; y=50+R()*120; c.beginPath(); c.moveTo(x-7,y); c.quadraticCurveTo(x-3,y-5,x,y); c.quadraticCurveTo(x+3,y-5,x+7,y); c.stroke(); }
+    } else if(key==='canyon'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#3a1d4f'); gr.addColorStop(0.45,'#d8604a'); gr.addColorStop(1,'#ffc27a');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      c.fillStyle='rgba(255,220,150,0.9)'; c.beginPath(); c.arc(480,250,50,0,Math.PI*2); c.fill();
+      /* buttes lointaines en deux plans */
+      [['rgba(120,50,60,0.55)',260],['rgba(80,30,40,0.7)',320]].forEach(function(l){
+        c.fillStyle=l[0]; x=-20;
+        while(x<W){
+          w=50+R()*120; h=40+R()*90;
+          c.beginPath(); c.moveTo(x,H); c.lineTo(x+8,l[1]-h+6); c.lineTo(x+14,l[1]-h); c.lineTo(x+w-14,l[1]-h); c.lineTo(x+w-8,l[1]-h+6); c.lineTo(x+w,H); c.closePath(); c.fill();
+          x+=w+20+R()*80;
+        }
+      });
+      /* aigles */
+      c.strokeStyle='rgba(50,20,30,0.7)'; c.lineWidth=2.5;
+      for(i=0;i<3;i++){ x=150+R()*660; y=60+R()*110; c.beginPath(); c.moveTo(x-12,y+2); c.quadraticCurveTo(x-6,y-8,x,y); c.quadraticCurveTo(x+6,y-8,x+12,y+2); c.stroke(); }
+    } else if(key==='cave'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#05030c'); gr.addColorStop(0.6,'#140c2a'); gr.addColorStop(1,'#0a2430');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      /* lueurs des cristaux */
+      for(i=0;i<9;i++){
+        x=R()*W; y=120+R()*360;
+        gr=c.createRadialGradient(x,y,2,x,y,90);
+        var col=R()<0.5 ? '80,230,255' : '230,90,255';
+        gr.addColorStop(0,'rgba('+col+',0.28)'); gr.addColorStop(1,'rgba('+col+',0)');
+        c.fillStyle=gr; c.beginPath(); c.arc(x,y,90,0,Math.PI*2); c.fill();
+        c.fillStyle='rgba('+col+',0.55)';
+        c.beginPath(); c.moveTo(x,y-16); c.lineTo(x+5,y); c.lineTo(x,y+6); c.lineTo(x-5,y); c.closePath(); c.fill();
+      }
+      /* stalactites et stalagmites lointaines */
+      c.fillStyle='rgba(30,20,50,0.8)';
+      for(x=0;x<W;x+=30+R()*30){ h=30+R()*110; c.beginPath(); c.moveTo(x-12,0); c.lineTo(x,h); c.lineTo(x+12,0); c.closePath(); c.fill(); }
+      for(x=0;x<W;x+=40+R()*40){ h=30+R()*90; c.beginPath(); c.moveTo(x-16,H); c.lineTo(x,H-h); c.lineTo(x+16,H); c.closePath(); c.fill(); }
+      /* champignons lumineux */
+      for(i=0;i<8;i++){
+        x=R()*W; y=330+R()*140;
+        c.fillStyle='rgba(200,255,230,0.35)'; c.fillRect(x-1,y,2,10);
+        c.fillStyle='rgba(120,255,200,0.6)'; c.beginPath(); c.arc(x,y,6,Math.PI,0); c.fill();
+      }
+    } else if(key==='reef'){
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#1d8fd0'); gr.addColorStop(0.5,'#0d4f8a'); gr.addColorStop(1,'#06223f');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      /* rais de lumière */
+      c.fillStyle='rgba(200,240,255,0.08)';
+      for(i=0;i<6;i++){ x=60+i*170+R()*40; c.beginPath(); c.moveTo(x,0); c.lineTo(x+50,0); c.lineTo(x+150,H); c.lineTo(x+70,H); c.closePath(); c.fill(); }
+      /* algues géantes */
+      c.strokeStyle='rgba(20,90,60,0.55)'; c.lineWidth=6;
+      for(i=0;i<12;i++){
+        x=R()*W; h=120+R()*200; c.beginPath(); c.moveTo(x,H);
+        for(y=0;y<h;y+=20) c.lineTo(x+Math.sin(y/30+i)*12, H-y);
+        c.stroke();
+      }
+      /* bancs de poissons */
+      c.fillStyle='rgba(10,30,60,0.55)';
+      for(i=0;i<4;i++){
+        var fx=100+R()*760, fy=60+R()*200;
+        for(var j=0;j<7;j++){
+          x=fx+(R()-0.5)*80; y=fy+(R()-0.5)*40;
+          c.beginPath(); c.ellipse(x,y,7,3,0,0,Math.PI*2); c.fill();
+          c.beginPath(); c.moveTo(x+6,y); c.lineTo(x+11,y-4); c.lineTo(x+11,y+4); c.closePath(); c.fill();
+        }
+      }
+      /* bulles */
+      for(i=0;i<50;i++){ c.strokeStyle='rgba(220,245,255,'+(0.3+R()*0.4)+')'; c.lineWidth=1; c.beginPath(); c.arc(R()*W, R()*H, 1.5+R()*3, 0, Math.PI*2); c.stroke(); }
     } else {
       gr=c.createLinearGradient(0,0,0,H);
       gr.addColorStop(0,'#2b0b3a'); gr.addColorStop(0.45,'#b02a3a'); gr.addColorStop(0.75,'#ff9a3c'); gr.addColorStop(1,'#ffd27a');
@@ -1042,13 +1400,16 @@
     volcano:{name:'LE VOLCAN', ico:'🌋', desc:'Un cratère au centre, des plateaux… et c’est la lave qui monte.', gen:genVolcano, waterStart:500, rise:'🌋 La lave monte !'},
     moon:{name:'LA LUNE', ico:'🌙', desc:'Gravité réduite : on saute plus haut, les obus vont plus loin. Cratères et astéroïdes.', gen:genMoon, waterStart:516, grav:0.55},
     desert:{name:'LE DÉSERT', ico:'🏜️', desc:'Dunes, cactus, une grande cuvette… et une pyramide avec sa chambre secrète.', gen:genDesert, waterStart:504},
-    factory:{name:'L’USINE', ico:'🏭', desc:'Passerelles d’acier sur deux étages, cheminées… et deux cuves d’acide où l’on fond.', gen:genFactory, waterStart:470, rise:'🧪 L’acide monte !'},
+    factory:{name:'L’USINE', ico:'🏭', desc:'Passerelles d’acier, monte-charges (téléporteurs) et une cuve d’acide au centre où l’on fond.', gen:genFactory, waterStart:470, rise:'🧪 L’acide monte !'},
     jungle:{name:'LA JUNGLE', ico:'🌴', desc:'Arbres géants (on tient sur la canopée), une rivière et un temple oublié.', gen:genJungle, waterStart:470},
-    sky:{name:'CITÉ CÉLESTE', ico:'☁️', desc:'Îles flottantes et ponts de nuages, rien en dessous. Le vent y souffle plus fort.', gen:genSky, waterStart:504, windMul:1.35, rise:'☁️ Les nuages montent !'}
+    sky:{name:'CITÉ CÉLESTE', ico:'☁️', desc:'Îles flottantes et ponts de nuages, rien en dessous. Le vent y souffle plus fort.', gen:genSky, waterStart:504, windMul:1.35, rise:'☁️ Les nuages montent !'},
+    canyon:{name:'LE CANYON', ico:'🏞️', desc:'Deux mesas de grès rayées de roche dure, un pont de planches et un canyon profond. Corniches pour remonter.', gen:genCanyon, waterStart:494},
+    cave:{name:'GROTTE DE CRISTAL', ico:'💎', desc:'Caverne fermée : plafond bas, stalactites, géode flottante et deux portails. Pas de vent.', gen:genCave, waterStart:500, indoor:true},
+    reef:{name:'LE RÉCIF', ico:'🐠', desc:'Le fond de la mer : coraux, arche de roche et une épave. Sous l’eau, gravité réduite.', gen:genReef, waterStart:500, grav:0.75, windMul:0.6, rise:'🦑 Les abysses montent !'}
   };
 
   CG.botsMaps={
-    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert','factory','jungle','sky'],
+    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert','factory','jungle','sky','canyon','cave','reef'],
     LEAF:LEAF,
     EMPTY:EMPTY, DIRT:DIRT, STONE:STONE,
     generate:function(key, n, seed){ return MAPS[key].gen(n, rng(seed)); },
