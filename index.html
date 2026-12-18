@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=77">
+<link rel="stylesheet" href="css/style.css?v=78">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=77"></script>
-<script src="js/intro.js?v=77"></script>
+<script src="js/audio.js?v=78"></script>
+<script src="js/intro.js?v=78"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -60,6 +60,10 @@
       <div class="join-row">
         <input type="text" id="hubJoinCode" data-enter="hubJoinBtn" aria-label="Code de la salle ou lien d'invitation" placeholder="Code" maxlength="300" style="text-transform:uppercase;" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
         <button class="btn yellow" id="hubJoinBtn" type="button"><span>▶ Rejoindre</span></button>
+      </div>
+      <div class="hub-rejoin" id="hubRejoin" hidden>
+        <button class="btn ghost small" id="hubRejoinBtn" type="button"><span>↩ Revenir dans la salle</span></button>
+        <button class="hub-rejoin-x" id="hubRejoinForget" type="button" aria-label="Oublier cette salle" title="Oublier cette salle">✕</button>
       </div>
       <p class="theme-count hub-join-msg" id="hubJoinMsg" role="status">Tape le code de l'hôte (ou colle son lien) : on trouve tout seul à quel jeu il joue.</p>
     </section>
@@ -3400,33 +3404,33 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=77"></script>
-<script src="js/net.js?v=77"></script>
+<script src="js/common.js?v=78"></script>
+<script src="js/net.js?v=78"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=77" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=77" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=77" as="script">
-<link rel="prefetch" href="js/loup.js?v=77" as="script">
-<link rel="prefetch" href="js/garou.js?v=77" as="script">
-<link rel="prefetch" href="js/classement.js?v=77" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=77" as="script">
-<link rel="prefetch" href="js/emoji.js?v=77" as="script">
-<link rel="prefetch" href="js/chaine.js?v=77" as="script">
-<link rel="prefetch" href="js/esprits.js?v=77" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=77" as="script">
-<link rel="prefetch" href="js/bac.js?v=77" as="script">
-<link rel="prefetch" href="js/bombe.js?v=77" as="script">
-<link rel="prefetch" href="js/dernier.js?v=77" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=77" as="script">
-<link rel="prefetch" href="js/enchere.js?v=77" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=77" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=77" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=77" as="script">
-<link rel="prefetch" href="js/bots.js?v=77" as="script">
-<script src="js/pwa.js?v=77"></script>
-<script src="js/party.js?v=77"></script>
-<script src="js/account.js?v=77"></script>
-<script src="js/join.js?v=77"></script>
-<script src="js/hub.js?v=77"></script>
+<link rel="prefetch" href="js/demicercle.js?v=78" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=78" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=78" as="script">
+<link rel="prefetch" href="js/loup.js?v=78" as="script">
+<link rel="prefetch" href="js/garou.js?v=78" as="script">
+<link rel="prefetch" href="js/classement.js?v=78" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=78" as="script">
+<link rel="prefetch" href="js/emoji.js?v=78" as="script">
+<link rel="prefetch" href="js/chaine.js?v=78" as="script">
+<link rel="prefetch" href="js/esprits.js?v=78" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=78" as="script">
+<link rel="prefetch" href="js/bac.js?v=78" as="script">
+<link rel="prefetch" href="js/bombe.js?v=78" as="script">
+<link rel="prefetch" href="js/dernier.js?v=78" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=78" as="script">
+<link rel="prefetch" href="js/enchere.js?v=78" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=78" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=78" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=78" as="script">
+<link rel="prefetch" href="js/bots.js?v=78" as="script">
+<script src="js/pwa.js?v=78"></script>
+<script src="js/party.js?v=78"></script>
+<script src="js/account.js?v=78"></script>
+<script src="js/join.js?v=78"></script>
+<script src="js/hub.js?v=78"></script>
 </body>
 </html>

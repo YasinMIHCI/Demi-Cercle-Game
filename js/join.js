@@ -45,6 +45,23 @@
     BUTTONS[i.create]={route:r, kind:'create'};
   });
   CG.ROOM_PREFIXES=PREFIXES;
+  CG.gameLabel=function(route){ return GAMES[route] ? GAMES[route].label : ''; };
+  CG.gameIcon=function(route){ return GAMES[route] ? GAMES[route].icon : ''; };
+
+  /* ---------- dernière salle rejointe : le hub propose d'y revenir (quelques heures) ---------- */
+  var LAST_KEY='cg_last_room', LAST_TTL=3*3600*1000;
+  CG.lastRoom=function(){
+    var r=null; try{ r=JSON.parse(localStorage.getItem(LAST_KEY)||'null'); }catch(e){}
+    if(!r || !GAMES[r.route] || !r.code || !(Date.now()-r.t<LAST_TTL)) return null;
+    return r;
+  };
+  CG.forgetLastRoom=function(code){
+    var r=CG.lastRoom();
+    if(!code || (r && r.code===code)){ try{ localStorage.removeItem(LAST_KEY); }catch(e){} }
+  };
+  function rememberRoom(route, code){
+    try{ localStorage.setItem(LAST_KEY, JSON.stringify({route:route, code:code, t:Date.now()})); }catch(e){}
+  }
 
   /* ---------- pseudo ---------- */
   function savedName(route){
@@ -142,6 +159,7 @@
       if(stale(id)) return;
       S.searching=false;
       if(!route){
+        if(navigator.onLine!==false) CG.forgetLastRoom(S.code);
         if(navigator.onLine===false) fail('Pas d’internet.', 'search', 'Active le wifi ou les données mobiles, puis réessaie.');
         else fail('Aucune salle trouvée avec ce code.', 'search', 'Vérifie le code auprès de l’hôte (et qu’il a bien créé la salle).');
         return;
@@ -182,7 +200,10 @@
       if(stale(id) || S.phase!=='connect') return;
       var text=label ? label.textContent.trim() : '';
       if(el.classList.contains('connected')) done();
-      else if(el.classList.contains('error')) fail(errorText(text), 'connect', errorHint(text));
+      else if(el.classList.contains('error')){
+        if(/INTROUVABLE/.test(text)) CG.forgetLastRoom(S.code);
+        fail(errorText(text), 'connect', errorHint(text));
+      }
       else if(el.classList.contains('connecting')){ S.detail=text; render(); }
     }
     observer=new MutationObserver(check);
@@ -208,6 +229,7 @@
   }
   function done(){
     var from=S.from;
+    rememberRoom(S.route, S.code);
     S=null;
     hideSheet();
     CG.buzz(40);

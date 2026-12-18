@@ -392,6 +392,12 @@ input[type=range]{width:100%;accent-color:var(--red-bright);height:6px;}
   padding:8px 16px;
 }
 .hub-return-bar .btn{padding:8px 16px;font-size:0.9rem;min-height:42px;}
+/* bouton 🎵 / 🔇 : couper la musique du jeu sans repasser par le hub */
+.hub-return-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.hub-music-btn{flex:none;width:44px;height:42px;padding:0;font-size:1.25rem;line-height:1;background:#000;color:#fff;
+  border:2px solid #fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.hub-music-btn.off{border-color:#555;opacity:0.8;}
+.hub-music-btn:active{transform:scale(0.94);}
 
 /* ---------- LE CAMÉLÉON ---------- */
 .cham-screen{display:none;animation:fadeIn .35s ease;}
@@ -1426,3 +1432,12 @@ kbd{display:inline-block;border:1px solid #666;border-bottom-width:2px;border-ra
 .confirm-box{text-align:center;max-width:400px;border-color:var(--yellow);}
 .confirm-box .subtitle{margin-bottom:6px;}
 .confirm-box .subtitle[hidden]{display:none;}
+
+/* hub : « Revenir dans la salle » (dernière salle rejointe) */
+.hub-rejoin{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.hub-rejoin[hidden]{display:none;}
+.hub-rejoin .btn{margin:0 0 0 4px;flex:1 1 auto;min-width:0;text-align:left;}
+.hub-rejoin .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hub-rejoin .btn b{color:var(--yellow);font-weight:normal;}
+.hub-rejoin-x{flex:none;width:40px;height:40px;background:#000;color:#aaa;border:2px solid #444;cursor:pointer;font-weight:700;}
+.hub-rejoin-x:active{transform:scale(0.94);}

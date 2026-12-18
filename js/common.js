@@ -323,6 +323,7 @@
     e.preventDefault(); e.stopPropagation();
     confirmBox({title:'QUITTER LA SALLE ?', text:'Tu reviens au hub. Pour revenir dans la partie, il faudra retaper le code.', ok:'🏠 Quitter', cancel:'Rester'}, function(){
       leaveOk=true;
+      if(CG.allowLeave) CG.allowLeave();    /* le routeur (hub.js) ne redemande pas */
       try{ btn.click(); } finally { leaveOk=false; }
     });
   }, true);

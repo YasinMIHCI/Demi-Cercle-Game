@@ -41,6 +41,13 @@ Tout le son passe par `js/audio.js` (un seul contexte audio pour le site) :
   premier geste (pendant l'intro, toucher l'écran active le son sans la passer). Sur
   iPhone, le son est débloqué au relâché du doigt et une piste muette empêche le bouton
   « silencieux » de couper le son.
+- **Ta propre musique en fond** (Spotify, Deezer…) : tant que la musique du jeu est coupée,
+  le site ne réclame plus le son du téléphone. Il ne lance ni piste muette ni mode
+  « lecture » et ses bruitages se mélangent à ta musique (sur iPhone ils suivent alors le
+  bouton silencieux). La piste muette ne sert qu'à l'iPhone, jamais sur Android.
+  Musique coupée = séquenceur arrêté (il ne tourne plus en silence).
+- Bouton **🎵 / 🔇** en haut de chaque jeu : couper ou remettre la musique du jeu sans
+  repasser par le hub (synchronisé avec les Réglages).
 
 ## Ergonomie
 
@@ -55,8 +62,12 @@ Tout le son passe par `js/audio.js` (un seul contexte audio pour le site) :
   tapé est retenu pour tous les jeux.
 - **Créer une salle** : le pseudo est demandé s'il manque, et le code peut rester vide (un code
   est tiré au hasard, ex. `COMBO-8166`).
-- **Quitter une salle** : « Retour au hub » demande confirmation quand on est dans une salle en
-  ligne (un doigt qui glisse ne fait plus perdre sa place). Échap ferme la fenêtre du dessus.
+- **Quitter une salle** : « Retour au hub » et le bouton retour du téléphone (ou du navigateur)
+  demandent confirmation quand on est dans une salle en ligne : un doigt qui glisse ne fait
+  plus perdre sa place. Échap ferme la fenêtre du dessus.
+- **Revenir dans la salle** : le hub propose « ↩ Revenir dans … » pour la dernière salle
+  rejointe (pendant 3 h, oubliée si elle n'existe plus, ✕ pour l'effacer).
+- Le titre de l'onglet (et de l'app dans le sélecteur d'apps) indique le jeu en cours.
 - **Favoris** : une étoile ☆ sur chaque carte ; les favoris passent en tête (mémorisés sur l'appareil).
 - **Hub** : cartes compactes (2 colonnes sur téléphone), nombre de joueurs en pastille (👥 3-8)
   et filtre « On est combien ? » qui met en avant les jeux jouables (choix mémorisé).

@@ -9,6 +9,10 @@
     for(var i=0;i<views.length;i++){ views[i].classList.remove('active'); }
     $('view-'+name).classList.add('active');
     window.scrollTo({top:0,behavior:'auto'});
+    /* titre de l'onglet / de l'app dans le sélecteur d'apps : le jeu en cours */
+    var label=name!=='hub' && CG.gameLabel ? CG.gameLabel(name) : '';
+    document.title = label ? label+' — CRAZY GAMES' : 'CRAZY GAMES';
+    if(name==='hub') paintRejoin();
   }
 
   function parseHash(){
@@ -117,13 +121,52 @@
       showView('hub');
     }
   }
-  window.addEventListener('hashchange', function(){ router(false); });
+  /* Bouton retour du téléphone (ou du navigateur) en pleine salle : comme
+     « Retour au hub », on demande avant de quitter. On remet le jeu dans
+     l'historique (sans rien recharger) pour que la partie continue. */
+  var lastHash=location.hash, leaveUntil=0;
+  CG.allowLeave=function(){ leaveUntil=Date.now()+2000; };
+  function routeOf(h){ return (String(h||'').replace(/^#/,'').split('?')[0])||'hub'; }
+  function inRoom(route){
+    var v=$('view-'+route), st=v && v.querySelector('.net-status');
+    return !!(st && st.classList.contains('connected'));
+  }
+  window.addEventListener('hashchange', function(){
+    var prev=routeOf(lastHash);
+    if(parseHash().route==='hub' && prev!=='hub' && Date.now()>leaveUntil && inRoom(prev)){
+      try{ history.pushState(null, '', lastHash || '#'+prev); }catch(e){ location.hash=lastHash; return; }
+      CG.confirm({title:'QUITTER LA SALLE ?', text:'Tu reviens au hub. Pour revenir dans la partie, il faudra retaper le code.', ok:'🏠 Quitter', cancel:'Rester'}, function(){
+        CG.allowLeave(); location.hash='hub';
+      });
+      return;
+    }
+    lastHash=location.hash;
+    router(false);
+  });
 
   /* Lien ou QR code d'invitation : on entre directement dans la salle ; une petite
      fenêtre demande le pseudo s'il n'est pas encore connu (js/join.js). */
   function autoJoin(route, code){ if(code) CG.joinRoom(route, code, {from:'link'}); }
 
   function goHome(){ location.hash='hub'; }
+
+  /* ----- « Revenir dans la salle » : la dernière salle rejointe, en un geste ----- */
+  function paintRejoin(){
+    var box=$('hubRejoin'); if(!box) return;
+    var r=CG.lastRoom && CG.lastRoom();
+    box.hidden=!r;
+    if(!r) return;
+    var btn=$('hubRejoinBtn'), label=CG.gameLabel(r.route);
+    btn.innerHTML='<span>↩ Revenir dans '+CG.escapeHtml(CG.gameIcon(r.route))+' <b>'+CG.escapeHtml(r.code)+'</b></span>';
+    btn.title=label+' — salle '+r.code;
+    btn.setAttribute('aria-label', 'Revenir dans la salle '+r.code+' ('+label+')');
+  }
+  $('hubRejoinBtn').addEventListener('click',function(){
+    var r=CG.lastRoom(); if(!r){ paintRejoin(); return; }
+    CG.sfxToggle();
+    CG.joinRoom(r.route, r.code, {from:'hub'});
+  });
+  $('hubRejoinForget').addEventListener('click',function(){ CG.sfxToggle(); CG.forgetLastRoom(); paintRejoin(); try{ $('hubJoinCode').focus(); }catch(e){} });
   $('hubReturnBtn').addEventListener('click',function(){ CG.sfxToggle(); goHome(); });
   $('playDemicercleBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='demicercle'; });
   $('playSoireeBtn').addEventListener('click',function(){ CG.sfxToggle(); location.hash='soiree'; });
@@ -147,18 +190,44 @@
   /* ----- hub : fenêtre d'infos ----- */
   CG.wireModal('hubInfoModal', 'hubInfoBtn');
 
-  /* ----- son et musique : rangés dans les Réglages ----- */
+  /* ----- son et musique : rangés dans les Réglages, + un bouton 🎵 dans chaque jeu ----- */
+  function musicPlaying(){ return !!(window.CGAudio && CGAudio.isMusicOn() && !CG.isMuted()); }
+  var musicBtns=[];
   function refreshSoundToggles(){
     $('setSoundOn').checked = !CG.isMuted();
     $('setMusicOn').checked = !!(window.CGAudio && CGAudio.isMusicOn());
+    var on=musicPlaying();
+    musicBtns.forEach(function(b){
+      b.textContent = on ? '🎵' : '🔇';
+      b.setAttribute('aria-pressed', on?'true':'false');
+      b.setAttribute('aria-label', on ? 'Musique du jeu : activée (toucher pour la couper)' : 'Musique du jeu : coupée (toucher pour la remettre)');
+      b.title = on ? 'Couper la musique du jeu' : 'Remettre la musique du jeu';
+      b.classList.toggle('off', !on);
+    });
   }
   $('setSoundOn').addEventListener('change',function(){
     CG.setMuted(!this.checked);
     if(this.checked) CG.sfxToggle();
+    refreshSoundToggles();
   });
   $('setMusicOn').addEventListener('change',function(){
     if(window.CGAudio) CGAudio.setMusicOn(this.checked);
     CG.sfxToggle();
+    refreshSoundToggles();
+  });
+  /* ta propre musique en fond (Spotify…) : un toucher pour couper celle du jeu, sans passer par le hub */
+  Array.prototype.forEach.call(document.querySelectorAll('.hub-return-bar'), function(bar){
+    var b=document.createElement('button');
+    b.type='button'; b.className='hub-music-btn';
+    b.addEventListener('click',function(){
+      if(!window.CGAudio) return;
+      if(musicPlaying()) CGAudio.setMusicOn(false);
+      else { if(CG.isMuted()) CG.setMuted(false); CGAudio.setMusicOn(true); }
+      CG.sfxToggle();
+      refreshSoundToggles();
+    });
+    bar.appendChild(b);
+    musicBtns.push(b);
   });
   $('settingsBtn').addEventListener('click', refreshSoundToggles);
 

@@ -8,6 +8,14 @@
    « silencieux » : jouer en même temps une piste <audio> muette fait passer la
    page en mode « lecture », comme une vidéo.
 
+   Musique perso du joueur (Spotify, Deezer…) : le mode « lecture » et la piste
+   muette prennent la main sur le son du téléphone et coupent sa musique. On ne
+   les demande donc que si la musique du jeu est allumée. Musique du jeu coupée
+   (ou tout le son) : session « ambient », les bruitages se mélangent à sa
+   musique (sur iPhone, ils suivent alors le bouton silencieux, comme dans les
+   jeux natifs). La piste muette ne sert qu'à l'iPhone : jamais sur Android, où
+   elle suffisait à mettre en pause la musique du joueur.
+
    Musiques (composées pour le site, dans un esprit acid-jazz) :
    - lounge : hub et menus (jazz feutré, piano électrique, vibraphone, balais) ;
    - heist  : jeux de soirée (funk, basse slap, clavinet, cuivres) ;
@@ -69,10 +77,14 @@
     ['touchend','click','keydown','pointerup'].forEach(function(ev){ document.removeEventListener(ev, tryUnlock, true); });
   }
   A.onUnlock=function(cb){ if(A.unlocked) cb(); else unlockCbs.push(cb); };
+  var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   var silentEl=null;
   function silentAudio(){
     /* iOS : une piste <audio> muette met la page en mode « lecture » (le bouton silencieux ne coupe plus le son) */
-    if(silentEl) return;
+    if(silentEl){
+      if(silentEl.paused){ var p1=silentEl.play(); if(p1 && p1.catch) p1.catch(function(){}); }
+      return;
+    }
     try{
       var sr=8000, n=sr/2, b=new ArrayBuffer(44+n*2), v=new DataView(b);
       function w(o,s){ for(var i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); }
@@ -85,9 +97,19 @@
       var p=silentEl.play(); if(p && p.catch) p.catch(function(){});
     }catch(e){}
   }
+  /* musique du jeu allumée : on prend le son du téléphone (mode « lecture ») ;
+     sinon on se mélange à la musique du joueur sans l'interrompre */
+  function takesOver(){ return !muted && musicOn; }
+  function updateSession(){
+    var lead=takesOver();
+    try{ if(navigator.audioSession) navigator.audioSession.type = lead ? 'playback' : 'ambient'; }catch(e){}
+    if(lead && IOS) silentAudio();
+    else if(silentEl && !silentEl.paused){ try{ silentEl.pause(); }catch(e){} }
+  }
+  /* dès le chargement (avant tout son) : la page ne doit pas réclamer le son pour rien */
+  try{ if(navigator.audioSession && !takesOver()) navigator.audioSession.type='ambient'; }catch(e){}
   function tryUnlock(){
-    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
-    silentAudio();
+    updateSession();
     if(ctx.state!=='running'){ var p=ctx.resume(); if(p && p.then) p.then(fireUnlock, function(){}); }
     else fireUnlock();
   }
@@ -102,12 +124,14 @@
     muted=!!v;
     try{ localStorage.setItem('crazygames_muted', muted?'1':'0'); }catch(e){}
     var t=ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(muted?0:1, t, 0.05);
+    updateSession(); apply();
   };
   A.isMusicOn=function(){ return musicOn; };
   A.setMusicOn=function(v){
     musicOn=!!v;
     try{ localStorage.setItem('crazygames_music', musicOn?'1':'0'); }catch(e){}
     var t=ctx.currentTime; musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(musicOn?MUSIC_LEVEL*vol.music:0, t, 0.15);
+    updateSession(); apply();
   };
   A.setVolume=function(k, v){
     vol[k]=Math.max(0, Math.min(1, v));
@@ -314,7 +338,8 @@
     }
   }
   function apply(){
-    if(!allowMusic || !A.unlocked || !wanted || document.hidden){ if(cur && (!wanted || document.hidden || !allowMusic)) stopCurrent(0.5); return; }
+    /* musique coupée (ou tout le son) : le séquenceur s'arrête au lieu de jouer en silence */
+    if(!allowMusic || !A.unlocked || !wanted || !musicOn || muted || document.hidden){ if(cur) stopCurrent(0.5); return; }
     if(!cur || cur.name!==wanted) startTrack(wanted);
   }
   /* le jeu indique quelle musique il veut ; elle démarre dès que le son est débloqué */
