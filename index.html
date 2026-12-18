@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=76">
+<link rel="stylesheet" href="css/style.css?v=78">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=76"></script>
-<script src="js/intro.js?v=76"></script>
+<script src="js/audio.js?v=78"></script>
+<script src="js/intro.js?v=78"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -58,10 +58,14 @@
     <section class="hub-join" aria-labelledby="hubJoinTitle">
       <h2 class="hub-join-title" id="hubJoinTitle">🚪 Rejoindre une partie</h2>
       <div class="join-row">
-        <input type="text" id="hubJoinCode" data-enter="hubJoinBtn" aria-label="Code de la salle" placeholder="Code" maxlength="20" style="text-transform:uppercase;" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
+        <input type="text" id="hubJoinCode" data-enter="hubJoinBtn" aria-label="Code de la salle ou lien d'invitation" placeholder="Code" maxlength="300" style="text-transform:uppercase;" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
         <button class="btn yellow" id="hubJoinBtn" type="button"><span>▶ Rejoindre</span></button>
       </div>
-      <p class="theme-count hub-join-msg" id="hubJoinMsg" role="status">Tape le code de l'hôte : on trouve tout seul à quel jeu il joue.</p>
+      <div class="hub-rejoin" id="hubRejoin" hidden>
+        <button class="btn ghost small" id="hubRejoinBtn" type="button"><span>↩ Revenir dans la salle</span></button>
+        <button class="hub-rejoin-x" id="hubRejoinForget" type="button" aria-label="Oublier cette salle" title="Oublier cette salle">✕</button>
+      </div>
+      <p class="theme-count hub-join-msg" id="hubJoinMsg" role="status">Tape le code de l'hôte (ou colle son lien) : on trouve tout seul à quel jeu il joue.</p>
     </section>
 
     <div class="hub-filter" role="group" aria-labelledby="hubFilterLabel">
@@ -345,7 +349,7 @@
         <button class="btn ghost small format-opt" id="formatBtn2v2" data-format="2v2"><span>👥 2 VS 2</span></button>
         <button class="btn ghost small format-opt" id="formatBtnRot" data-format="rot"><span>🔄 ÉQUIPES TOURNANTES (3-10)</span></button>
       </div>
-      <label for="hostCodeInput">Code de la salle (choisis-le, tes amis tapent le même)</label>
+      <label for="hostCodeInput">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
       <input type="text" id="hostCodeInput" data-room-code="createRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
       <div class="btn-row">
         <button class="btn yellow small" id="createRoomBtn"><span>Créer la salle</span></button>
@@ -576,7 +580,7 @@
         <div class="btn-row">
           <button class="btn ghost small" id="chamAddWordBtn"><span>＋ Ajouter à la banque</span></button>
         </div>
-        <label for="chamHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="chamHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="chamHostCode" data-room-code="chamCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="chamCreateRoomBtn"><span>Créer la salle</span></button>
@@ -752,7 +756,7 @@
           <button class="btn ghost small" id="impAddQBtn"><span>＋ Ajouter à la banque</span></button>
           <span class="theme-count" id="impBankCount" style="margin:0;align-self:center;"></span>
         </div>
-        <label for="impHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="impHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="impHostCode" data-room-code="impCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="impCreateRoomBtn"><span>Créer la salle</span></button>
@@ -881,7 +885,7 @@
           <button class="btn ghost small format-opt active" data-count="10"><span>10</span></button>
           <button class="btn ghost small format-opt" data-count="15"><span>15</span></button>
         </div>
-        <label for="emoHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="emoHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="emoHostCode" data-room-code="emoCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="emoCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -975,7 +979,7 @@
           <button class="btn ghost small format-opt active" data-count="8"><span>8</span></button>
           <button class="btn ghost small format-opt" data-count="12"><span>12</span></button>
         </div>
-        <label for="adjHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="adjHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="adjHostCode" data-room-code="adjCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="adjCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1088,7 +1092,7 @@
           <button class="btn ghost small format-opt active" data-manches="3"><span>3</span></button>
           <button class="btn ghost small format-opt" data-manches="5"><span>5</span></button>
         </div>
-        <label for="chnHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="chnHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="chnHostCode" data-room-code="chnCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="chnCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1181,7 +1185,7 @@
           <button class="btn ghost small format-opt active" data-manches="3"><span>3</span></button>
           <button class="btn ghost small format-opt" data-manches="5"><span>5</span></button>
         </div>
-        <label for="espHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="espHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="espHostCode" data-room-code="espCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="espCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1279,7 +1283,7 @@
           <button class="btn ghost small format-opt active" data-manches="3"><span>3</span></button>
           <button class="btn ghost small format-opt" data-manches="5"><span>5</span></button>
         </div>
-        <label for="ddbHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="ddbHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="ddbHostCode" data-room-code="ddbCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="ddbCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1377,7 +1381,7 @@
           <button class="btn ghost small format-opt active" data-manches="1"><span>1</span></button>
           <button class="btn ghost small format-opt" data-manches="3"><span>3</span></button>
         </div>
-        <label for="bmbHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="bmbHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="bmbHostCode" data-room-code="bmbCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="bmbCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1474,7 +1478,7 @@
           <button class="btn ghost small format-opt" data-manches="8"><span>8</span></button>
         </div>
         </div>
-        <label for="lbacHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="lbacHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="lbacHostCode" data-room-code="lbacCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="lbacCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1572,7 +1576,7 @@
           <button class="btn ghost small format-opt" data-count="8"><span>8</span></button>
           <button class="btn ghost small format-opt" data-count="10"><span>10</span></button>
         </div>
-        <label for="fxmHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="fxmHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="fxmHostCode" data-room-code="fxmCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row"><button class="btn yellow small" id="fxmCreateRoomBtn"><span>Créer la salle</span></button></div>
       </div>
@@ -1680,7 +1684,7 @@
           <button class="btn ghost small" id="qaeAddQBtn"><span>＋ Ajouter à la banque</span></button>
           <span class="theme-count" id="qaeBankCount" style="margin:0;align-self:center;"></span>
         </div>
-        <label for="qaeHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="qaeHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="qaeHostCode" data-room-code="qaeCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="qaeCreateRoomBtn"><span>Créer la salle</span></button>
@@ -1863,7 +1867,7 @@
 
       <div class="panel">
         <h2 class="screen-title panel-title">🔑 CRÉER LA SOIRÉE</h2>
-        <label for="partyHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="partyHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="partyHostCode" data-room-code="partyCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="partyCreateRoomBtn"><span>Créer la soirée</span></button>
@@ -2006,7 +2010,7 @@
       <div class="panel">
         <h2 class="screen-title panel-title">🔑 CRÉER UNE SALLE</h2>
         <p class="subtitle" style="margin-bottom:6px;">2 à 8 joueurs, tout le monde voit la même photo en même temps.</p>
-        <label for="copHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="copHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="copHostCode" data-room-code="copCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="copCreateRoomBtn"><span>Créer la salle</span></button>
@@ -2132,7 +2136,7 @@
           <button class="btn ghost small" id="clsAddQBtn"><span>＋ Ajouter à la banque</span></button>
           <span class="theme-count" id="clsBankCount" style="margin:0;align-self:center;"></span>
         </div>
-        <label for="clsHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="clsHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="clsHostCode" data-room-code="clsCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="clsCreateRoomBtn"><span>Créer la salle</span></button>
@@ -2298,7 +2302,7 @@
           <button class="btn ghost small format-opt active" data-timer="30"><span>30 s</span></button>
           <button class="btn ghost small format-opt" data-timer="45"><span>45 s</span></button>
         </div>
-        <label for="botsHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="botsHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="botsHostCode" data-room-code="botsCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="botsCreateRoomBtn"><span>Créer la salle</span></button>
@@ -2478,7 +2482,7 @@
 
       <div class="panel">
         <h2 class="screen-title panel-title">🔑 CRÉER UNE SALLE</h2>
-        <label for="garouHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="garouHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="garouHostCode" data-room-code="garouCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="garouCreateRoomBtn"><span>Créer la salle</span></button>
@@ -2632,7 +2636,7 @@
           <button class="btn ghost small format-opt active" data-timer="240"><span>4 min</span></button>
           <button class="btn ghost small format-opt" data-timer="300"><span>5 min</span></button>
         </div>
-        <label for="loupHostCode">Code de la salle (choisis-le, tes amis tapent le même)</label>
+        <label for="loupHostCode">Code de la salle (au choix, ou laisse vide : on en tire un)</label>
         <input type="text" id="loupHostCode" data-room-code="loupCreateRoomBtn" placeholder="Ex : SOIREE-YASIN" maxlength="20" style="text-transform:uppercase;" autocomplete="off">
         <div class="btn-row">
           <button class="btn yellow small" id="loupCreateRoomBtn"><span>Créer la salle</span></button>
@@ -3281,6 +3285,41 @@
   </div>
 </div>
 
+<!-- REJOINDRE : pseudo (si inconnu) puis connexion directe à la salle (js/join.js) -->
+<div class="modal-overlay" id="joinSheet" role="dialog" aria-modal="true" aria-labelledby="joinSheetTitle">
+  <div class="modal-box join-sheet">
+    <button class="modal-close" id="joinSheetClose" type="button" aria-label="Fermer">✕</button>
+    <div class="join-sheet-icon" id="joinSheetIcon" aria-hidden="true">🚪</div>
+    <h2 class="screen-title join-sheet-title" id="joinSheetTitle">REJOINDRE UNE PARTIE</h2>
+    <div class="join-sheet-code" id="joinSheetCode"></div>
+    <p class="subtitle join-sheet-lead" id="joinSheetLead" hidden></p>
+    <form id="joinSheetForm" class="join-sheet-form" hidden autocomplete="off">
+      <label for="joinSheetName">Ton pseudo</label>
+      <input type="text" id="joinSheetName" placeholder="Ex : Yasin" maxlength="18" autocomplete="nickname" autocapitalize="words" enterkeyhint="go" spellcheck="false">
+      <button class="btn yellow" id="joinSheetGo" type="submit"><span id="joinSheetGoLabel">▶ Entrer dans la salle</span></button>
+    </form>
+    <div class="join-sheet-wait" id="joinSheetWait" hidden aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="join-sheet-status" id="joinSheetStatus" role="status" aria-live="polite"></p>
+    <p class="theme-count join-sheet-detail" id="joinSheetDetail" hidden></p>
+    <div class="btn-row center join-sheet-actions" id="joinSheetActions" hidden>
+      <button class="btn yellow small" id="joinSheetRetry" type="button"><span>🔁 Réessayer</span></button>
+      <button class="btn ghost small" id="joinSheetCancel" type="button"><span>Fermer</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMATION (CG.confirm, js/common.js) -->
+<div class="modal-overlay" id="cgConfirm" role="alertdialog" aria-modal="true" aria-labelledby="cgConfirmTitle" aria-describedby="cgConfirmText">
+  <div class="modal-box confirm-box">
+    <h2 class="screen-title" id="cgConfirmTitle" style="font-size:1.6rem;"></h2>
+    <p class="subtitle" id="cgConfirmText"></p>
+    <div class="btn-row center">
+      <button class="btn small" id="cgConfirmOk" type="button"><span>OK</span></button>
+      <button class="btn ghost small" id="cgConfirmCancel" type="button" data-dismiss><span>Annuler</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- INSTALL APP MODAL -->
 <div class="modal-overlay" id="installModal">
   <div class="modal-box">
@@ -3365,32 +3404,33 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=76"></script>
-<script src="js/net.js?v=76"></script>
+<script src="js/common.js?v=78"></script>
+<script src="js/net.js?v=78"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=76" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=76" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=76" as="script">
-<link rel="prefetch" href="js/loup.js?v=76" as="script">
-<link rel="prefetch" href="js/garou.js?v=76" as="script">
-<link rel="prefetch" href="js/classement.js?v=76" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=76" as="script">
-<link rel="prefetch" href="js/emoji.js?v=76" as="script">
-<link rel="prefetch" href="js/chaine.js?v=76" as="script">
-<link rel="prefetch" href="js/esprits.js?v=76" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=76" as="script">
-<link rel="prefetch" href="js/bac.js?v=76" as="script">
-<link rel="prefetch" href="js/bombe.js?v=76" as="script">
-<link rel="prefetch" href="js/dernier.js?v=76" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=76" as="script">
-<link rel="prefetch" href="js/enchere.js?v=76" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=76" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=76" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=76" as="script">
-<link rel="prefetch" href="js/bots.js?v=76" as="script">
-<script src="js/pwa.js?v=76"></script>
-<script src="js/party.js?v=76"></script>
-<script src="js/account.js?v=76"></script>
-<script src="js/hub.js?v=76"></script>
+<link rel="prefetch" href="js/demicercle.js?v=78" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=78" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=78" as="script">
+<link rel="prefetch" href="js/loup.js?v=78" as="script">
+<link rel="prefetch" href="js/garou.js?v=78" as="script">
+<link rel="prefetch" href="js/classement.js?v=78" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=78" as="script">
+<link rel="prefetch" href="js/emoji.js?v=78" as="script">
+<link rel="prefetch" href="js/chaine.js?v=78" as="script">
+<link rel="prefetch" href="js/esprits.js?v=78" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=78" as="script">
+<link rel="prefetch" href="js/bac.js?v=78" as="script">
+<link rel="prefetch" href="js/bombe.js?v=78" as="script">
+<link rel="prefetch" href="js/dernier.js?v=78" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=78" as="script">
+<link rel="prefetch" href="js/enchere.js?v=78" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=78" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=78" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=78" as="script">
+<link rel="prefetch" href="js/bots.js?v=78" as="script">
+<script src="js/pwa.js?v=78"></script>
+<script src="js/party.js?v=78"></script>
+<script src="js/account.js?v=78"></script>
+<script src="js/join.js?v=78"></script>
+<script src="js/hub.js?v=78"></script>
 </body>
 </html>

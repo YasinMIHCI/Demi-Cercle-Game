@@ -203,6 +203,13 @@
       var v=el.value.trim(); if(v){ try{ localStorage.setItem(NAME_KEY, v); }catch(e){} }
     });
   });
+  /* pseudo tapé dans la fenêtre « Rejoindre » (js/join.js) : retenu pour tous les jeux */
+  CG.preferredName=preferredName;
+  CG.rememberName=function(name){
+    name=String(name||'').trim(); if(!name) return;
+    try{ localStorage.setItem(NAME_KEY, name); }catch(e){}
+    fillNames(false);
+  };
 
   /* ---------- interface ---------- */
   var mode='login';
@@ -600,16 +607,10 @@
   }
   function joinInvite(){
     var inv=current; closeInvite();
-    if(!inv) return;
-    var j=JOIN[inv.route];
-    location.hash=inv.route;
-    /* le jeu se charge à la demande (common.js) : on attend qu'il soit prêt */
-    CG.loadGame(inv.route).then(function(){ setTimeout(function(){
-      var api=CG[j[0]];
-      if(api && api.enterJoinFlow) api.enterJoinFlow(inv.code);
-      fillNames(false);
-      CG.autoJoin(inv.route);
-    }, 300); }, function(){});
+    if(!inv || !JOIN[inv.route]) return;
+    fillNames(false);
+    /* même parcours qu'un lien d'invitation : pseudo demandé s'il manque, puis la salle (js/join.js) */
+    CG.joinRoom(inv.route, inv.code, {from:'invite'});
   }
   function startPolling(){
     clearInterval(pollTimer); pollTimer=null;

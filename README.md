@@ -41,12 +41,33 @@ Tout le son passe par `js/audio.js` (un seul contexte audio pour le site) :
   premier geste (pendant l'intro, toucher l'écran active le son sans la passer). Sur
   iPhone, le son est débloqué au relâché du doigt et une piste muette empêche le bouton
   « silencieux » de couper le son.
+- **Ta propre musique en fond** (Spotify, Deezer…) : tant que la musique du jeu est coupée,
+  le site ne réclame plus le son du téléphone. Il ne lance ni piste muette ni mode
+  « lecture » et ses bruitages se mélangent à ta musique (sur iPhone ils suivent alors le
+  bouton silencieux). La piste muette ne sert qu'à l'iPhone, jamais sur Android.
+  Musique coupée = séquenceur arrêté (il ne tourne plus en silence).
+- Bouton **🎵 / 🔇** en haut de chaque jeu : couper ou remettre la musique du jeu sans
+  repasser par le hub (synchronisé avec les Réglages).
 
 ## Ergonomie
 
-- **Rejoindre une partie** (en haut du hub) : on tape juste le code de l'hôte ; le site essaie
-  le code dans tous les jeux à la fois (`CG.findRoom`, `js/net.js`) et ouvre le bon, puis rejoint
-  directement si le pseudo est déjà connu.
+- **Rejoindre une partie** (en haut du hub) : on tape juste le code de l'hôte (ou on colle son
+  lien d'invitation) ; le site essaie le code dans tous les jeux à la fois (`CG.findRoom`,
+  `js/net.js`) et **entre directement dans la salle**, sans repasser par l'écran Créer / Rejoindre.
+- **Fenêtre « Rejoindre »** (`js/join.js`, `CG.joinRoom`) : un seul parcours pour le code tapé
+  dans le hub, le lien ou le QR code d'invitation, l'invitation d'un ami et le bouton
+  « Rejoindre » des jeux. Si le pseudo n'est pas connu, une petite fenêtre le demande (pendant
+  que la salle est recherchée), puis on arrive dans le lobby. Elle suit la connexion
+  (« Connexion en tant que… ») et explique un échec avec « Réessayer » / « Fermer ». Le pseudo
+  tapé est retenu pour tous les jeux.
+- **Créer une salle** : le pseudo est demandé s'il manque, et le code peut rester vide (un code
+  est tiré au hasard, ex. `COMBO-8166`).
+- **Quitter une salle** : « Retour au hub » et le bouton retour du téléphone (ou du navigateur)
+  demandent confirmation quand on est dans une salle en ligne : un doigt qui glisse ne fait
+  plus perdre sa place. Échap ferme la fenêtre du dessus.
+- **Revenir dans la salle** : le hub propose « ↩ Revenir dans … » pour la dernière salle
+  rejointe (pendant 3 h, oubliée si elle n'existe plus, ✕ pour l'effacer).
+- Le titre de l'onglet (et de l'app dans le sélecteur d'apps) indique le jeu en cours.
 - **Favoris** : une étoile ☆ sur chaque carte ; les favoris passent en tête (mémorisés sur l'appareil).
 - **Hub** : cartes compactes (2 colonnes sur téléphone), nombre de joueurs en pastille (👥 3-8)
   et filtre « On est combien ? » qui met en avant les jeux jouables (choix mémorisé).
@@ -282,6 +303,7 @@ js/account.js     comptes (Supabase) : connexion, statistiques, top records, pse
 supabase/schema.sql  tables et droits des comptes, à exécuter dans le SQL Editor de Supabase
 js/vendor/qrcode.js  générateur de QR codes (licence MIT)
 js/common.js      (aussi) CG.loadGame : chaque jeu n'est chargé qu'à sa première ouverture
+js/join.js        fenêtre « Rejoindre » : pseudo si besoin, puis entrée directe dans la salle (hub, lien, QR, invitation, boutons des jeux)
 js/hub.js         routeur (#hub, #demicercle, #cameleon, #imposteur, #bots, #loup, #classement, #quiaecrit, #crousprison), infos, bouton son
 ```
 
@@ -297,6 +319,8 @@ avec les nouveaux (le jeu ne se charge plus et tout reste « HORS LIGNE »).
 2. Créer `js/monjeu.js` et utiliser `CG.createRoomNet({...})` pour le multijoueur
    (voir les commentaires en tête de `js/net.js`).
 3. Exposer `CG.monjeu = {reset, enterJoinFlow}` et ajouter la route dans `js/hub.js`.
+4. Ajouter le jeu à la liste `GAMES` de `js/join.js` (préfixe des champs, icône, préfixe des salles) :
+   la fenêtre « Rejoindre » et la recherche par code du hub le prennent alors en charge.
 
 ## Lancer en local
 
