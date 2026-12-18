@@ -119,20 +119,9 @@
   }
   window.addEventListener('hashchange', function(){ router(false); });
 
-  /* Lien ou QR code d'invitation : si le pseudo est déjà connu (compte ou
-     dernière partie), on rejoint la salle directement, sans autre clic. */
-  var AUTOJOIN={demicercle:['onlineName','joinRoomBtn'], cameleon:['chamName','chamJoinRoomBtn'], imposteur:['impName','impJoinRoomBtn'],
-    loup:['loupName','loupJoinRoomBtn'], garou:['garouName','garouJoinRoomBtn'], classement:['clsName','clsJoinRoomBtn'], quiaecrit:['qaeName','qaeJoinRoomBtn'],
-    crousprison:['copName','copJoinRoomBtn'], bots:['botsName','botsJoinRoomBtn'], soiree:['partyName','partyJoinRoomBtn'], emoji:['emoName','emoJoinRoomBtn'], enchere:['adjName','adjJoinRoomBtn'], chaine:['chnName','chnJoinRoomBtn'], esprits:['espName','espJoinRoomBtn'], fauxmot:['fxmName','fxmJoinRoomBtn'], bac:['lbacName','lbacJoinRoomBtn'], bombe:['bmbName','bmbJoinRoomBtn'], dernier:['ddbName','ddbJoinRoomBtn']};
-  function autoJoin(route){
-    var a=AUTOJOIN[route]; if(!a) return;
-    CG.loadGame(route).then(function(){ setTimeout(function(){
-      var name=$(a[0]), btn=$(a[1]);
-      if(name && name.value.trim() && btn && !btn.disabled) btn.click();
-      else if(name){ try{ name.focus(); }catch(e){} }
-    }, 350); }, function(){});
-  }
-  CG.autoJoin=autoJoin;
+  /* Lien ou QR code d'invitation : on entre directement dans la salle ; une petite
+     fenêtre demande le pseudo s'il n'est pas encore connu (js/join.js). */
+  function autoJoin(route, code){ if(code) CG.joinRoom(route, code, {from:'link'}); }
 
   function goHome(){ location.hash='hub'; }
   $('hubReturnBtn').addEventListener('click',function(){ CG.sfxToggle(); goHome(); });
@@ -266,32 +255,33 @@
   });
   (function(){ var n=0; try{ n=+(localStorage.getItem(FILTER_KEY)||0); }catch(e){} applyFilter(n>=1 && n<=10 ? n : 0); })();
 
-  /* ----- « Rejoindre une partie » : un code suffit, on cherche le jeu tout seul ----- */
-  var ROOM_PREFIXES={soiree:'cgparty-', demicercle:'cgdemicercle-', cameleon:'cgcameleon-', imposteur:'cgimposteur-', emoji:'cgemoji-', enchere:'cgenchere-', chaine:'cgchaine-', esprits:'cgesprits-', fauxmot:'cgfauxmot-', bac:'cgbac-', bombe:'cgbombe-', dernier:'cgdernier-',
-    bots:'cgbots-', loup:'cgloup-', garou:'cggarou-', classement:'cgclassement-', quiaecrit:'cgquiaecrit-', crousprison:'cgcrousprison-'};
-  var GAME_OBJ={soiree:'party'};
-  var joining=false;
+  /* ----- « Rejoindre une partie » : un code suffit, on cherche le jeu tout seul -----
+     La fenêtre de js/join.js cherche la salle, demande le pseudo s'il manque (pendant
+     la recherche) et entre directement dans la salle. Un lien d'invitation collé
+     dans le champ marche aussi : le jeu y est écrit, pas besoin de le chercher. */
+  var HUB_MSG="Tape le code de l'hôte (ou colle son lien) : on trouve tout seul à quel jeu il joue.";
   function hubJoinMsg(t, err){ var m=$('hubJoinMsg'); m.textContent=t; m.classList.toggle('error', !!err); }
+  function parseInvite(text){
+    var m=/#([a-z]+)\?(?:[^#]*&)?room=([^&#\s]+)/i.exec(String(text||''));
+    if(!m) return null;
+    var code=''; try{ code=CG.cleanRoomCode(decodeURIComponent(m[2])); }catch(e){ code=CG.cleanRoomCode(m[2]); }
+    return code ? {route:m[1].toLowerCase(), code:code} : null;
+  }
+  var hubInvite=null;
+  $('hubJoinCode').addEventListener('input',function(){
+    var inv=parseInvite(this.value);
+    if(inv && CG.ROOM_PREFIXES && CG.ROOM_PREFIXES[inv.route]){ hubInvite=inv; this.value=inv.code; }
+    else if(hubInvite && CG.cleanRoomCode(this.value)!==hubInvite.code) hubInvite=null;
+    if($('hubJoinMsg').classList.contains('error')) hubJoinMsg(HUB_MSG);
+  });
   $('hubJoinBtn').addEventListener('click',function(){
-    if(joining) return;
     var inp=$('hubJoinCode'), code=CG.cleanRoomCode(inp.value);
-    if(code.length<3){ CG.shake(inp); hubJoinMsg('Tape le code de la salle (3 caractères minimum).', true); return; }
-    inp.value=code; joining=true; CG.sfxToggle();
-    var btn=$('hubJoinBtn'); btn.disabled=true;
-    hubJoinMsg('🔎 Recherche de la salle '+code+'…');
-    CG.findRoom(code, ROOM_PREFIXES, function(route, err){
-      joining=false; btn.disabled=false;
-      if(!route){ CG.shake(inp); hubJoinMsg('❌ '+(err||'Aucune salle trouvée.'), true); return; }
-      hubJoinMsg('Tape le code de l\'hôte : on trouve tout seul à quel jeu il joue.');
-      inp.value='';
-      location.hash=route+'?room='+code;
-      /* le routeur affiche le jeu ; on remplit le code et on rejoint (pseudo connu) */
-      CG.loadGame(route).then(function(){ setTimeout(function(){
-        var g=CG[GAME_OBJ[route]||route];
-        if(g && g.enterJoinFlow) g.enterJoinFlow(code);
-        autoJoin(route);
-      }, 0); }, function(){});
-    });
+    if(code.length<3){ CG.shake(inp); hubJoinMsg('Tape le code de la salle (3 caractères minimum).', true); try{ inp.focus(); }catch(e){} return; }
+    inp.value=code; CG.sfxToggle();
+    hubJoinMsg(HUB_MSG);
+    var route=hubInvite && hubInvite.code===code ? hubInvite.route : null;
+    try{ inp.blur(); }catch(e){}
+    CG.joinRoom(route, code, {from:'hub'});
   });
 
   /* toute la carte est cliquable (le bouton ▶ JOUER reste la cible au clavier) */
@@ -316,5 +306,5 @@
 
   refreshSoundToggles();
   router(true);
-  (function(){ var r=parseHash(); if(r.query.room) autoJoin(r.route); })();
+  (function(){ var r=parseHash(); if(r.query.room) autoJoin(r.route, r.query.room); })();
 })();
