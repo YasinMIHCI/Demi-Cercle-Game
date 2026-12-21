@@ -131,10 +131,12 @@
     s=s.replace(/[\s_]+/g,'-').replace(/[^A-Z0-9-]/g,'').replace(/-+/g,'-').replace(/^-+/,'');
     return s.slice(0,CODE_MAX).replace(/-+$/,'');
   }
-  /* lit le champ « code de la salle » d'un écran de création ; '' si invalide */
+  /* lit le champ « code de la salle » d'un écran de création ; '' si invalide.
+     Champ laissé vide : on tire un code au hasard (CRAZY-4821…), pas besoin d'en inventer un. */
   function readRoomCode(inputId){
     var el=document.getElementById(inputId);
     var code=cleanRoomCode(el && el.value);
+    if(!code) code=randomRoomCode();
     if(el) el.value=code;
     if(code.length<CODE_MIN){
       if(el){ if(CG.shake) CG.shake(el); try{ el.focus(); }catch(e){} }

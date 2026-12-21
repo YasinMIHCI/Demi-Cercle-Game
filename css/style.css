@@ -392,6 +392,12 @@ input[type=range]{width:100%;accent-color:var(--red-bright);height:6px;}
   padding:8px 16px;
 }
 .hub-return-bar .btn{padding:8px 16px;font-size:0.9rem;min-height:42px;}
+/* bouton 🎵 / 🔇 : couper la musique du jeu sans repasser par le hub */
+.hub-return-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.hub-music-btn{flex:none;width:44px;height:42px;padding:0;font-size:1.25rem;line-height:1;background:#000;color:#fff;
+  border:2px solid #fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.hub-music-btn.off{border-color:#555;opacity:0.8;}
+.hub-music-btn:active{transform:scale(0.94);}
 
 /* ---------- LE CAMÉLÉON ---------- */
 .cham-screen{display:none;animation:fadeIn .35s ease;}
@@ -1401,6 +1407,44 @@ kbd{display:inline-block;border:1px solid #666;border-bottom-width:2px;border-ra
 }
 #bots-screen-battle .bots-hud{scroll-margin-top:64px;}
 @media (orientation:landscape) and (max-height:560px){ #bots-screen-battle .bots-hud{scroll-margin-top:0;} }
+
+/* ================= FENÊTRE « REJOINDRE » (js/join.js) ==========
+
+   pseudo s'il manque, puis suivi de la connexion jusqu'à la salle */
+.join-sheet{text-align:center;max-width:420px;border-color:var(--yellow);padding:24px 22px 22px;}
+.join-sheet-icon{font-size:2.8rem;line-height:1;margin:0 0 6px;}
+.join-sheet-title{font-size:1.75rem;margin:0 34px 10px;}
+.join-sheet-code{display:inline-block;font-family:var(--font-display);letter-spacing:2px;font-size:1.3rem;color:#fff;
+  background:#000;border:2px solid var(--red-bright);padding:4px 14px;margin:0 0 12px;max-width:100%;overflow-wrap:anywhere;}
+.join-sheet-code[hidden],.join-sheet-lead[hidden],.join-sheet-form[hidden],.join-sheet-wait[hidden],
+.join-sheet-actions[hidden],.join-sheet-detail[hidden]{display:none;}
+.join-sheet-lead{margin:0 0 12px;}
+.join-sheet-form{text-align:left;margin-top:4px;}
+.join-sheet-form input[type=text]{font-size:1.15rem;margin-bottom:14px;}
+.join-sheet-form .btn{display:block;width:calc(100% - 8px);margin:0 auto;}
+.join-sheet-status{font-weight:600;margin:12px 0 0;min-height:1.4em;}
+.join-sheet-status.error{color:#ff6b6b;}
+.join-sheet-detail{margin:6px 0 0;font-family:var(--font-display);letter-spacing:1px;}
+.join-sheet-wait{display:flex;gap:9px;justify-content:center;margin:12px 0 0;}
+.join-sheet-wait span{width:13px;height:13px;background:var(--yellow);animation:joinWait 1s infinite ease-in-out;}
+.join-sheet-wait span:nth-child(2){animation-delay:.15s;}
+.join-sheet-wait span:nth-child(3){animation-delay:.3s;}
+@keyframes joinWait{0%,80%,100%{opacity:.25;transform:skewX(-9deg) scale(.7);}40%{opacity:1;transform:skewX(-9deg) scale(1);}}
+.join-sheet-actions{margin-top:16px;}
+@media (prefers-reduced-motion:reduce){ .join-sheet-wait span{animation:none;opacity:.8;} }
+.confirm-box{text-align:center;max-width:400px;border-color:var(--yellow);}
+.confirm-box .subtitle{margin-bottom:6px;}
+.confirm-box .subtitle[hidden]{display:none;}
+
+/* hub : « Revenir dans la salle » (dernière salle rejointe) */
+.hub-rejoin{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.hub-rejoin[hidden]{display:none;}
+.hub-rejoin .btn{margin:0 0 0 4px;flex:1 1 auto;min-width:0;text-align:left;}
+.hub-rejoin .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hub-rejoin .btn b{color:var(--yellow);font-weight:normal;}
+.hub-rejoin-x{flex:none;width:40px;height:40px;background:#000;color:#aaa;border:2px solid #444;cursor:pointer;font-weight:700;}
+.hub-rejoin-x:active{transform:scale(0.94);}
+=======
 /* Battle Bots : cinématiques de la campagne */
 .bots-cine{position:fixed;inset:0;z-index:9000;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;}
 .bots-cine[hidden]{display:none;}

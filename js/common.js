@@ -275,12 +275,65 @@
   }
   enhanceRoomShare();
 
-  /* Entrée dans un champ data-enter="idDuBouton" : clique le bouton (ex. « Rejoindre ») */
+  /* Entrée dans un champ data-enter="idDuBouton" : clique le bouton (ex. « Rejoindre ») ;
+     pas deux fois si le jeu l'a déjà fait */
   document.addEventListener('keydown', function(e){
-    if(e.key!=='Enter' || !e.target || !e.target.getAttribute) return;
+    if(e.key!=='Enter' || e.defaultPrevented || !e.target || !e.target.getAttribute) return;
     var id=e.target.getAttribute('data-enter'), btn=id && $(id);
     if(btn && !btn.disabled){ e.preventDefault(); btn.click(); }
   });
+  /* Échap ferme la fenêtre du dessus, comme sa croix (ou son bouton data-dismiss).
+     Les fenêtres sans croix (connexion perdue…) attendent un vrai choix. */
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape' || e.defaultPrevented) return;
+    var open=document.querySelectorAll('.modal-overlay.open');
+    if(!open.length) return;
+    var top=open[open.length-1], close=top.querySelector('[data-dismiss]') || top.querySelector('.modal-close');
+    if(close){ e.preventDefault(); close.click(); }
+  });
+
+  /* Petite fenêtre de confirmation (à la place de confirm(), illisible sur téléphone).
+     confirmBox({title, text, ok, cancel}, siOui) */
+  function confirmBox(o, onOk){
+    var box=$('cgConfirm'); if(!box){ if(window.confirm(o.text||o.title)) onOk(); return; }
+    $('cgConfirmTitle').textContent=o.title||'';
+    $('cgConfirmText').textContent=o.text||'';
+    $('cgConfirmText').hidden=!o.text;
+    $('cgConfirmOk').querySelector('span').textContent=o.ok||'OK';
+    $('cgConfirmCancel').querySelector('span').textContent=o.cancel||'Annuler';
+    var back=document.activeElement;
+    function close(){ closeModal('cgConfirm'); $('cgConfirmOk').onclick=$('cgConfirmCancel').onclick=box.onclick=null; if(back && back.focus) try{ back.focus({preventScroll:true}); }catch(e){} }
+    $('cgConfirmOk').onclick=function(){ close(); sfxToggle(); onOk(); };
+    $('cgConfirmCancel').onclick=function(){ close(); sfxToggle(); };
+    box.onclick=function(e){ if(e.target===box) close(); };
+    openModal('cgConfirm');
+    try{ $('cgConfirmCancel').focus(); }catch(e){}
+  }
+  CG.confirm=confirmBox;
+
+  /* « Retour au hub » en pleine salle : on demande avant de quitter (un doigt qui
+     glisse ne fait plus perdre sa place). Rien à demander hors ligne ou en solo. */
+  var leaveOk=false;
+  /* la question selon ce qu'on quitte : un défi solo (voyant « … SOLO ») ou une salle en ligne */
+  function leaveQuestion(view){
+    var st=view && view.querySelector('.net-status'), label=st ? st.textContent : '';
+    if(/SOLO/i.test(label)) return {title:'ABANDONNER LE DÉFI ?', text:'Ta partie en cours sera perdue.', ok:'🏠 Quitter', cancel:'Continuer'};
+    return {title:'QUITTER LA SALLE ?', text:'Tu reviens au hub et tu quittes la partie en cours.', ok:'🏠 Quitter', cancel:'Rester'};
+  }
+  CG.leaveQuestion=leaveQuestion;
+  document.addEventListener('click', function(e){
+    if(leaveOk || !e.isTrusted) return;
+    var btn=e.target && e.target.closest ? e.target.closest('button') : null;
+    if(!btn || !/^(?:[a-z]+H|h)ubReturnBtn$/.test(btn.id||'')) return;
+    var view=btn.closest('.view'), st=view && view.querySelector('.net-status');
+    if(!st || !(st.classList.contains('connected') || st.classList.contains('connecting'))) return;
+    e.preventDefault(); e.stopPropagation();
+    confirmBox(leaveQuestion(view), function(){
+      leaveOk=true;
+      if(CG.allowLeave) CG.allowLeave();    /* le routeur (hub.js) ne redemande pas */
+      try{ btn.click(); } finally { leaveOk=false; }
+    });
+  }, true);
   /* iPhone : sans écouteur tactile, Safari n'applique pas l'état :active (bouton enfoncé) */
   document.addEventListener('touchstart', function(){}, {passive:true});
 
