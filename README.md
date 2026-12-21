@@ -189,6 +189,8 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
 - **Campagne de 15 défis solo** à difficulté progressive (cibles fixes et mobiles, vent de face,
   duel, course au drapeau, survie, roi de la colline, marée montante, escorte, brouillard, Cryo imposé,
   deux doubles sur les îles flottantes, Méga-Titan, siège, et le Commando final de 4 bots qui jouent en équipe).
+- **Cinématiques** entre les niveaux de la campagne (l'histoire du Baron Boulon et de la
+  Coupe des Tanks), jouées dans le décor du niveau, passables et revisionnables.
 - **IA par simulation** à 7 niveaux : le bot essaie des centaines de coups dans une copie de la
   partie et garde le meilleur ; les niveaux hauts esquivent les frappes, anticipent les
   déplacements et coordonnent leurs actions (dôme, soins, cible commune, coups finaux).
