@@ -1376,6 +1376,8 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .bots-intro-mode{font-family:var(--font-display);letter-spacing:2px;color:var(--red-bright);}
 .bots-intro-box h2{font-family:var(--font-display);font-size:2rem;margin:2px 0 6px;color:var(--yellow);letter-spacing:1px;}
 .bots-intro-goal{color:#eee;margin:0 0 10px;}
+.bots-intro-foes{color:#ffd27a;font-size:0.9em;margin:-4px 0 6px;}
+.bots-intro-stars{color:#aaa;font-size:0.82em;margin:0 0 10px;}
 .bots-intro-event{display:flex;gap:10px;align-items:center;text-align:left;background:#2a1a00;border:2px solid #ffb020;padding:8px 10px;margin-bottom:10px;}
 .bots-intro-event span{font-size:2rem;}
 .bots-intro-event b{color:#ffb020;display:block;}

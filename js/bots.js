@@ -30,35 +30,42 @@
   /* ===================== DÉFIS SOLO =====================
      goal : destroy (détruire tous les ennemis), survive (tenir jusqu'au dernier tour), koth (5 points de colline).
      stars : nombre de tours max pour 3, 2 et 1 étoile (destroy, koth) ; pour survive, PV restants (%). */
+  /* Campagne solo : 15 défis, du tir d'entraînement au commando de 4 bots qui jouent en équipe.
+     enemies : {type, dummy (cible), mover (cible qui bouge), dx (distance au joueur), hp, lv (niveau
+     d'IA 0..6), weapon, ally (camp du joueur : à protéger)}.
+     goal : destroy, survive, koth, reach (drapeau à atteindre), protect (détruire sans perdre l'allié).
+     options : windRel (vent de face constant), rise (l'eau monte de N px par tour), fog, crates, php (PV du joueur). */
   var CHALLENGES=[
-    {id:'c1', name:'Premier tir', ico:'🎯', map:'shibuya', seed:101, tank:'ranger', goal:'destroy', limit:3, stars:[1,2,3],
-     enemies:[{type:'ranger', dummy:true, dx:360}], wind:0, desc:'Une cible immobile. Détruis-la en 3 tours maximum.'},
-    {id:'c2', name:'Derrière le mur', ico:'🧱', map:'prison', seed:202, tank:'titan', goal:'destroy', limit:5, stars:[2,3,5],
-     enemies:[{type:'titan', dummy:true},{type:'viper', dummy:true}], desc:'Deux cibles à l’abri dans la Prison. L’obus lourd perce la pierre.'},
-    {id:'c3', name:'Vent de face', ico:'💨', map:'docks', seed:303, tank:'ranger', goal:'destroy', limit:5, stars:[2,3,5],
-     enemies:[{type:'ranger', dummy:true, dx:300},{type:'ranger', dummy:true, dx:520}], wind:-1, desc:'Vent à fond tout le long. Corrige ta visée !'},
-    {id:'c4', name:'Tir lunaire', ico:'🌙', map:'moon', seed:404, tank:'viper', goal:'destroy', limit:6, stars:[3,4,6],
-     enemies:[{type:'titan', dummy:true, dx:380},{type:'ranger', dummy:true, dx:620},{type:'viper', dummy:true, dx:820}], desc:'Trois cibles, gravité réduite : les obus vont très loin.'},
-    {id:'c5', name:'Duel', ico:'⚔️', map:'shibuya', seed:505, tank:'frelon', goal:'destroy', limit:10, stars:[4,6,10],
-     enemies:[{type:'ranger'}], aiLevel:2, desc:'Un vrai bot qui tire. Abats-le avant le tour 10.'},
-    {id:'c6', name:'Sous les bombes', ico:'✈️', map:'desert', seed:606, tank:'bousier', goal:'survive', limit:8, stars:[70,40,1],
-     enemies:[], strikes:true, desc:'Une frappe aérienne à chaque tour. Survis 8 tours (la carapace aide).'},
-    {id:'c7', name:'Le roi', ico:'👑', map:'volcano', seed:707, tank:'frelon', goal:'koth', limit:14, stars:[7,10,14],
-     enemies:[{type:'viper'},{type:'titan'}], aiLevel:2, desc:'Marque 5 points dans la zone du roi avant le tour 14.'},
-    {id:'c8', name:'Dernier rempart', ico:'🛡️', map:'ice', seed:808, tank:'titan', goal:'survive', limit:8, stars:[60,30,1],
-     enemies:[{type:'viper'},{type:'ranger'},{type:'bousier'}], aiLevel:4, desc:'Trois bots contre toi. Tiens 8 tours.'},
-    {id:'c9', name:'Pluie d’acier', ico:'🏭', map:'factory', seed:909, tank:'mortier', goal:'destroy', limit:5, stars:[2,3,5],
-     enemies:[{type:'bousier', dummy:true, dx:300},{type:'ranger', dummy:true, dx:420},{type:'viper', dummy:true, dx:560}], desc:'Trois cibles sur les passerelles de l’Usine. Le barrage du Mortier arrose large.'},
-    {id:'c10', name:'Tête chercheuse', ico:'🌴', map:'jungle', seed:1010, tank:'spectre', goal:'destroy', limit:10, stars:[5,7,10],
-     enemies:[{type:'viper'},{type:'frelon'}], aiLevel:3, desc:'Deux bots rapides cachés dans la Jungle. Le missile du Spectre les suit.'},
-    {id:'c11', name:'Au-dessus du vide', ico:'☁️', map:'sky', seed:1111, tank:'viper', goal:'destroy', limit:6, stars:[3,4,6],
-     enemies:[{type:'titan', dummy:true, dx:340},{type:'titan', dummy:true, dx:600}], wind:1.2, desc:'Deux Titans sur des îles flottantes, en pleine bourrasque. Pousse-les dans le vide !'},
-    {id:'c12', name:'Coup de froid', ico:'❄️', map:'ice', seed:1212, tank:'ranger', weapon:'cryo', goal:'destroy', limit:12, stars:[6,9,12],
-     enemies:[{type:'titan'},{type:'bousier'}], aiLevel:3, desc:'Arme imposée : le Cryo. Gèle-les pour qu’ils ne puissent plus riposter.'},
-    {id:'c13', name:'Le Méga-Titan', ico:'👹', map:'volcano', seed:1313, tank:'titan', goal:'destroy', limit:14, stars:[7,10,14],
-     enemies:[{type:'boss'}], aiLevel:3, desc:'Un boss de 380 PV qui tire des obus lourds. Abats-le avant le tour 14.'},
-    {id:'c14', name:'Œil du cyclone', ico:'🌪️', map:'sky', seed:1414, tank:'bousier', goal:'survive', limit:8, stars:[50,25,1],
-     enemies:[{type:'spectre'},{type:'viper'},{type:'ranger'}], aiLevel:3, desc:'Trois bots, des îles flottantes et le vent qui pousse vers le vide. Tiens 8 tours (la carapace t’ancre au sol).'}
+    {id:'k1', name:'Premier tir', ico:'🎯', map:'shibuya', seed:101, tank:'ranger', goal:'destroy', limit:6, stars:[1,2,6],
+     enemies:[{type:'ranger', dummy:true, dx:250, hp:30}], wind:0, desc:'Une cible immobile de 30 PV. Règle l’angle et la puissance, puis tire !'},
+    {id:'k2', name:'Vent de face', ico:'💨', map:'docks', seed:202, tank:'ranger', goal:'destroy', limit:6, stars:[2,4,6],
+     enemies:[{type:'ranger', dummy:true, dx:240, hp:45},{type:'titan', dummy:true, dx:470, hp:50}], windRel:0.9, desc:'Deux cibles, et le vent souffle contre toi à chaque tour. Vise plus haut, tire plus fort.'},
+    {id:'k3', name:'Cibles mobiles', ico:'🏃', map:'desert', seed:303, tank:'spectre', goal:'destroy', limit:11, stars:[4,7,11],
+     enemies:[{type:'viper', dummy:true, mover:true, dx:230, hp:30},{type:'frelon', dummy:true, mover:true, dx:420, hp:30},{type:'ranger', dummy:true, mover:true, dx:610, hp:30}], wind:0, desc:'Trois cibles qui se déplacent un tour sur deux. Ton missile chercheur file tout seul vers la plus proche.'},
+    {id:'k4', name:'Premier duel', ico:'⚔️', map:'shibuya', seed:404, tank:'titan', goal:'destroy', limit:12, stars:[4,7,12],
+     enemies:[{type:'ranger', lv:0, hp:90}], desc:'Un vrai bot, encore maladroit : il tire, mais il rate souvent. Montre-lui qui commande.'},
+    {id:'k5', name:'Grimpe !', ico:'🚩', map:'canyon', seed:505, tank:'ranger', weapon:'hook', goal:'reach', limit:10, stars:[3,6,10],
+     enemies:[{type:'viper', lv:1, hp:70},{type:'mortier', lv:1, hp:70}], foeDmg:0.75, desc:'Plante-toi au pied du drapeau, tout en haut. Ton arme : le grappin. Deux bots essaient de te faire tomber.'},
+    {id:'k6', name:'Sous les bombes', ico:'✈️', map:'moon', seed:606, tank:'bousier', goal:'survive', limit:8, stars:[70,40,1],
+     enemies:[{type:'mortier', lv:5, hp:100}], strikes:true, crates:true, desc:'Une frappe aérienne te vise à chaque tour et un Mortier t’arrose. Survis 8 tours (la carapace aide).'},
+    {id:'k7', name:'Le roi', ico:'👑', map:'volcano', seed:707, tank:'frelon', goal:'koth', limit:14, stars:[7,10,14],
+     enemies:[{type:'viper', lv:0, hp:70},{type:'titan', lv:1}], foeDmg:0.6, desc:'Marque 5 points dans la zone du roi. Deux bots la veulent aussi.'},
+    {id:'k8', name:'Marée montante', ico:'🌊', map:'reef', seed:808, tank:'drone', goal:'destroy', limit:12, stars:[5,8,12], php:80,
+     enemies:[{type:'bousier', lv:0},{type:'titan', lv:0}], rise:14, foeDmg:0.45, desc:'L’eau monte à chaque tour. Toi, tu voles (80 PV pour l’occasion) ; eux, ils coulent. Tiens-les à distance.'},
+    {id:'k9', name:'Escorte', ico:'🤝', map:'jungle', seed:909, tank:'mortier', goal:'protect', limit:14, stars:[6,9,14],
+     enemies:[{type:'ranger', lv:3, ally:true},{type:'viper', lv:2},{type:'spectre', lv:2}], foeDmg:0.85, desc:'Un Ranger allié se bat à tes côtés : détruis les 2 bots sans le perdre. Ton dôme peut l’abriter.'},
+    {id:'k10', name:'Brouillard', ico:'🌫️', map:'cave', seed:1010, tank:'phantom', goal:'destroy', limit:16, stars:[7,11,16],
+     enemies:[{type:'spectre', lv:3},{type:'frelon', lv:3}], fog:true, foeDmg:0.7, desc:'Brouillard de guerre : tu ne vois que les alentours. Eux non plus… mais chaque tir trahit le tireur.'},
+    {id:'k11', name:'Coup de froid', ico:'❄️', map:'ice', seed:1111, tank:'ranger', weapon:'cryo', goal:'destroy', limit:14, stars:[6,10,14],
+     enemies:[{type:'titan', lv:3},{type:'bousier', lv:3}], foeDmg:0.9, desc:'Arme imposée : le Cryo. Gèle un bot pour qu’il rate son tour pendant que tu t’occupes de l’autre.'},
+    {id:'k12', name:'Les doubles', ico:'🥷', map:'sky', seed:1212, tank:'viper', goal:'destroy', limit:14, stars:[5,9,14],
+     enemies:[{type:'viper', lv:5, weapon:'shotgun'},{type:'viper', lv:4, hp:70, weapon:'sniper'}], desc:'Deux Vipers d’élite, tes doubles, sur les îles flottantes. Ils visent juste, anticipent tes déplacements et esquivent les frappes. Pousse-les dans le vide !'},
+    {id:'k13', name:'Le Méga-Titan', ico:'👹', map:'prison', seed:1313, tank:'titan', goal:'destroy', limit:18, stars:[9,13,18], php:200,
+     enemies:[{type:'boss', lv:4, hp:260, weapon:'mega'},{type:'frelon', lv:3, hp:60}], foeDmg:0.72, crates:true, desc:'Le Méga-Titan s’est évadé dans la Prison : 260 PV, méga-bombes, et il se répare. Son garde du corps le couvre. Des caisses tombent : sers-toi.'},
+    {id:'k14', name:'Siège de l’Usine', ico:'🏭', map:'factory', seed:1414, tank:'bousier', goal:'survive', limit:8, stars:[55,25,1],
+     enemies:[{type:'mortier', lv:5},{type:'ranger', lv:5},{type:'spectre', lv:5}], foeDmg:0.5, crates:true, desc:'Trois bots d’élite qui se coordonnent. Tiens 8 tours… ou détruis-les tous.'},
+    {id:'k15', name:'Le Commando', ico:'💀', map:'canyon', seed:1515, tank:'titan', goal:'destroy', limit:22, stars:[12,17,22], php:240,
+     enemies:[{type:'mortier', lv:6, dx:620, hp:85},{type:'ranger', lv:6, dx:880, hp:80},{type:'frelon', lv:6, dx:520, hp:70},{type:'spectre', lv:6, dx:760, hp:70}], foeDmg:0.46, crates:true, desc:'Le défi final. 4 bots qui jouent VRAIMENT en équipe : ils coordonnent leurs tirs, s’abritent sous le dôme, se soignent et esquivent les frappes. Tu as 240 PV et les caisses.'}
   ];
   function chalById(id){ return CHALLENGES.filter(function(c){ return c.id===id; })[0]; }
   /* bots possibles : le 1 VS 1 n'a que 2 places, les autres modes 6 tanks en tout */
@@ -438,6 +445,11 @@
       if(!t.alive || amount<=0 || t.ghost) return;      /* Phantom en ruée : immortel ce tour */
       /* Drone en vol stationnaire : touché, il tombe (doucement) */
       if(t.hover){ t.hover=false; t.soft=true; t.grounded=false; t.fly=null; ev({type:'downed', seat:t.seat}); }
+      /* défis : les bots d'un commando tapent moins fort qu'un joueur (ils sont plusieurs) */
+      if(owner!==undefined && owner!==t.seat){
+        var src=tanks.filter(function(o){ return o.seat===owner; })[0];
+        if(src && src.dmgMul) amount=Math.max(1, Math.round(amount*src.dmgMul));
+      }
       if(t.shielded) amount=Math.round(amount*(t.shieldF||0.5));
       amount=Math.min(amount, t.hp);
       t.hp-=amount;
@@ -692,7 +704,7 @@
       if(!t.alive || !act) return;
       var s=tankSpec(t);
       if(act.kind==='surv' && s.surv.key==='repair'){
-        var heal=Math.min(35, maxHp(t)-t.hp);
+        var heal=Math.min(Math.round(35*(t.healMul||1)), maxHp(t)-t.hp);
         t.hp+=heal; ev({type:'heal', seat:t.seat, n:heal});
       } else if(act.kind==='surv' && s.surv.key==='carapace'){
         t.shielded=true; t.shieldF=0.34; t.anchored=true;
@@ -1430,10 +1442,17 @@
     }
     /* défi : cibles immobiles ou bots, tous dans le camp d'en face */
     if(ch && ch.weapon && tanks[0]) tanks[0].weapon=ch.weapon;
+    if(ch && ch.php && tanks[0]){ tanks[0].hp=ch.php; tanks[0].maxHp=ch.php; }
     if(ch) ch.enemies.forEach(function(en, i){
-      var boss=!!TANKS[en.type].boss;
-      tanks.push({seat:AI_SEAT+i, type:en.type, team:1, name:boss ? 'MÉGA-TITAN' : en.dummy ? 'CIBLE-'+(i+1) : 'BOT-'+(i+1), hp:TANKS[en.type].hp, alive:true, ai:true, dummy:!!en.dummy, boss:boss,
-        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:AI_COLOR, acc:'none', weapon:boss ? 'mega' : 'drill'});
+      var boss=!!TANKS[en.type].boss, nb=0;
+      ch.enemies.forEach(function(o, j){ if(j<i && !o.ally && !o.dummy===!en.dummy) nb++; });
+      var et={seat:AI_SEAT+i, type:en.type, team:en.ally ? 0 : 1, name:en.ally ? 'ALLIÉ' : boss ? 'MÉGA-TITAN' : en.dummy ? 'CIBLE-'+(nb+1) : 'BOT-'+(nb+1), hp:en.hp||TANKS[en.type].hp, alive:true, ai:true, dummy:!!en.dummy, mover:!!en.mover, boss:boss,
+        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:en.ally ? '#3ad17a' : AI_COLOR, acc:'none', weapon:en.weapon || (boss ? 'mega' : 'drill')};
+      if(en.hp) et.maxHp=en.hp;
+      if(en.lv!==undefined) et.lv=en.lv;
+      if(en.ally) et.ally=true;
+      else if(en.dmg || ch.foeDmg){ et.dmgMul=en.dmg || ch.foeDmg; et.healMul=Math.max(0.5, et.dmgMul); }
+      tanks.push(et);
     });
     /* deux tanks de la même couleur (hors 2 VS 2) : le second en prend une libre */
     var usedPaint={};
@@ -1460,20 +1479,45 @@
       t.aim = t.x<W/2 ? Math.PI/4 : Math.PI*3/4;
     });
     /* défi : cibles placées à une distance choisie du joueur (à portée de tir) */
+    var chalDir=1, flag=null;
     if(ch){
       var pl=tanks[0], side=pl.x<W/2 ? 1 : -1;
+      chalDir=side;
       ch.enemies.forEach(function(en, i){
         if(!en.dx) return;
         var t=tanks[1+i];
         dropTank(grid, t, clamp(pl.x+side*en.dx, 30, W-30), 60);
         t.aim = t.x<pl.x ? Math.PI/4 : Math.PI*3/4;
       });
+      /* escorte : l'allié démarre à côté du joueur */
+      ch.enemies.forEach(function(en, i){
+        if(!en.ally) return;
+        var t=tanks[1+i];
+        dropTank(grid, t, clamp(pl.x+side*60, 30, W-30), 60);
+        t.aim=pl.aim;
+      });
+      /* drapeau : le point le plus haut de la moitié d'en face */
+      if(ch.goal==='reach'){
+        var best=null;
+        for(var fx=40; fx<W-40; fx+=4){
+          if((fx-W/2)*side<60) continue;
+          var fy=0; while(fy<H-4 && !solidPx(grid, fx, fy)) fy+=2;
+          if(fy>=waterStart-20 || fy<40) continue;
+          var flat=solidPx(grid, fx-12, fy+6) && solidPx(grid, fx+12, fy+6) && !solidPx(grid, fx-12, fy-14) && !solidPx(grid, fx+12, fy-14);
+          if(flat && (!best || fy<best.y)) best={x:fx, y:fy};
+        }
+        flag=best || {x:Math.round(W/2+side*W*0.35), y:200};
+      }
     }
     bs.match={grid:grid, pads:gen.pads||[], tanks:tanks, waterY:waterStart, grav:MAPS[mapKey].grav||1, wind:0, crates:[], crateId:0, mines:[], mineId:0, turn:0, map:mapKey, seed:seed, wave:0, aiCount:0, spawns:gen.spawns.slice(), aiKills:0};
     bs.stats={};
     tanks.forEach(function(t){ bs.stats[t.seat]={dmg:0, kills:0}; });
-    bs.match.aiCount=nBots; if(bs.mode!=='surv') bs.match.aiLevel=3;   /* bots des modes classiques : précision d'une vague 3 */
-    if(ch){ bs.match.aiLevel=ch.aiLevel||2; bs.match.chal={id:ch.id, goal:ch.goal, limit:ch.limit, desc:ch.desc, name:ch.name}; }
+    bs.match.aiCount=nBots; if(bs.mode!=='surv') bs.match.aiLevel=2;   /* bots des modes classiques : IA « correcte » */
+    if(ch){
+      bs.match.aiLevel=ch.aiLevel||2;
+      bs.match.chal={id:ch.id, goal:ch.goal, limit:ch.limit, desc:ch.desc, name:ch.name, fog:!!ch.fog, flag:flag};
+      bs.match.chalDir=chalDir;
+    }
     bs.match.hill = (bs.mode==='koth' || (ch && ch.goal==='koth')) ? {x:W/2, w:HILL_W} : null;
     bs.match.koth={};
     /* événement de la partie (pas dans les défis) */
@@ -1513,7 +1557,9 @@
     /* mort subite : l'eau monte de plus en plus vite (8, 12, 16... px par tour) */
     var riseFrom = bs.mode==='surv' ? SURV_WATER_FROM : WATER_RISE_FROM;
     if(m.mevent==='flood') riseFrom=5;
-    if(m.turn>riseFrom) m.waterY=Math.max(WATER_MIN, m.waterY-(4+4*(m.turn-riseFrom)));
+    var chr=m.chal ? chalById(m.chal.id) : null;
+    if(chr && chr.rise){ if(m.turn>1) m.waterY=Math.max(WATER_MIN+40, m.waterY-chr.rise); }
+    else if(m.turn>riseFrom) m.waterY=Math.max(WATER_MIN, m.waterY-(4+4*(m.turn-riseFrom)));
     m.tanks.forEach(function(t){
       if(t.cds.atk>0) t.cds.atk--;
       if(t.cds.surv>0) t.cds.surv--;
@@ -1532,10 +1578,11 @@
     m.crates.forEach(function(c){ c.fresh=false; });
     var ch=m.chal ? chalById(m.chal.id) : null;
     if(m.mevent==='crates'){ if(m.crates.length<4 && Math.random()<0.85) spawnCrate(m); }
-    else if(!ch && m.turn>=2 && m.crates.length<2 && Math.random()<0.3) spawnCrate(m);
+    else if((!ch || ch.crates) && m.turn>=2 && m.crates.length<2 && Math.random()<(ch ? 0.4 : 0.3)) spawnCrate(m);
     m.strike=null;
     if(ch){
       if(ch.wind!==undefined) m.wind=ch.wind;
+      if(ch.windRel!==undefined) m.wind=-(m.chalDir||1)*ch.windRel;
       /* frappe à chaque tour, près du joueur (il faut bouger) */
       var pl=m.tanks.filter(function(t){ return !t.ai && t.alive; })[0];
       if(ch.strikes && pl) m.strike={x:Math.round(clamp(pl.x+(Math.random()-0.5)*120, 110, W-110)), w:190};
@@ -1557,18 +1604,60 @@
       m.tevent={k:k, pts:pts};
     }
     /* les tanks gelés passent leur tour ; les bots choisissent leur action tout de suite */
+    /* brouillard (défi) : ce que les bots savent des ennemis */
+    if(m.chal && m.chal.fog) aiUpdateIntel(m);
+    var aiQueue=[];
     m.tanks.forEach(function(t){
       if(!t.alive) return;
       if(t.frozen) bs.actions[t.seat]={kind:'pass', a:t.aim, p:0};
-      else if(t.ai) bs.actions[t.seat]=aiChooseAction(m, t);
+      else if(t.ai || t.auto) aiQueue.push(t.seat);
     });
+    /* les plus forts réfléchissent en dernier : ils voient les plans de leurs coéquipiers */
+    aiQueue.sort(function(a,b){
+      var ta=m.tanks.filter(function(o){ return o.seat===a; })[0], tb=m.tanks.filter(function(o){ return o.seat===b; })[0];
+      return aiSkill(m, ta)-aiSkill(m, tb);
+    });
+    bs.aiSay={};
     bs.phase='aiming';
     bs.turnDeadline=Date.now()+bs.timer*1000;
     clearTimeout(bs.turnTimer);
     bs.turnTimer=setTimeout(hostResolveTurn, bs.timer*1000+300);
     broadcast({type:'turn_start', turn:m.turn, ms:bs.timer*1000, waterY:m.waterY, tanks:m.tanks, wave:m.wave, strike:m.strike, tevent:m.tevent, mevent:m.mevent||null, wind:m.wind, crates:m.crates, mines:m.mines||[], hill:m.hill, koth:m.koth, chal:m.chal||null,
       locked:Object.keys(bs.actions).map(Number)});
+    clearTimeout(bs.aiTimer);
+    bs.aiTimer=setTimeout(function(){ hostThinkAI(aiQueue, m.turn); }, 60);
     hostCheckAllLocked();
+  }
+  /* un bot à la fois (sinon l'écran se figerait) ; chacun voit les plans déjà faits */
+  function aiDecide(m, t){
+    var planned={};
+    m.tanks.forEach(function(o){ if(o!==t && o.alive && o.team===t.team && bs.actions[o.seat]) planned[o.seat]=bs.actions[o.seat]; });
+    var act=aiChooseAction(m, t, planned), say=act.say;
+    delete act.say;
+    bs.actions[t.seat]=act;
+    if(say){ bs.aiSay[t.seat]=say; broadcast({type:'ai_say', seat:t.seat, text:say}); }
+  }
+  function hostThinkAI(queue, turn){
+    var m=bs.match;
+    if(!m || bs.phase!=='aiming' || m.turn!==turn) return;
+    while(queue.length){
+      var seat=queue.shift(), t=m.tanks.filter(function(o){ return o.seat===seat; })[0];
+      if(!t || !t.alive || bs.actions.hasOwnProperty(seat)) continue;
+      aiDecide(m, t);
+      broadcast({type:'locked', seats:Object.keys(bs.actions).map(Number)});
+      break;
+    }
+    if(queue.length) bs.aiTimer=setTimeout(function(){ hostThinkAI(queue, turn); }, 30);
+    else hostCheckAllLocked();
+  }
+  /* brouillard : un bot voit à 240 px (et ses alliés partagent), et un tir trahit le tireur */
+  function aiUpdateIntel(m){
+    m.intel=m.intel||{};
+    m.tanks.forEach(function(o){
+      if(!o.alive || o.ai) return;
+      var seen=m.tanks.some(function(b){ return b.alive && b.ai && b.team!==o.team && Math.hypot(b.x-o.x, b.y-o.y)<240; });
+      if(seen || (m.shooters||{})[o.seat]) m.intel[o.seat]={x:o.x, y:o.y, turn:m.turn};
+    });
   }
   var CRATE_KINDS=['hp','double','reload','hp','shield','trap','gadget','gadget'];
   var GADGETS=['pearl','hook','ladder','bridge'];
@@ -1590,7 +1679,7 @@
   function hostReceiveAction(seat, msg){
     if(bs.phase!=='aiming' || bs.actions.hasOwnProperty(seat)) return;
     var t=bs.match.tanks.filter(function(x){ return x.seat===seat; })[0];
-    if(!t || !t.alive) return;
+    if(!t || !t.alive || t.auto) return;
     var kind=msg.kind;
     if(['move','shot','atk','surv','spec','pass','gad'].indexOf(kind)===-1) return;
     if(kind==='gad' && !t.bonusGad) return;
@@ -1610,9 +1699,12 @@
   }
   function hostResolveTurn(){
     if(bs.phase!=='aiming') return;
-    clearTimeout(bs.turnTimer);
-    bs.phase='resolving';
+    clearTimeout(bs.turnTimer); clearTimeout(bs.aiTimer);
     var m=bs.match;
+    m.tanks.forEach(function(t){ if(t.alive && (t.ai || t.auto) && !t.frozen && !bs.actions.hasOwnProperty(t.seat)) aiDecide(m, t); });
+    bs.phase='resolving';
+    m.shooters={};
+    Object.keys(bs.actions).forEach(function(k){ var a=bs.actions[k]; if(a && /^(shot|atk|spec|gad)$/.test(a.kind)) m.shooters[k]=true; });
     var start=m.tanks.map(function(t){ return {seat:t.seat, x:t.x, y:t.y, hp:t.hp, alive:t.alive, aim:t.aim}; });
     var res=simulateTurn(m, bs.actions);
     /* recharges des compétences utilisées */
@@ -1682,10 +1774,13 @@
   function hostChallengeCheck(m){
     var c=m.chal, ch=chalById(c.id), me=m.tanks.filter(function(t){ return !t.ai; })[0];
     if(m.hill) m.tanks.forEach(function(t){ if(t.alive && Math.abs(t.x-m.hill.x)<m.hill.w/2) m.koth[t.seat]=(m.koth[t.seat]||0)+1; });
-    var foesLeft=m.tanks.filter(function(t){ return t.ai && t.alive; }).length, alive=me && me.alive;
+    var foesLeft=m.tanks.filter(function(t){ return t.ai && t.alive && t.team!==me.team; }).length, alive=me && me.alive;
+    var allyDown=m.tanks.some(function(t){ return t.ally && !t.alive; });
+    var atFlag=c.flag && alive && Math.abs(me.x-c.flag.x)<34 && Math.abs(me.y-(c.flag.y-10))<40;
     var win=null, stars=0;
-    if(!alive) win=false;
-    else if(c.goal==='destroy' && !foesLeft) win=true;
+    if(!alive || (c.goal==='protect' && allyDown)) win=false;
+    else if((c.goal==='destroy' || c.goal==='protect' || c.goal==='survive') && !foesLeft) win=true;
+    else if(c.goal==='reach' && atFlag) win=true;
     else if(c.goal==='koth' && (m.koth[me.seat]||0)>=KOTH_WIN) win=true;
     else if(c.goal==='survive' && m.turn>=c.limit) win=true;
     else if(m.turn>=c.limit) win=false;
@@ -1696,7 +1791,7 @@
     }
     bs.phase='ended';
     bs.lastEnd={type:'match_end', winners: win ? [me.seat] : [], draw:false, stats:bs.stats, tanks:m.tanks, mode:bs.mode,
-      chal:{id:c.id, win:win, stars:stars, turn:m.turn}};
+      chal:{id:c.id, win:win, stars:stars, turn:m.turn, why: win ? '' : !alive ? 'dead' : (c.goal==='protect' && allyDown) ? 'ally' : 'time'}};
     broadcast(bs.lastEnd);
   }
   /* lancer un défi : partie locale, sans salle en ligne */
@@ -1710,6 +1805,11 @@
     bs.connected=[true]; bs.clientIds=['solo'];
     botsSetNetStatus('connected','DÉFI SOLO');
     hostStartMatch();
+  }
+  var AI_LEVEL_NAMES=['IA débutante','IA novice','IA correcte','IA aguerrie','IA experte','IA d’élite','IA commando'];
+  function chalStarHint(ch){
+    if(ch.goal==='survive') return '★★★ : finis avec au moins '+ch.stars[0]+' % de tes PV.';
+    return '★★★ : réussis en '+ch.stars[0]+' tour'+(ch.stars[0]>1?'s':'')+' ou moins (★★ : '+ch.stars[1]+').';
   }
   function chalUnlocked(id){
     var i=CHALLENGES.map(function(c){ return c.id; }).indexOf(id);
@@ -1773,116 +1873,305 @@
       bs.stats[seat]={dmg:0, kills:0};
     }
   }
-  /* Visée de l'ordinateur : on essaie des angles et des puissances, on suit
-     la trajectoire (gravité + terrain) et on garde celle qui passe le plus
-     près de la cible ; puis un peu d'imprécision, de moins en moins à
-     chaque vague. */
-  var AI_SPEC={};
-  Object.keys(PROJ).forEach(function(k){ if(PROJ[k].g>0) AI_SPEC[k]={speed:PROJ[k].sp, grav:PROJ[k].g}; });
-  AI_SPEC.barrage=AI_SPEC.mortar;                  /* le barrage du Mortier tire des obus de mortier */
-  function aiAim(m, t, target, spec){
-    var s=TANKS[t.type], best={d:Infinity, a:Math.PI/4, p:0.6};
-    var dir=target.x>=t.x ? 1 : -1;
-    for(var deg=8;deg<=82;deg+=3){
-      var a = dir>0 ? deg*Math.PI/180 : Math.PI-deg*Math.PI/180, v=aimVec(a);
-      for(var p=0.25;p<=1.001;p+=0.05){
-        var x=t.x+v.x*(s.w/2+4), y=t.y-s.h/2+v.y*(s.w/2+4), vx=v.x*p*spec.speed, vy=v.y*p*spec.speed, dmin=Infinity;
-        for(var k=0;k<360;k++){
-          vy+=GRAVITY*(m.grav||1)*spec.grav*DT/2; vx+=(m.wind||0)*WIND_ACC*DT/2; x+=vx*DT/2; y+=vy*DT/2;
-          var dx=x-target.x, dy=y-target.y, d=dx*dx+dy*dy;
-          if(d<dmin) dmin=d;
-          if(x<0||x>W||y>m.waterY) break;
-          if(y>=0 && solidPx(m.grid,x,y)) break;
+  /* ===================== IA DES BOTS =====================
+     Un bot ne vise plus « à peu près » : il essaie pour de vrai des dizaines de coups
+     (tirs, attaques, armes, sauts, compétences) dans une copie du monde, avec la même
+     physique que le vrai tour (simulateTurn), et garde le meilleur : dégâts aux
+     ennemis, sans toucher ses alliés ni se blesser, en restant loin de l'eau…
+     Son niveau (0 à 6) règle l'imprécision de la main, l'arsenal utilisé, la qualité
+     des décisions et, au sommet, le travail d'équipe : chaque bot voit les coups déjà
+     prévus par ses coéquipiers et joue avec eux (gel puis tir, pas de tir ami, pas
+     d'acharnement inutile sur une cible déjà morte), et anticipe l'esquive de sa cible. */
+  var AI_LEVELS=[
+    /* noise : imprécision de l'angle (rad) ; pn : de la puissance ; tactic : chance de
+       jouer le meilleur coup trouvé ; arsenal : 1 tir + attaque, 2 + survie, 3 + arme
+       spéciale ; grid : finesse de la recherche ; team : planifie avec ses alliés ;
+       ahead : anticipe un déplacement de la cible ; dodge : lit la frappe annoncée */
+    {noise:0.16,  pn:0.13,  tactic:0.3,  arsenal:1, grid:1, team:false, ahead:false, dodge:0.25},
+    {noise:0.12,  pn:0.10,  tactic:0.5,  arsenal:2, grid:1, team:false, ahead:false, dodge:0.5},
+    {noise:0.09,  pn:0.075, tactic:0.68, arsenal:3, grid:2, team:false, ahead:false, dodge:0.7},
+    {noise:0.068, pn:0.058, tactic:0.8,  arsenal:3, grid:2, team:false, ahead:false, dodge:0.85},
+    {noise:0.05,  pn:0.044, tactic:0.9,  arsenal:3, grid:3, team:false, ahead:false, dodge:1},
+    {noise:0.036, pn:0.032, tactic:0.97, arsenal:3, grid:3, team:true,  ahead:false, dodge:1},
+    {noise:0.026, pn:0.024, tactic:1,    arsenal:3, grid:3, team:true,  ahead:true,  dodge:1}
+  ];
+  /* niveau d'un bot : le sien (défis), sinon celui de la partie (3 dans les modes en
+     ligne), sinon la vague en Survie (de plus en plus fort) */
+  function aiSkill(m, t){
+    if(t.lv!==undefined) return t.lv;
+    if(m.aiLevel!==undefined) return m.aiLevel;
+    return Math.min(6, 0.2+0.4*((m.wave||1)-1));      /* survie : 0,2 à la vague 1, niveau 3 à la vague 8, 6 vers la vague 16 */
+  }
+  function aiParams(sk){
+    sk=clamp(sk, 0, AI_LEVELS.length-1);
+    var a=AI_LEVELS[Math.floor(sk)], b=AI_LEVELS[Math.ceil(sk)], f=sk-Math.floor(sk), o={};
+    Object.keys(a).forEach(function(k){ o[k] = typeof a[k]==='number' ? a[k]+(b[k]-a[k])*f : a[k]; });
+    return o;
+  }
+  /* portée préférée de chaque tank (selon son attaque) */
+  var AI_RANGE={zap:[110,200], siphon:[110,220], plasma:[150,360], orb:[160,420], burst:[200,460], roller:[160,420],
+    homing:[220,560], barrage:[260,600], heavy:[220,520], cluster:[200,500], mega:[220,520]};
+  /* copie du monde, sur laquelle le bot essaie ses coups */
+  function aiClone(m){
+    return {grid:new Uint8Array(m.grid), tanks:JSON.parse(JSON.stringify(m.tanks)), waterY:m.waterY, grav:m.grav, wind:m.wind,
+      boomMul:m.boomMul, vamp:m.vamp, strike:m.strike, tevent:(m.tevent && m.tevent.k!=='cat') ? m.tevent : null, pads:m.pads,
+      mines:JSON.parse(JSON.stringify(m.mines||[])), mineId:m.mineId, crates:JSON.parse(JSON.stringify(m.crates||[])),
+      builds:[], buildId:m.buildId};
+  }
+  function tri(){ return Math.random()+Math.random()-1; }
+  /* ce que le bot sait des ennemis (dans le brouillard : seulement ce qu'il a vu) */
+  function aiBelief(m, t){
+    if(!(m.chal && m.chal.fog) || t.auto) return null;
+    var intel=m.intel||{}, out={};
+    m.tanks.forEach(function(o){
+      if(!o.alive || o.team===t.team) return;
+      var k=intel[o.seat];
+      out[o.seat] = (k && m.turn-k.turn<=2) ? k : null;
+    });
+    return out;
+  }
+  /* qu'est-ce qui menace ce tank pendant ce tour ? (pour les compétences défensives) */
+  function aiThreat(m, t){
+    var foes=m.tanks.filter(function(o){ return o.alive && o.team!==t.team; });
+    if(!foes.length) return 0;
+    var allies=m.tanks.filter(function(o){ return o.alive && o.team===t.team; });
+    var th=0;
+    foes.forEach(function(f){
+      /* l'ennemi vise en général le plus proche (ou le plus abîmé) */
+      var best=null, bd=Infinity;
+      allies.forEach(function(a){ var d=Math.hypot(a.x-f.x, a.y-f.y)*(0.6+0.4*a.hp/maxHp(a)); if(d<bd){ bd=d; best=a; } });
+      var d=Math.hypot(t.x-f.x, t.y-f.y);
+      if(best===t) th+=d<650 ? 30 : 20; else if(d<420) th+=8;
+    });
+    return Math.min(th, 46);
+  }
+  /* note d'une position (après le coup) : sécurité, portée, hauteur, colline */
+  function aiPos(m, st, me, t, belief){
+    if(!me.alive) return -400;
+    var s=tankSpec(me), v=0, feet=me.y+s.h/2;
+    if(feet>st.waterY-20) v-=45; else if(feet>st.waterY-56) v-=14;
+    if(me.x<26 || me.x>W-26) v-=6;
+    v+=(H-me.y)*0.012;
+    var rg=AI_RANGE[s.atk.key]||[200,520], dmin=Infinity;
+    st.tanks.forEach(function(o){
+      if(!o.alive || o.team===me.team) return;
+      var ox=o.x, oy=o.y;
+      if(belief){ var k=belief[o.seat]; if(!k) return; ox=k.x; oy=k.y; }
+      dmin=Math.min(dmin, Math.hypot(ox-me.x, oy-me.y));
+    });
+    if(dmin<Infinity){
+      if(dmin<rg[0]) v-=(rg[0]-dmin)*0.07; else if(dmin>rg[1]) v-=(dmin-rg[1])*0.05;
+    } else if(belief){
+      /* personne en vue : on part explorer */
+      v-=Math.abs(me.x-(t.wander||W/2))*0.04;
+    }
+    if(m.hill && Math.abs(me.x-m.hill.x)<m.hill.w/2) v+=(m.chal && !me.ai) ? 60 : 24;
+    /* défi « Grimpe ! » (joueur automatique des tests) : se rapprocher du drapeau */
+    var fl=m.chal && m.chal.flag;
+    if(fl && me.team===0 && !me.ai) v+=90-Math.hypot(me.x-fl.x, me.y-fl.y)*0.3;
+    /* deux bots collés : une seule explosion les touche tous les deux */
+    st.tanks.forEach(function(o){ if(o!==me && o.alive && o.team===me.team && Math.hypot(o.x-me.x, o.y-me.y)<56) v-=6; });
+    return v;
+  }
+  /* note d'un résultat : ce que le coup a fait à chacun */
+  function aiScore(m, st, t, belief){
+    var sc=0, me=null;
+    st.tanks.forEach(function(o, i){
+      var o0=m.tanks[i]; if(!o0 || !o0.alive) return;
+      var dh=o0.hp-o.hp, mh=maxHp(o0);
+      if(o.seat===t.seat){
+        me=o;
+        if(dh>0) sc-=dh*1.25; else sc+=(-dh)*(0.35+0.9*(1-o0.hp/mh));
+        if(!o.alive) sc-=400;
+        if(o.frozen && !o0.frozen) sc-=25;
+      } else if(o.team!==t.team){
+        if(belief && !belief[o.seat]) return;          /* il ne sait pas qu'il est là */
+        sc+=dh*(1+0.6*(1-o0.hp/mh));
+        if(!o.alive) sc+=80;
+        if(o.frozen && !o0.frozen) sc+=22;
+        if(o.curse && !o0.curse) sc+=28;
+      } else {
+        if(dh>0) sc-=dh*1.5; else sc+=(-dh)*0.4;
+        if(!o.alive) sc-=160;
+      }
+    });
+    return sc+aiPos(m, st, me||t, t, belief);
+  }
+  /* types de coups */
+  var AI_BALLISTIC={heavy:'heavy', cluster:'cluster', burst:'burst', roller:'roller', barrage:'mortar', homing:'homing', orb:'orb'};
+  var AI_SPEC_BAL=['drill','bounce','napalm','mega','hole','quake','cryo','mines'];
+  function aiCandidates(m, t, P, foe, belief){
+    var s=tankSpec(t), list=[], fx=foe ? foe.x : W/2, fy=foe ? foe.y-tankSpec(foe).h/4 : t.y;
+    var dir=fx>=t.x ? 1 : -1;
+    var step = P.grid>=3 ? [5,0.08] : P.grid>=2 ? [6,0.1] : [8,0.14];
+    function bal(kind, tag){
+      for(var deg=6;deg<=86;deg+=step[0]){
+        var a = dir>0 ? deg*Math.PI/180 : Math.PI-deg*Math.PI/180;
+        for(var p=0.28;p<=1.0001;p+=step[1]) list.push({act:{kind:kind, a:a, p:Math.min(1,p)}, aim:true, tag:tag});
+      }
+      /* tir presque à plat, vers le bas (cible en contrebas, toute proche) */
+      [-0.25,-0.1].forEach(function(da){ [0.5,0.8].forEach(function(p){ list.push({act:{kind:kind, a:dir>0?da:Math.PI-da, p:p}, aim:true, tag:tag}); }); });
+    }
+    function direct(kind, tag){
+      if(!foe) return;
+      var a0=Math.atan2(-(fy-(t.y-s.h/2)), fx-t.x);
+      [-0.07,-0.03,0,0.03,0.07].forEach(function(da){ list.push({act:{kind:kind, a:a0+da, p:0.8}, aim:true, tag:tag}); });
+    }
+    if(foe){
+      bal('shot','shot');
+      if(t.cds.atk===0){
+        var ak=s.atk.key;
+        if(AI_BALLISTIC[ak]) bal('atk', ak);
+        else if(ak==='plasma') direct('atk', ak);
+        else if(ak==='zap') list.push({act:{kind:'atk', a:t.aim, p:0}, tag:ak});
+      }
+      if(P.arsenal>=3 && t.cds.spec===0 && WEAPONS[t.weapon] && !WEAPONS[t.weapon].util){
+        var wk=t.weapon;
+        if(AI_SPEC_BAL.indexOf(wk)!==-1) bal('spec', wk);
+        else if(wk==='sniper' || wk==='laser' || wk==='shotgun') direct('spec', wk);
+        else if(wk==='airstrike'){
+          var d=Math.hypot(fx-t.x, fy-t.y), a1=Math.atan2(-(fy-t.y), fx-t.x);
+          [-0.06,-0.03,0,0.03,0.06].forEach(function(dp){ list.push({act:{kind:'spec', a:a1, p:clamp((d-60)/420+dp,0,1)}, tag:wk}); });
         }
-        if(dmin<best.d){ best={d:dmin, a:a, p:p}; }
       }
     }
-    var noise=Math.max(0.04, 0.24-0.035*aiLvl(m));
-    return {a:best.a+(Math.random()-0.5)*2*noise, p:clamp(best.p+(Math.random()-0.5)*noise, 0.2, 1)};
+    /* compétence de survie */
+    if(P.arsenal>=2 && t.cds.surv===0){
+      var sk=s.surv.key;
+      if(sk==='repair' || sk==='carapace' || sk==='bunker' || sk==='siphon') list.push({act:{kind:'surv', a:t.aim, p:0}, tag:sk});
+      else if(sk==='rampart' && foe){
+        [0.3,0.5,0.7].forEach(function(p){ list.push({act:{kind:'surv', a:dir>0?0.15:Math.PI-0.15, p:p}, tag:sk}); });
+      } else if(sk==='tele' || sk==='fly' || sk==='boost'){
+        [0.25,0.6,0.95,2.2,2.55,2.9,1.57].forEach(function(a){ [0.4,0.85].forEach(function(p){ list.push({act:{kind:'surv', a:a, p:p}, tag:sk, move:true}); }); });
+      } else if(sk==='dash' && foe){
+        var dd=Math.hypot(fx-t.x, fy-t.y), a2=Math.atan2(-(fy-t.y), fx-t.x);
+        [-0.08,0,0.08].forEach(function(da){ list.push({act:{kind:'surv', a:a2+da, p:clamp((dd+70-120)/380,0.05,1)}, tag:sk, move:true}); });
+      }
+    }
+    /* se déplacer */
+    if(t.hover){
+      for(var k=0;k<8;k++){ var fa=k*Math.PI/4+0.2; [0.35,0.8].forEach(function(p){ list.push({act:{kind:'move', a:fa, p:p}, tag:'fly', move:true}); }); }
+    } else {
+      [1,-1].forEach(function(sd){
+        [35,55,74].forEach(function(deg){ [0.45,0.75,1].forEach(function(p){ list.push({act:{kind:'move', a:sd>0?deg*Math.PI/180:Math.PI-deg*Math.PI/180, p:p}, tag:'move', move:true}); }); });
+        [0.35,1].forEach(function(p){ list.push({act:{kind:'move', a:sd>0?0.02:Math.PI-0.02, p:p}, tag:'drive', move:true}); });
+      });
+    }
+    list.push({act:{kind:'pass', a:t.aim, p:0}, tag:'pass'});
+    return list;
   }
-  /* niveau des bots : la vague en Survie, 3 dans les autres modes */
-  function aiLvl(m){ return m.aiLevel!==undefined ? m.aiLevel : m.wave; }
-  function aiNoise(m){ return Math.max(0.03, 0.2-0.03*aiLvl(m)); }
-  /* ligne de tir dégagée (pour le fusil de précision) */
-  function clearLine(m, x0, y0, x1, y1){
-    var n=Math.ceil(Math.hypot(x1-x0, y1-y0)/6);
-    for(var i=2;i<n-1;i++){ var f=i/n; if(solidPx(m.grid, x0+(x1-x0)*f, y0+(y1-y0)*f)) return false; }
-    return true;
+  /* bonus des compétences défensives : la simulation ne connaît pas le tir du joueur */
+  function aiDefBonus(m, t, c){
+    var tag=c.tag, th=aiThreat(m, t);
+    if(tag==='carapace') return th*0.58;
+    if(tag==='bunker'){
+      var n=0, s=tankSpec(t);
+      m.tanks.forEach(function(o){ if(o.alive && o.team===t.team && Math.hypot(o.x-t.x, o.y-t.y)<DOME_R+6) n+=(o===t ? 1 : 0.9); });
+      var ally=0; m.tanks.forEach(function(o){ if(o!==t && o.alive && o.team===t.team && Math.hypot(o.x-t.x, o.y-t.y)<DOME_R+6) ally+=aiThreat(m, o); });
+      return th*0.7+ally*0.7;
+    }
+    return 0;
   }
-  /* arme spéciale : visée adaptée à chaque arme ; null si elle ne vaut pas le coup ici */
-  function aiSpecial(m, t, target){
-    var s=TANKS[t.type], wk=t.weapon, mx=t.x, my=t.y-s.h/2;
-    var tx=target.x, ty=target.y-TANKS[target.type].h/4, dx=tx-mx, dy=ty-my, d=Math.hypot(dx,dy);
-    var direct=Math.atan2(-dy, dx), nz=aiNoise(m);
-    if(wk==='laser') return {kind:'spec', a:direct+(Math.random()-0.5)*nz, p:0.8};
-    if(wk==='sniper') return clearLine(m, mx, my, tx, ty) ? {kind:'spec', a:direct+(Math.random()-0.5)*nz*0.6, p:0.8} : null;
-    if(wk==='shotgun') return d<230 ? {kind:'spec', a:direct, p:0.8} : null;
-    if(wk==='airstrike') return {kind:'spec', a:direct, p:clamp((d-60)/420+(Math.random()-0.5)*nz, 0, 1)};
-    if(wk==='mines' && d>420) return null;
-    if(wk==='quake'){ ty=target.y+TANKS[target.type].h/2+4; }
-    var sp=AI_SPEC[wk]; if(!sp) return null;
-    var aimed=aiAim(m, t, {x:tx, y:ty}, sp);
-    return {kind:'spec', a:aimed.a, p:aimed.p};
-  }
-  /* sortir de la zone de frappe aérienne annoncée */
-  function aiDodge(m, t, s, foes){
-    var z=m.strike;
-    if(!z || Math.abs(t.x-z.x)>z.w/2+18) return null;
-    if(Math.random()>Math.min(0.95, 0.45+0.12*aiLvl(m))) return null;      /* les premières vagues se font avoir */
-    if((s.surv.key==='carapace' || s.surv.key==='bunker') && t.cds.surv===0) return {kind:'surv', a:t.aim, p:0};
-    var side = t.x<z.x ? -1 : 1;
-    if(t.x+side*(z.w/2+40)<20 || t.x+side*(z.w/2+40)>W-20) side=-side;       /* coincé contre un bord */
-    var need=Math.abs((z.x+side*(z.w/2+30))-t.x);
-    if(s.surv.key==='tele' && t.cds.surv===0) return {kind:'surv', a: side>0 ? 0.25 : Math.PI-0.25, p:clamp((need-60)/280,0.2,1)};
-    if(s.surv.key==='boost' && t.cds.surv===0) return {kind:'surv', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/420,0.3,1)};
-    return {kind:'move', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/(s.jump*0.85),0.35,1)};
-  }
-  function aiChooseAction(m, t){
-    if(t.dummy) return {kind:'pass', a:t.aim, p:0};
-    var s=TANKS[t.type];
+  function aiChooseAction(m, t, planned){
+    if(t.dummy) return aiDummy(m, t);
+    var P=aiParams(aiSkill(m, t)), s=tankSpec(t), belief=aiBelief(m, t);
     var foes=m.tanks.filter(function(o){ return o.alive && o.team!==t.team; });
     if(!foes.length) return {kind:'pass', a:t.aim, p:0};
-    var target=foes.slice().sort(function(a,b){ return Math.abs(a.x-t.x)-Math.abs(b.x-t.x); })[0];
-    var dist=Math.hypot(target.x-t.x, target.y-t.y);
-    /* 1) danger immédiat : frappe aérienne annoncée */
-    var dodge=aiDodge(m, t, s, foes); if(dodge) return dodge;
-    /* 2) survie : réparation, carapace, fuite ou téléportation quand ça va mal */
-    if(t.cds.surv===0){
-      if(s.surv.key==='repair' && t.hp<maxHp(t)*0.5) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='carapace' && t.hp<maxHp(t)*0.45 && dist<300) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='boost' && t.hp<maxHp(t)*0.4 && Math.random()<0.6) return {kind:'surv', a:target.x>t.x ? Math.PI*0.72 : Math.PI*0.28, p:0.7};
-      if(s.surv.key==='tele' && t.hp<maxHp(t)*0.4 && Math.random()<0.6) return {kind:'surv', a:target.x>t.x ? Math.PI-0.3 : 0.3, p:0.9};
-      if(s.surv.key==='siphon' && t.hp<maxHp(t)*0.7 && dist<220) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='bunker' && t.hp<maxHp(t)*0.4 && Math.random()<0.5) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='fly' && t.hp<maxHp(t)*0.5 && Math.random()<0.5) return {kind:'surv', a:target.x>t.x ? Math.PI*0.75 : Math.PI*0.25, p:0.8};
-      /* Phantom : fonce à travers l'ennemi pour le maudire */
-      if(s.surv.key==='dash' && dist<480 && !target.curse && Math.random()<0.6){
-        var da=Math.atan2(-(target.y-t.y), target.x-t.x);
-        return {kind:'surv', a:da+(Math.random()-0.5)*aiNoise(m), p:clamp((dist+60-120)/380, 0.1, 1)};
-      }
+    /* cible : la plus proche… parmi celles qu'il connaît */
+    var known=foes.filter(function(o){ return !belief || belief[o.seat]; });
+    var foe=null;
+    if(known.length){
+      foe=known.slice().sort(function(a,b){
+        function cost(o){ var ox=belief?belief[o.seat].x:o.x, oy=belief?belief[o.seat].y:o.y; return Math.hypot(ox-t.x, oy-t.y)*(0.55+0.45*o.hp/maxHp(o)); }
+        return cost(a)-cost(b);
+      })[0];
+      if(belief) foe={x:belief[foe.seat].x, y:belief[foe.seat].y, type:foe.type, seat:foe.seat, hp:foe.hp};
     }
-    /* roi de la colline : rejoindre la zone si on en est loin */
-    if(m.hill && Math.abs(t.x-m.hill.x)>m.hill.w/2 && Math.random()<0.5){
-      var side=m.hill.x>t.x?1:-1, need=Math.abs(m.hill.x-t.x);
-      if(s.surv.key==='tele' && t.cds.surv===0) return {kind:'surv', a:side>0?0.3:Math.PI-0.3, p:clamp((need-60)/280,0.2,1)};
-      return {kind:'move', a:side>0?Math.PI*0.32:Math.PI*0.68, p:clamp(need/(s.jump*0.85),0.35,1)};
+    if(belief && !known.length && (t.wander===undefined || Math.abs(t.x-t.wander)<60)) t.wander=Math.round(60+Math.random()*(W-120));
+    var base=Object.assign({}, P.team ? (planned||{}) : {});
+    /* frappe annoncée : un bot distrait ne la voit pas */
+    var hideStrike = m.strike && Math.random()>P.dodge;
+    function setup(st){
+      if(hideStrike) st.strike=null;
+      if(belief) st.tanks.forEach(function(o){
+        if(o.team===t.team) return;
+        var k=belief[o.seat];
+        if(k){ o.x=k.x; o.y=k.y; } else o.alive=false;          /* il ne le voit pas */
+      });
     }
-    /* 3) le Frelon foudroie tout ennemi à portée */
-    if(s.atk.key==='zap' && t.cds.atk===0 && dist<225) return {kind:'atk', a:t.aim, p:0};
-    /* 4) arme spéciale de temps en temps */
-    if(t.cds.spec===0 && Math.random()<0.4){ var sp=aiSpecial(m, t, target); if(sp) return sp; }
-    /* 5) attaque du tank, sinon tir standard */
-    var useAtk=t.cds.atk===0 && s.atk.key!=='zap' && Math.random()<0.55;
-    /* Drone : plasma tout droit, seulement à portée */
-    if(s.atk.key==='plasma' && useAtk){
-      if(dist<400){ var pa=Math.atan2(-(target.y-TANKS[target.type].h/4-(t.y-s.h/2)), target.x-t.x); return {kind:'atk', a:pa+(Math.random()-0.5)*aiNoise(m), p:0.8}; }
-      useAtk=false;
+    function evalAct(act, foeMove){
+      var st=aiClone(m); setup(st);
+      var acts=Object.assign({}, base); acts[t.seat]=act;
+      if(foeMove && foe) acts[foe.seat]=foeMove;
+      simulateTurn(st, acts);
+      return aiScore(m, st, t, belief);
     }
-    var spec=AI_SPEC[useAtk ? s.atk.key : 'shot'] || AI_SPEC.shot;
-    var aimed=aiAim(m, t, {x:target.x, y:target.y-TANKS[target.type].h/4}, spec);
-    /* Frelon trop loin pour son arc : il s'approche en se téléportant parfois */
-    if(s.surv.key==='tele' && t.cds.surv===0 && dist>320 && Math.random()<0.35) return {kind:'surv', a:target.x>t.x ? 0.35 : Math.PI-0.35, p:0.6};
-    return {kind:useAtk?'atk':'shot', a:aimed.a, p:aimed.p};
+    var cands=aiCandidates(m, t, P, foe, belief);
+    var budget=[90,140,260,380,620,760,900][Math.round(clamp(aiSkill(m,t),0,6))];
+    if(cands.length>budget){
+      /* trop de coups : on en garde une partie, au hasard, mais tous les déplacements */
+      var keep=cands.filter(function(c){ return !c.aim; }), aims=cands.filter(function(c){ return c.aim; });
+      while(keep.length<budget && aims.length) keep.push(aims.splice(Math.floor(Math.random()*aims.length),1)[0]);
+      cands=keep;
+    }
+    cands.forEach(function(c){ c.sc=evalAct(c.act)+aiDefBonus(m, t, c); });
+    /* affinage autour des meilleurs tirs */
+    var aimed=cands.filter(function(c){ return c.aim; }).sort(function(a,b){ return b.sc-a.sc; }).slice(0, P.grid>=3 ? 4 : P.grid>=2 ? 2 : 0);
+    aimed.forEach(function(c){
+      [[-0.025,0],[0.025,0],[0,-0.04],[0,0.04]].forEach(function(d){
+        var a2={kind:c.act.kind, a:c.act.a+d[0], p:clamp(c.act.p+d[1],0.05,1)};
+        var c2={act:a2, aim:true, tag:c.tag}; c2.sc=evalAct(a2); cands.push(c2);
+      });
+    });
+    /* anticipation : le joueur va sans doute bouger un peu */
+    if(P.ahead && foe && !belief){
+      var top=cands.filter(function(c){ return c.aim; }).sort(function(a,b){ return b.sc-a.sc; }).slice(0,6);
+      top.forEach(function(c){
+        var l=evalAct(c.act, {kind:'move', a:Math.PI-0.02, p:0.25}), r=evalAct(c.act, {kind:'move', a:0.02, p:0.25});
+        c.sc=0.5*c.sc+0.25*(l+r);
+      });
+    }
+    cands.sort(function(a,b){ return b.sc-a.sc; });
+    var pick=cands[0];
+    /* un bot moins doué ne joue pas toujours son meilleur coup */
+    if(Math.random()>P.tactic){
+      var pool=cands.slice(0, 8).filter(function(c){ return c.sc>cands[0].sc-60; });
+      pick=pool[Math.floor(Math.random()*pool.length)]||pick;
+    }
+    var act={kind:pick.act.kind, a:pick.act.a, p:pick.act.p};
+    /* la main qui tremble */
+    if(pick.aim){ act.a+=tri()*P.noise*1.4; act.p=clamp(act.p+tri()*P.pn*1.4, 0.05, 1); }
+    act.say=aiSay(m, t, pick, P);
+    return act;
+  }
+  /* petites phrases des bots d'élite (ils se parlent : on voit qu'ils jouent en équipe) */
+  function aiSay(m, t, c, P){
+    if(!P.team) return null;
+    var tag=c.tag;
+    var lines={bunker:'🛡️ Dôme ! Restez près de moi', carapace:'🐢 Je tiens la ligne', repair:'🔧 Je me répare, couvrez-moi',
+      cryo:'❄️ Je le gèle, finissez-le !', dash:'👻 Je le maudis', zap:'⚡ Au contact !', siphon:'🩸 Je lui vole ses PV',
+      homing:'🚀 Missile parti', barrage:'💣 Barrage d’artillerie', quake:'🌋 Séisme sous ses roues', hole:'🕳️ Trou noir !',
+      airstrike:'✈️ Frappe demandée', mega:'💣 Méga-bombe !', tele:'🌀 Je le prends à revers', fly:'🛸 Je passe au-dessus',
+      boost:'🚀 Je change de flanc', move:'↪️ Je me replace', drive:'↪️ Je me replace', sniper:'🎯 Je l’ai en ligne de mire'};
+    if(c.sc>=60 && !c.move) return '💀 Je l’achève !';
+    return lines[tag] || (c.sc>10 ? '🎯 Feu !' : null);
+  }
+  /* cibles des défis : immobiles, ou qui changent de place à chaque tour */
+  function aiDummy(m, t){
+    /* une cible mobile bouge un tour sur deux (le premier tir est « gratuit ») */
+    if(!t.mover || !t.alive || m.turn%2===1) return {kind:'pass', a:t.aim, p:0};
+    var opts=[];
+    [1,-1].forEach(function(sd){
+      [0.35,0.7].forEach(function(p){ opts.push({kind:'move', a:sd>0?0.02:Math.PI-0.02, p:p}); });
+      [0.5,0.8].forEach(function(p){ opts.push({kind:'move', a:sd>0?1.0:Math.PI-1.0, p:p}); });
+    });
+    var safe=opts.filter(function(a){
+      var st=aiClone(m), acts={}; acts[t.seat]=a; simulateTurn(st, acts);
+      var me=st.tanks.filter(function(o){ return o.seat===t.seat; })[0], sp=tankSpec(me);
+      return me.alive && me.y+sp.h/2<m.waterY-40 && me.x>60 && me.x<W-60 && Math.abs(me.x-t.x)>30;
+    });
+    var pool=safe.length ? safe : [{kind:'pass', a:t.aim, p:0}];
+    return pool[Math.floor(Math.random()*pool.length)];
   }
 
   $('botsChalRetryBtn').addEventListener('click',function(){ sfxValidate(); if(bs.chal) startChallenge(bs.chal.id); });
@@ -1957,7 +2246,7 @@
       case 'match_start':
         endRewatch(); lastTurn=null;
         view.wave=0;
-        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
+        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode; view.fogOn = msg.mode==='traque' || !!(msg.chal && msg.chal.fog);
         view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.mines=msg.mines||[]; view.holes=[]; view.strike=null; view.tevent=null; view.hill=msg.hill||null; view.koth={}; view.chal=null;
         view.mevent=msg.mevent||null; view.pads=msg.pads||[]; view.builds=[]; view.phase='intro'; resetFog();
         setupMapVisuals(msg);
@@ -1966,7 +2255,7 @@
         showIntro(msg);
         break;
       case 'sync':
-        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
+        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode; view.fogOn = msg.mode==='traque' || !!(msg.chal && msg.chal.fog);
         view.turn=msg.turn; view.replay=null; view.projs=[];
         view.wind=msg.wind||0; view.crates=msg.crates||[]; view.mines=msg.mines||[]; view.strike=msg.strike||null; view.hill=msg.hill||null; view.koth=msg.koth||{}; view.pads=msg.pads||[]; view.builds=msg.builds||[]; if(!view.fog) resetFog();
         setupMapVisuals(msg);
@@ -1996,11 +2285,15 @@
           addText(W/2, H/3, '⚠ VAGUE '+msg.wave+' ⚠', '#FFE600');
           view.texts[view.texts.length-1].big=true;
         }
+        view.say={};
         beginAiming(msg.ms, false);
         CG.yourTurn();
         break;
       case 'locked':
         lockedSeats=msg.seats; renderRoster(); renderTurnStatus();
+        break;
+      case 'ai_say':
+        view.say=view.say||{}; view.say[msg.seat]={text:msg.text};
         break;
       case 'turn_result': endRewatch(); startReplay(msg); break;
       case 'match_end': endRewatch(); flushReplay(); showEnd(msg); break;
@@ -2361,6 +2654,7 @@
   function tankColor(t){ return CG.safeColor(tankColorRaw(t)); }
   function tankColorRaw(t){
     if(t.boss) return '#7a0f1a';
+    if(t.ally) return '#3ad17a';
     if(t.ai) return AI_COLOR;
     if(view.mode==='2v2') return TEAM_COLORS[t.team%2];
     if(t.paint) return t.paint;
@@ -2640,6 +2934,20 @@
     });
   }
   /* roi de la colline : colonne dorée au centre, sur toute la hauteur (tous les étages comptent) */
+  /* défi « Grimpe ! » : le drapeau à atteindre */
+  function drawFlag(now){
+    var f=view.chal && view.chal.flag; if(!f) return;
+    ctx.save();
+    var gr=ctx.createRadialGradient(f.x, f.y-10, 4, f.x, f.y-10, 46);
+    gr.addColorStop(0,'rgba(255,230,0,'+(0.28+0.1*Math.sin(now/300))+')'); gr.addColorStop(1,'rgba(255,230,0,0)');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(f.x, f.y-10, 46, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ddd'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x, f.y-46); ctx.stroke();
+    var wv=Math.sin(now/180)*3;
+    ctx.fillStyle='#ff3344'; ctx.beginPath(); ctx.moveTo(f.x+1, f.y-46); ctx.quadraticCurveTo(f.x+14, f.y-42+wv, f.x+26, f.y-38); ctx.quadraticCurveTo(f.x+14, f.y-34+wv, f.x+1, f.y-30); ctx.closePath(); ctx.fill();
+    ctx.font='bold 11px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#FFE600';
+    ctx.fillText('ARRIVÉE', f.x, f.y-52);
+    ctx.restore();
+  }
   function drawHill(now){
     var z=view.hill; if(!z) return;
     ctx.save();
@@ -2926,7 +3234,7 @@
     bounce:'shot', roller:'roller', cluster:'shot', burst:'shot', air:'air', meteor:'meteor', thunder:'thunder', mortar:'mortar', homing:'homing', mine:'shot', hole:'hole', quake:'heavy', cryo:'cryo', pearl:'tele', hook:'sniper'};
   function applyEvent(e, quiet){
     var t;
-    if(e.type==='boom' && view.mode==='traque' && e.o===botsMySeat){ reveal(e.x, e.y, 130); (view.flares=view.flares||[]).push({x:e.x, y:e.y, until:performance.now()+1600}); }
+    if(e.type==='boom' && view.fogOn && e.o===botsMySeat){ reveal(e.x, e.y, 130); (view.flares=view.flares||[]).push({x:e.x, y:e.y, until:performance.now()+1600}); }
     if(e.type==='boom'){
       carve(view.grid, e.x, e.y, e.r, e.wr);
       markDirty(e.x-e.r-20, e.y-e.r-20, e.x+e.r+20, e.y+e.r+24);
@@ -3117,7 +3425,8 @@
     else { banner.textContent= mine ? '🏆 VICTOIRE !' : '💀 DÉFAITE...'; banner.className='cham-result-banner '+(mine?'b-perfect':'b-fail'); }
     if(msg.chal){
       var chd=chalById(msg.chal.id);
-      $('botsEndText').innerHTML='<b>'+escapeHtml(chd.name)+'</b> — '+escapeHtml(chd.desc)+'<br>'+(msg.chal.win ? 'Réussi au tour '+msg.chal.turn+'.' : 'Réessaie, tu peux le faire !');
+      $('botsEndText').innerHTML='<b>'+escapeHtml(chd.name)+'</b> — '+escapeHtml(chd.desc)+'<br>'+(msg.chal.win ? 'Réussi au tour '+msg.chal.turn+'.' : ({dead:'Ton tank a été détruit.', ally:'Ton allié est tombé.', time:'Temps écoulé.'}[msg.chal.why]||'')+' Réessaie, tu peux le faire !')+
+        (msg.chal.win && msg.chal.stars<3 ? '<br><small>'+chalStarHint(chd)+'</small>' : '');
     } else if(!msg.surv) $('botsEndText').innerHTML = msg.cat ? 'Il était prévenu. Il est arrivé. Il n’y a pas de survivants.' : msg.draw ? 'Aucun survivant.' : ('Vainqueur'+(names.length>1?'s':'')+' : <b>'+names.map(escapeHtml).join(' & ')+'</b>');
     var rows=msg.tanks.slice().sort(function(a,b){ return (msg.stats[b.seat]||{}).dmg-(msg.stats[a.seat]||{}).dmg; });
     var html='';
@@ -3863,7 +4172,7 @@
   /* ----- Traque : brouillard de guerre (purement visuel, côté joueur) ----- */
   var FOG_C=20, FOG_W=W/FOG_C, FOG_H=Math.ceil(H/FOG_C), SIGHT=190, PROJ_SIGHT=130;
   function resetFog(){
-    view.fog = view.mode==='traque' ? new Uint8Array(FOG_W*FOG_H) : null;
+    view.fog = view.fogOn ? new Uint8Array(FOG_W*FOG_H) : null;
     view.seen={}; view.flares=[];
   }
   function reveal(x, y, r){
@@ -3902,7 +4211,7 @@
   }
   function fogActive(){
     var me=myTank();
-    return view.mode==='traque' && view.fog && me && me.alive && view.phase!=='ended';
+    return view.fogOn && view.fog && me && me.alive && view.phase!=='ended';
   }
   function tankVisible(t){
     if(!fogActive() || t.seat===botsMySeat || !t.alive) return true;
@@ -4063,6 +4372,31 @@
     ctx.restore();
   }
   /* téléporteurs (la Prison) : plot lumineux + numéro de la paire */
+  /* Bulles de dialogue des bots (IA d'équipe) : elles s'affichent quand le tour se joue,
+     pour ne pas trahir leurs actions secrètes pendant la visée */
+  function drawSay(now){
+    if(!view.say || view.phase!=='resolving') return;
+    var placed=[];
+    Object.keys(view.say).forEach(function(seat){
+      var b=view.say[seat], t=null;
+      if(!b.t0) b.t0=now;
+      (view.tanks||[]).forEach(function(x){ if(String(x.seat)===String(seat)) t=x; });
+      if(!t || !t.alive || !tankVisible(t)) return;
+      var age=(now-b.t0)/1000; if(age>4.5) return;
+      var a=Math.min(1, age*4)*(age>3.5?Math.max(0,4.5-age):1);
+      ctx.save(); ctx.globalAlpha=a;
+      ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='center';
+      var w=ctx.measureText(b.text).width+16, x=clamp(t.x, w/2+4, W-w/2-4), y=t.y-58-Math.min(1,age*4)*4;
+      /* deux bots proches : les bulles s'empilent au lieu de se chevaucher */
+      for(var k=0;k<placed.length;k++){ var q=placed[k]; if(Math.abs(q.x-x)<(q.w+w)/2+4 && Math.abs(q.y-y)<26){ y=q.y-26; k=-1; } }
+      placed.push({x:x, y:y, w:w});
+      ctx.fillStyle='rgba(10,12,20,0.85)'; roundRect(ctx, x-w/2, y-15, w, 22, 8); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=1; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(t.x-5, y+7); ctx.lineTo(t.x+5, y+7); ctx.lineTo(t.x, y+14); ctx.closePath(); ctx.fillStyle='rgba(10,12,20,0.85)'; ctx.fill();
+      ctx.fillStyle='#fff'; ctx.fillText(b.text, x, y+1);
+      ctx.restore();
+    });
+  }
   function drawPads(now){
     var pads=view.pads; if(!pads || !pads.length) return;
     ctx.save();
@@ -4185,7 +4519,7 @@
     updateTilts(dt);
     /* halo clair : les tanks restent lisibles même sur un terrain de leur couleur */
     ctx.save(); ctx.shadowColor='rgba(255,255,255,0.75)'; ctx.shadowBlur=8;
-    if(view.mode==='traque') updateFog(now);
+    if(view.fogOn) updateFog(now);
     view.tanks.forEach(function(t){ if(tankVisible(t)) drawTank(ctx, t, tankColor(t), 1); });
     ctx.restore();
     view.tanks.forEach(function(t){ if(tankVisible(t)) drawTankLabel(t); });
@@ -4198,10 +4532,11 @@
     drawBuilds();
     drawDomes(now);
     drawHoles(dt, now);
-    if(view.mode==='traque') drawFog();
+    if(view.fogOn) drawFog();
     drawStrikeZone(now);
     drawTurnEvent(now);
     drawHill(now);
+    drawFlag(now);
     drawBolts(dt);
     /* particules */
     view.particles=view.particles.filter(function(p){
@@ -4235,6 +4570,7 @@
       ctx.globalAlpha=1;
       return true;
     });
+    drawSay(now);
     drawAbilityPreview(now);
     drawAimArrow();
     ctx.setTransform(1,0,0,1,0,0);
@@ -4242,10 +4578,11 @@
     drawCat(now);
     drawWind();
     if(view.chal && view.phase!=='ended'){
-      var gl={destroy:'Détruis toutes les cibles', survive:'Survis', koth:'5 points dans la zone du roi'}[view.chal.goal]||'';
-      ctx.save(); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(8, 6, 250, 30);
-      ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#FFE600';
-      ctx.fillText('🎯 '+gl+' — tour '+view.turn+' / '+view.chal.limit, 16, 26); ctx.restore();
+      var gl={destroy:'Détruis toutes les cibles', survive:'Survis', koth:'5 points dans la zone du roi', reach:'Atteins le drapeau 🚩', protect:'Détruis-les, protège l’allié'}[view.chal.goal]||'';
+      var glt='🎯 '+gl+' — tour '+view.turn+' / '+view.chal.limit;
+      ctx.save(); ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='left';
+      ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(8, 6, ctx.measureText(glt).width+18, 30);
+      ctx.fillStyle='#FFE600'; ctx.fillText(glt, 16, 26); ctx.restore();
     }
     if(view.mevent && MATCH_EVENTS[view.mevent] && view.phase!=='ended'){
       var me=MATCH_EVENTS[view.mevent];
@@ -4319,6 +4656,17 @@
     var html='<div class="bots-intro-box"><div class="bots-intro-mode">'+escapeHtml(chal ? 'DÉFI SOLO' : MODE_LABEL[msg.mode]||'')+'</div>'+
       '<h2>'+(mp.ico||'')+' '+escapeHtml(mp.name||'')+'</h2>'+
       '<p class="bots-intro-goal">🎯 '+escapeHtml(chal ? chal.name+' — '+chal.desc : MODE_GOAL[msg.mode]||'')+'</p>';
+    var chd=chal && chalById(chal.id);
+    if(chd){
+      var foes=chd.enemies.map(function(en){
+        var nm=TANKS[en.type].name+(en.hp ? ' '+en.hp+' PV' : '');
+        if(en.ally) return '🤝 '+nm+' (allié)';
+        if(en.dummy) return '🎯 '+nm+(en.mover ? ' (mobile)' : '');
+        return '🤖 '+nm+' · '+AI_LEVEL_NAMES[en.lv!==undefined ? en.lv : (chd.aiLevel||2)];
+      });
+      html+='<p class="bots-intro-foes">'+foes.map(escapeHtml).join(' &nbsp;·&nbsp; ')+'</p>'+
+        '<p class="bots-intro-stars">⭐ '+escapeHtml(chalStarHint(chd))+'</p>';
+    }
     if(ev) html+='<div class="bots-intro-event"><span>'+ev.ico+'</span><div><b>ÉVÉNEMENT : '+escapeHtml(ev.name.toUpperCase())+'</b><small>'+escapeHtml(ev.desc)+'</small></div></div>';
     html+='<ul class="bots-intro-rules">'+
       '<li>Chaque tour, choisis <b>une action</b> en secret : saut, tir, attaque, survie ou arme spéciale.</li>'+
