@@ -135,7 +135,7 @@
     var prev=routeOf(lastHash);
     if(parseHash().route==='hub' && prev!=='hub' && Date.now()>leaveUntil && inRoom(prev)){
       try{ history.pushState(null, '', lastHash || '#'+prev); }catch(e){ location.hash=lastHash; return; }
-      CG.confirm({title:'QUITTER LA SALLE ?', text:'Tu reviens au hub. Pour revenir dans la partie, il faudra retaper le code.', ok:'🏠 Quitter', cancel:'Rester'}, function(){
+      CG.confirm(CG.leaveQuestion($('view-'+prev)), function(){
         CG.allowLeave(); location.hash='hub';
       });
       return;

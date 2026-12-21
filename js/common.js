@@ -314,6 +314,13 @@
   /* « Retour au hub » en pleine salle : on demande avant de quitter (un doigt qui
      glisse ne fait plus perdre sa place). Rien à demander hors ligne ou en solo. */
   var leaveOk=false;
+  /* la question selon ce qu'on quitte : un défi solo (voyant « … SOLO ») ou une salle en ligne */
+  function leaveQuestion(view){
+    var st=view && view.querySelector('.net-status'), label=st ? st.textContent : '';
+    if(/SOLO/i.test(label)) return {title:'ABANDONNER LE DÉFI ?', text:'Ta partie en cours sera perdue.', ok:'🏠 Quitter', cancel:'Continuer'};
+    return {title:'QUITTER LA SALLE ?', text:'Tu reviens au hub et tu quittes la partie en cours.', ok:'🏠 Quitter', cancel:'Rester'};
+  }
+  CG.leaveQuestion=leaveQuestion;
   document.addEventListener('click', function(e){
     if(leaveOk || !e.isTrusted) return;
     var btn=e.target && e.target.closest ? e.target.closest('button') : null;
@@ -321,7 +328,7 @@
     var view=btn.closest('.view'), st=view && view.querySelector('.net-status');
     if(!st || !(st.classList.contains('connected') || st.classList.contains('connecting'))) return;
     e.preventDefault(); e.stopPropagation();
-    confirmBox({title:'QUITTER LA SALLE ?', text:'Tu reviens au hub. Pour revenir dans la partie, il faudra retaper le code.', ok:'🏠 Quitter', cancel:'Rester'}, function(){
+    confirmBox(leaveQuestion(view), function(){
       leaveOk=true;
       if(CG.allowLeave) CG.allowLeave();    /* le routeur (hub.js) ne redemande pas */
       try{ btn.click(); } finally { leaveOk=false; }

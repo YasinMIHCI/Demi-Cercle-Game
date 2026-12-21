@@ -30,36 +30,45 @@
   /* ===================== DÉFIS SOLO =====================
      goal : destroy (détruire tous les ennemis), survive (tenir jusqu'au dernier tour), koth (5 points de colline).
      stars : nombre de tours max pour 3, 2 et 1 étoile (destroy, koth) ; pour survive, PV restants (%). */
+  /* Campagne solo : 15 défis, du tir d'entraînement au commando de 4 bots qui jouent en équipe.
+     enemies : {type, dummy (cible), mover (cible qui bouge), dx (distance au joueur), hp, lv (niveau
+     d'IA 0..6), weapon, ally (camp du joueur : à protéger)}.
+     goal : destroy, survive, koth, reach (drapeau à atteindre), protect (détruire sans perdre l'allié).
+     options : windRel (vent de face constant), rise (l'eau monte de N px par tour), fog, crates, php (PV du joueur). */
   var CHALLENGES=[
-    {id:'c1', name:'Premier tir', ico:'🎯', map:'shibuya', seed:101, tank:'ranger', goal:'destroy', limit:3, stars:[1,2,3],
-     enemies:[{type:'ranger', dummy:true, dx:360}], wind:0, desc:'Une cible immobile. Détruis-la en 3 tours maximum.'},
-    {id:'c2', name:'Derrière le mur', ico:'🧱', map:'prison', seed:202, tank:'titan', goal:'destroy', limit:5, stars:[2,3,5],
-     enemies:[{type:'titan', dummy:true},{type:'viper', dummy:true}], desc:'Deux cibles à l’abri dans la Prison. L’obus lourd perce la pierre.'},
-    {id:'c3', name:'Vent de face', ico:'💨', map:'docks', seed:303, tank:'ranger', goal:'destroy', limit:5, stars:[2,3,5],
-     enemies:[{type:'ranger', dummy:true, dx:300},{type:'ranger', dummy:true, dx:520}], wind:-1, desc:'Vent à fond tout le long. Corrige ta visée !'},
-    {id:'c4', name:'Tir lunaire', ico:'🌙', map:'moon', seed:404, tank:'viper', goal:'destroy', limit:6, stars:[3,4,6],
-     enemies:[{type:'titan', dummy:true, dx:380},{type:'ranger', dummy:true, dx:620},{type:'viper', dummy:true, dx:820}], desc:'Trois cibles, gravité réduite : les obus vont très loin.'},
-    {id:'c5', name:'Duel', ico:'⚔️', map:'shibuya', seed:505, tank:'frelon', goal:'destroy', limit:10, stars:[4,6,10],
-     enemies:[{type:'ranger'}], aiLevel:2, desc:'Un vrai bot qui tire. Abats-le avant le tour 10.'},
-    {id:'c6', name:'Sous les bombes', ico:'✈️', map:'desert', seed:606, tank:'bousier', goal:'survive', limit:8, stars:[70,40,1],
-     enemies:[], strikes:true, desc:'Une frappe aérienne à chaque tour. Survis 8 tours (la carapace aide).'},
-    {id:'c7', name:'Le roi', ico:'👑', map:'volcano', seed:707, tank:'frelon', goal:'koth', limit:14, stars:[7,10,14],
-     enemies:[{type:'viper'},{type:'titan'}], aiLevel:2, desc:'Marque 5 points dans la zone du roi avant le tour 14.'},
-    {id:'c8', name:'Dernier rempart', ico:'🛡️', map:'ice', seed:808, tank:'titan', goal:'survive', limit:8, stars:[60,30,1],
-     enemies:[{type:'viper'},{type:'ranger'},{type:'bousier'}], aiLevel:4, desc:'Trois bots contre toi. Tiens 8 tours.'},
-    {id:'c9', name:'Pluie d’acier', ico:'🏭', map:'factory', seed:909, tank:'mortier', goal:'destroy', limit:5, stars:[2,3,5],
-     enemies:[{type:'bousier', dummy:true, dx:300},{type:'ranger', dummy:true, dx:420},{type:'viper', dummy:true, dx:560}], desc:'Trois cibles sur les passerelles de l’Usine. Le barrage du Mortier arrose large.'},
-    {id:'c10', name:'Tête chercheuse', ico:'🌴', map:'jungle', seed:1010, tank:'spectre', goal:'destroy', limit:10, stars:[5,7,10],
-     enemies:[{type:'viper'},{type:'frelon'}], aiLevel:3, desc:'Deux bots rapides cachés dans la Jungle. Le missile du Spectre les suit.'},
-    {id:'c11', name:'Au-dessus du vide', ico:'☁️', map:'sky', seed:1111, tank:'viper', goal:'destroy', limit:6, stars:[3,4,6],
-     enemies:[{type:'titan', dummy:true, dx:340},{type:'titan', dummy:true, dx:600}], wind:1.2, desc:'Deux Titans sur des îles flottantes, en pleine bourrasque. Pousse-les dans le vide !'},
-    {id:'c12', name:'Coup de froid', ico:'❄️', map:'ice', seed:1212, tank:'ranger', weapon:'cryo', goal:'destroy', limit:12, stars:[6,9,12],
-     enemies:[{type:'titan'},{type:'bousier'}], aiLevel:3, desc:'Arme imposée : le Cryo. Gèle-les pour qu’ils ne puissent plus riposter.'},
-    {id:'c13', name:'Le Méga-Titan', ico:'👹', map:'volcano', seed:1313, tank:'titan', goal:'destroy', limit:14, stars:[7,10,14],
-     enemies:[{type:'boss'}], aiLevel:3, desc:'Un boss de 380 PV qui tire des obus lourds. Abats-le avant le tour 14.'},
-    {id:'c14', name:'Œil du cyclone', ico:'🌪️', map:'sky', seed:1414, tank:'bousier', goal:'survive', limit:8, stars:[50,25,1],
-     enemies:[{type:'spectre'},{type:'viper'},{type:'ranger'}], aiLevel:3, desc:'Trois bots, des îles flottantes et le vent qui pousse vers le vide. Tiens 8 tours (la carapace t’ancre au sol).'}
+    {id:'k1', name:'Premier tir', ico:'🎯', map:'shibuya', seed:101, tank:'ranger', goal:'destroy', limit:6, stars:[1,2,6],
+     enemies:[{type:'ranger', dummy:true, dx:250, hp:30}], wind:0, desc:'Une cible immobile de 30 PV. Règle l’angle et la puissance, puis tire !'},
+    {id:'k2', name:'Vent de face', ico:'💨', map:'docks', seed:202, tank:'ranger', goal:'destroy', limit:6, stars:[2,4,6],
+     enemies:[{type:'ranger', dummy:true, dx:240, hp:45},{type:'titan', dummy:true, dx:470, hp:50}], windRel:0.9, desc:'Deux cibles, et le vent souffle contre toi à chaque tour. Vise plus haut, tire plus fort.'},
+    {id:'k3', name:'Cibles mobiles', ico:'🏃', map:'desert', seed:303, tank:'spectre', goal:'destroy', limit:11, stars:[4,7,11],
+     enemies:[{type:'viper', dummy:true, mover:true, dx:230, hp:30},{type:'frelon', dummy:true, mover:true, dx:420, hp:30},{type:'ranger', dummy:true, mover:true, dx:610, hp:30}], wind:0, desc:'Trois cibles qui se déplacent un tour sur deux. Ton missile chercheur file tout seul vers la plus proche.'},
+    {id:'k4', name:'Premier duel', ico:'⚔️', map:'shibuya', seed:404, tank:'titan', goal:'destroy', limit:12, stars:[4,7,12],
+     enemies:[{type:'ranger', lv:0, hp:90}], desc:'Un vrai bot, encore maladroit : il tire, mais il rate souvent. Montre-lui qui commande.'},
+    {id:'k5', name:'Grimpe !', ico:'🚩', map:'canyon', seed:505, tank:'ranger', weapon:'hook', goal:'reach', limit:10, stars:[3,6,10],
+     enemies:[{type:'viper', lv:1, hp:70},{type:'mortier', lv:1, hp:70}], foeDmg:0.75, desc:'Plante-toi au pied du drapeau, tout en haut. Ton arme : le grappin. Deux bots essaient de te faire tomber.'},
+    {id:'k6', name:'Sous les bombes', ico:'✈️', map:'moon', seed:606, tank:'bousier', goal:'survive', limit:8, stars:[70,40,1],
+     enemies:[{type:'mortier', lv:5, hp:100}], strikes:true, crates:true, desc:'Une frappe aérienne te vise à chaque tour et un Mortier t’arrose. Survis 8 tours (la carapace aide).'},
+    {id:'k7', name:'Le roi', ico:'👑', map:'volcano', seed:707, tank:'frelon', goal:'koth', limit:14, stars:[7,10,14],
+     enemies:[{type:'viper', lv:0, hp:70},{type:'titan', lv:1}], foeDmg:0.6, desc:'Marque 5 points dans la zone du roi. Deux bots la veulent aussi.'},
+    {id:'k8', name:'Marée montante', ico:'🌊', map:'reef', seed:808, tank:'drone', goal:'destroy', limit:12, stars:[5,8,12], php:80,
+     enemies:[{type:'bousier', lv:0},{type:'titan', lv:0}], rise:14, foeDmg:0.45, desc:'L’eau monte à chaque tour. Toi, tu voles (80 PV pour l’occasion) ; eux, ils coulent. Tiens-les à distance.'},
+    {id:'k9', name:'Escorte', ico:'🤝', map:'jungle', seed:909, tank:'mortier', goal:'protect', limit:14, stars:[6,9,14],
+     enemies:[{type:'ranger', lv:3, ally:true},{type:'viper', lv:2},{type:'spectre', lv:2}], foeDmg:0.85, desc:'Un Ranger allié se bat à tes côtés : détruis les 2 bots sans le perdre. Ton dôme peut l’abriter.'},
+    {id:'k10', name:'Brouillard', ico:'🌫️', map:'cave', seed:1010, tank:'phantom', goal:'destroy', limit:16, stars:[7,11,16],
+     enemies:[{type:'spectre', lv:3},{type:'frelon', lv:3}], fog:true, foeDmg:0.7, desc:'Brouillard de guerre : tu ne vois que les alentours. Eux non plus… mais chaque tir trahit le tireur.'},
+    {id:'k11', name:'Coup de froid', ico:'❄️', map:'ice', seed:1111, tank:'ranger', weapon:'cryo', goal:'destroy', limit:14, stars:[6,10,14],
+     enemies:[{type:'titan', lv:3},{type:'bousier', lv:3}], foeDmg:0.9, desc:'Arme imposée : le Cryo. Gèle un bot pour qu’il rate son tour pendant que tu t’occupes de l’autre.'},
+    {id:'k12', name:'Les doubles', ico:'🥷', map:'sky', seed:1212, tank:'viper', goal:'destroy', limit:14, stars:[5,9,14],
+     enemies:[{type:'viper', lv:5, weapon:'shotgun'},{type:'viper', lv:4, hp:70, weapon:'sniper'}], desc:'Deux Vipers d’élite, tes doubles, sur les îles flottantes. Ils visent juste, anticipent tes déplacements et esquivent les frappes. Pousse-les dans le vide !'},
+    {id:'k13', name:'Le Méga-Titan', ico:'👹', map:'prison', seed:1313, tank:'titan', goal:'destroy', limit:18, stars:[9,13,18], php:200,
+     enemies:[{type:'boss', lv:4, hp:260, weapon:'mega'},{type:'frelon', lv:3, hp:60}], foeDmg:0.72, crates:true, desc:'Le Méga-Titan s’est évadé dans la Prison : 260 PV, méga-bombes, et il se répare. Son garde du corps le couvre. Des caisses tombent : sers-toi.'},
+    {id:'k14', name:'Siège de l’Usine', ico:'🏭', map:'factory', seed:1414, tank:'bousier', goal:'survive', limit:8, stars:[55,25,1],
+     enemies:[{type:'mortier', lv:5},{type:'ranger', lv:5},{type:'spectre', lv:5}], foeDmg:0.5, crates:true, desc:'Trois bots d’élite qui se coordonnent. Tiens 8 tours… ou détruis-les tous.'},
+    {id:'k15', name:'Le Commando', ico:'💀', map:'canyon', seed:1515, tank:'titan', goal:'destroy', limit:22, stars:[12,17,22], php:240,
+     enemies:[{type:'mortier', lv:6, dx:620, hp:85},{type:'ranger', lv:6, dx:880, hp:80},{type:'frelon', lv:6, dx:520, hp:70},{type:'spectre', lv:6, dx:760, hp:70}], foeDmg:0.46, crates:true, desc:'Le défi final. 4 bots qui jouent VRAIMENT en équipe : ils coordonnent leurs tirs, s’abritent sous le dôme, se soignent et esquivent les frappes. Tu as 240 PV et les caisses.'}
   ];
+  /* ordre des cinématiques de la campagne (les scènes sont plus bas, avec leur moteur) */
+  var CINE_ORDER=['k1','k2','k3','k4','k5','k6','k7','k8','k9','k10','k11','k12','k13','k14','k15','end'];
   function chalById(id){ return CHALLENGES.filter(function(c){ return c.id===id; })[0]; }
   /* bots possibles : le 1 VS 1 n'a que 2 places, les autres modes 6 tanks en tout */
   function maxBots(){
@@ -438,6 +447,11 @@
       if(!t.alive || amount<=0 || t.ghost) return;      /* Phantom en ruée : immortel ce tour */
       /* Drone en vol stationnaire : touché, il tombe (doucement) */
       if(t.hover){ t.hover=false; t.soft=true; t.grounded=false; t.fly=null; ev({type:'downed', seat:t.seat}); }
+      /* défis : les bots d'un commando tapent moins fort qu'un joueur (ils sont plusieurs) */
+      if(owner!==undefined && owner!==t.seat){
+        var src=tanks.filter(function(o){ return o.seat===owner; })[0];
+        if(src && src.dmgMul) amount=Math.max(1, Math.round(amount*src.dmgMul));
+      }
       if(t.shielded) amount=Math.round(amount*(t.shieldF||0.5));
       amount=Math.min(amount, t.hp);
       t.hp-=amount;
@@ -692,7 +706,7 @@
       if(!t.alive || !act) return;
       var s=tankSpec(t);
       if(act.kind==='surv' && s.surv.key==='repair'){
-        var heal=Math.min(35, maxHp(t)-t.hp);
+        var heal=Math.min(Math.round(35*(t.healMul||1)), maxHp(t)-t.hp);
         t.hp+=heal; ev({type:'heal', seat:t.seat, n:heal});
       } else if(act.kind==='surv' && s.surv.key==='carapace'){
         t.shielded=true; t.shieldF=0.34; t.anchored=true;
@@ -1403,6 +1417,18 @@
     return null;
   }
   $('botsStartBtn').addEventListener('click',function(){ sfxValidate(); hostStartMatch(); });
+  /* défi « Grimpe ! » : le point plat le plus haut de la moitié d'en face */
+  function chalFlag(grid, side, waterStart){
+    var best=null;
+    for(var fx=40; fx<W-40; fx+=4){
+      if((fx-W/2)*side<60) continue;
+      var fy=0; while(fy<H-4 && !solidPx(grid, fx, fy)) fy+=2;
+      if(fy>=waterStart-20 || fy<40) continue;
+      var flat=solidPx(grid, fx-12, fy+6) && solidPx(grid, fx+12, fy+6) && !solidPx(grid, fx-12, fy-14) && !solidPx(grid, fx+12, fy-14);
+      if(flat && (!best || fy<best.y)) best={x:fx, y:fy};
+    }
+    return best || {x:Math.round(W/2+side*W*0.35), y:200};
+  }
   function hostStartMatch(){
     if(lobbyProblem()) return;
     var seats=activeSeats();
@@ -1430,10 +1456,17 @@
     }
     /* défi : cibles immobiles ou bots, tous dans le camp d'en face */
     if(ch && ch.weapon && tanks[0]) tanks[0].weapon=ch.weapon;
+    if(ch && ch.php && tanks[0]){ tanks[0].hp=ch.php; tanks[0].maxHp=ch.php; }
     if(ch) ch.enemies.forEach(function(en, i){
-      var boss=!!TANKS[en.type].boss;
-      tanks.push({seat:AI_SEAT+i, type:en.type, team:1, name:boss ? 'MÉGA-TITAN' : en.dummy ? 'CIBLE-'+(i+1) : 'BOT-'+(i+1), hp:TANKS[en.type].hp, alive:true, ai:true, dummy:!!en.dummy, boss:boss,
-        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:AI_COLOR, acc:'none', weapon:boss ? 'mega' : 'drill'});
+      var boss=!!TANKS[en.type].boss, nb=0;
+      ch.enemies.forEach(function(o, j){ if(j<i && !o.ally && !o.dummy===!en.dummy) nb++; });
+      var et={seat:AI_SEAT+i, type:en.type, team:en.ally ? 0 : 1, name:en.ally ? 'ALLIÉ' : boss ? 'MÉGA-TITAN' : en.dummy ? 'CIBLE-'+(nb+1) : 'BOT-'+(nb+1), hp:en.hp||TANKS[en.type].hp, alive:true, ai:true, dummy:!!en.dummy, mover:!!en.mover, boss:boss,
+        x:0, y:0, vx:0, vy:0, grounded:true, aim:Math.PI/4, cds:{atk:1, surv:1, spec:1}, paint:en.ally ? '#3ad17a' : AI_COLOR, acc:'none', weapon:en.weapon || (boss ? 'mega' : 'drill')};
+      if(en.hp) et.maxHp=en.hp;
+      if(en.lv!==undefined) et.lv=en.lv;
+      if(en.ally) et.ally=true;
+      else if(en.dmg || ch.foeDmg){ et.dmgMul=en.dmg || ch.foeDmg; et.healMul=Math.max(0.5, et.dmgMul); }
+      tanks.push(et);
     });
     /* deux tanks de la même couleur (hors 2 VS 2) : le second en prend une libre */
     var usedPaint={};
@@ -1460,20 +1493,35 @@
       t.aim = t.x<W/2 ? Math.PI/4 : Math.PI*3/4;
     });
     /* défi : cibles placées à une distance choisie du joueur (à portée de tir) */
+    var chalDir=1, flag=null;
     if(ch){
       var pl=tanks[0], side=pl.x<W/2 ? 1 : -1;
+      chalDir=side;
       ch.enemies.forEach(function(en, i){
         if(!en.dx) return;
         var t=tanks[1+i];
         dropTank(grid, t, clamp(pl.x+side*en.dx, 30, W-30), 60);
         t.aim = t.x<pl.x ? Math.PI/4 : Math.PI*3/4;
       });
+      /* escorte : l'allié démarre à côté du joueur */
+      ch.enemies.forEach(function(en, i){
+        if(!en.ally) return;
+        var t=tanks[1+i];
+        dropTank(grid, t, clamp(pl.x+side*60, 30, W-30), 60);
+        t.aim=pl.aim;
+      });
+      /* drapeau : le point le plus haut de la moitié d'en face */
+      if(ch.goal==='reach') flag=chalFlag(grid, side, waterStart);
     }
     bs.match={grid:grid, pads:gen.pads||[], tanks:tanks, waterY:waterStart, grav:MAPS[mapKey].grav||1, wind:0, crates:[], crateId:0, mines:[], mineId:0, turn:0, map:mapKey, seed:seed, wave:0, aiCount:0, spawns:gen.spawns.slice(), aiKills:0};
     bs.stats={};
     tanks.forEach(function(t){ bs.stats[t.seat]={dmg:0, kills:0}; });
-    bs.match.aiCount=nBots; if(bs.mode!=='surv') bs.match.aiLevel=3;   /* bots des modes classiques : précision d'une vague 3 */
-    if(ch){ bs.match.aiLevel=ch.aiLevel||2; bs.match.chal={id:ch.id, goal:ch.goal, limit:ch.limit, desc:ch.desc, name:ch.name}; }
+    bs.match.aiCount=nBots; if(bs.mode!=='surv') bs.match.aiLevel=2;   /* bots des modes classiques : IA « correcte » */
+    if(ch){
+      bs.match.aiLevel=ch.aiLevel||2;
+      bs.match.chal={id:ch.id, goal:ch.goal, limit:ch.limit, desc:ch.desc, name:ch.name, fog:!!ch.fog, flag:flag};
+      bs.match.chalDir=chalDir;
+    }
     bs.match.hill = (bs.mode==='koth' || (ch && ch.goal==='koth')) ? {x:W/2, w:HILL_W} : null;
     bs.match.koth={};
     /* événement de la partie (pas dans les défis) */
@@ -1513,7 +1561,9 @@
     /* mort subite : l'eau monte de plus en plus vite (8, 12, 16... px par tour) */
     var riseFrom = bs.mode==='surv' ? SURV_WATER_FROM : WATER_RISE_FROM;
     if(m.mevent==='flood') riseFrom=5;
-    if(m.turn>riseFrom) m.waterY=Math.max(WATER_MIN, m.waterY-(4+4*(m.turn-riseFrom)));
+    var chr=m.chal ? chalById(m.chal.id) : null;
+    if(chr && chr.rise){ if(m.turn>1) m.waterY=Math.max(WATER_MIN+40, m.waterY-chr.rise); }
+    else if(m.turn>riseFrom) m.waterY=Math.max(WATER_MIN, m.waterY-(4+4*(m.turn-riseFrom)));
     m.tanks.forEach(function(t){
       if(t.cds.atk>0) t.cds.atk--;
       if(t.cds.surv>0) t.cds.surv--;
@@ -1532,10 +1582,11 @@
     m.crates.forEach(function(c){ c.fresh=false; });
     var ch=m.chal ? chalById(m.chal.id) : null;
     if(m.mevent==='crates'){ if(m.crates.length<4 && Math.random()<0.85) spawnCrate(m); }
-    else if(!ch && m.turn>=2 && m.crates.length<2 && Math.random()<0.3) spawnCrate(m);
+    else if((!ch || ch.crates) && m.turn>=2 && m.crates.length<2 && Math.random()<(ch ? 0.4 : 0.3)) spawnCrate(m);
     m.strike=null;
     if(ch){
       if(ch.wind!==undefined) m.wind=ch.wind;
+      if(ch.windRel!==undefined) m.wind=-(m.chalDir||1)*ch.windRel;
       /* frappe à chaque tour, près du joueur (il faut bouger) */
       var pl=m.tanks.filter(function(t){ return !t.ai && t.alive; })[0];
       if(ch.strikes && pl) m.strike={x:Math.round(clamp(pl.x+(Math.random()-0.5)*120, 110, W-110)), w:190};
@@ -1557,18 +1608,60 @@
       m.tevent={k:k, pts:pts};
     }
     /* les tanks gelés passent leur tour ; les bots choisissent leur action tout de suite */
+    /* brouillard (défi) : ce que les bots savent des ennemis */
+    if(m.chal && m.chal.fog) aiUpdateIntel(m);
+    var aiQueue=[];
     m.tanks.forEach(function(t){
       if(!t.alive) return;
       if(t.frozen) bs.actions[t.seat]={kind:'pass', a:t.aim, p:0};
-      else if(t.ai) bs.actions[t.seat]=aiChooseAction(m, t);
+      else if(t.ai || t.auto) aiQueue.push(t.seat);
     });
+    /* les plus forts réfléchissent en dernier : ils voient les plans de leurs coéquipiers */
+    aiQueue.sort(function(a,b){
+      var ta=m.tanks.filter(function(o){ return o.seat===a; })[0], tb=m.tanks.filter(function(o){ return o.seat===b; })[0];
+      return aiSkill(m, ta)-aiSkill(m, tb);
+    });
+    bs.aiSay={};
     bs.phase='aiming';
     bs.turnDeadline=Date.now()+bs.timer*1000;
     clearTimeout(bs.turnTimer);
     bs.turnTimer=setTimeout(hostResolveTurn, bs.timer*1000+300);
     broadcast({type:'turn_start', turn:m.turn, ms:bs.timer*1000, waterY:m.waterY, tanks:m.tanks, wave:m.wave, strike:m.strike, tevent:m.tevent, mevent:m.mevent||null, wind:m.wind, crates:m.crates, mines:m.mines||[], hill:m.hill, koth:m.koth, chal:m.chal||null,
       locked:Object.keys(bs.actions).map(Number)});
+    clearTimeout(bs.aiTimer);
+    bs.aiTimer=setTimeout(function(){ hostThinkAI(aiQueue, m.turn); }, 60);
     hostCheckAllLocked();
+  }
+  /* un bot à la fois (sinon l'écran se figerait) ; chacun voit les plans déjà faits */
+  function aiDecide(m, t){
+    var planned={};
+    m.tanks.forEach(function(o){ if(o!==t && o.alive && o.team===t.team && bs.actions[o.seat]) planned[o.seat]=bs.actions[o.seat]; });
+    var act=aiChooseAction(m, t, planned), say=act.say;
+    delete act.say;
+    bs.actions[t.seat]=act;
+    if(say){ bs.aiSay[t.seat]=say; broadcast({type:'ai_say', seat:t.seat, text:say}); }
+  }
+  function hostThinkAI(queue, turn){
+    var m=bs.match;
+    if(!m || bs.phase!=='aiming' || m.turn!==turn) return;
+    while(queue.length){
+      var seat=queue.shift(), t=m.tanks.filter(function(o){ return o.seat===seat; })[0];
+      if(!t || !t.alive || bs.actions.hasOwnProperty(seat)) continue;
+      aiDecide(m, t);
+      broadcast({type:'locked', seats:Object.keys(bs.actions).map(Number)});
+      break;
+    }
+    if(queue.length) bs.aiTimer=setTimeout(function(){ hostThinkAI(queue, turn); }, 30);
+    else hostCheckAllLocked();
+  }
+  /* brouillard : un bot voit à 240 px (et ses alliés partagent), et un tir trahit le tireur */
+  function aiUpdateIntel(m){
+    m.intel=m.intel||{};
+    m.tanks.forEach(function(o){
+      if(!o.alive || o.ai) return;
+      var seen=m.tanks.some(function(b){ return b.alive && b.ai && b.team!==o.team && Math.hypot(b.x-o.x, b.y-o.y)<240; });
+      if(seen || (m.shooters||{})[o.seat]) m.intel[o.seat]={x:o.x, y:o.y, turn:m.turn};
+    });
   }
   var CRATE_KINDS=['hp','double','reload','hp','shield','trap','gadget','gadget'];
   var GADGETS=['pearl','hook','ladder','bridge'];
@@ -1590,7 +1683,7 @@
   function hostReceiveAction(seat, msg){
     if(bs.phase!=='aiming' || bs.actions.hasOwnProperty(seat)) return;
     var t=bs.match.tanks.filter(function(x){ return x.seat===seat; })[0];
-    if(!t || !t.alive) return;
+    if(!t || !t.alive || t.auto) return;
     var kind=msg.kind;
     if(['move','shot','atk','surv','spec','pass','gad'].indexOf(kind)===-1) return;
     if(kind==='gad' && !t.bonusGad) return;
@@ -1610,9 +1703,12 @@
   }
   function hostResolveTurn(){
     if(bs.phase!=='aiming') return;
-    clearTimeout(bs.turnTimer);
-    bs.phase='resolving';
+    clearTimeout(bs.turnTimer); clearTimeout(bs.aiTimer);
     var m=bs.match;
+    m.tanks.forEach(function(t){ if(t.alive && (t.ai || t.auto) && !t.frozen && !bs.actions.hasOwnProperty(t.seat)) aiDecide(m, t); });
+    bs.phase='resolving';
+    m.shooters={};
+    Object.keys(bs.actions).forEach(function(k){ var a=bs.actions[k]; if(a && /^(shot|atk|spec|gad)$/.test(a.kind)) m.shooters[k]=true; });
     var start=m.tanks.map(function(t){ return {seat:t.seat, x:t.x, y:t.y, hp:t.hp, alive:t.alive, aim:t.aim}; });
     var res=simulateTurn(m, bs.actions);
     /* recharges des compétences utilisées */
@@ -1682,10 +1778,13 @@
   function hostChallengeCheck(m){
     var c=m.chal, ch=chalById(c.id), me=m.tanks.filter(function(t){ return !t.ai; })[0];
     if(m.hill) m.tanks.forEach(function(t){ if(t.alive && Math.abs(t.x-m.hill.x)<m.hill.w/2) m.koth[t.seat]=(m.koth[t.seat]||0)+1; });
-    var foesLeft=m.tanks.filter(function(t){ return t.ai && t.alive; }).length, alive=me && me.alive;
+    var foesLeft=m.tanks.filter(function(t){ return t.ai && t.alive && t.team!==me.team; }).length, alive=me && me.alive;
+    var allyDown=m.tanks.some(function(t){ return t.ally && !t.alive; });
+    var atFlag=c.flag && alive && Math.abs(me.x-c.flag.x)<34 && Math.abs(me.y-(c.flag.y-10))<40;
     var win=null, stars=0;
-    if(!alive) win=false;
-    else if(c.goal==='destroy' && !foesLeft) win=true;
+    if(!alive || (c.goal==='protect' && allyDown)) win=false;
+    else if((c.goal==='destroy' || c.goal==='protect' || c.goal==='survive') && !foesLeft) win=true;
+    else if(c.goal==='reach' && atFlag) win=true;
     else if(c.goal==='koth' && (m.koth[me.seat]||0)>=KOTH_WIN) win=true;
     else if(c.goal==='survive' && m.turn>=c.limit) win=true;
     else if(m.turn>=c.limit) win=false;
@@ -1696,12 +1795,18 @@
     }
     bs.phase='ended';
     bs.lastEnd={type:'match_end', winners: win ? [me.seat] : [], draw:false, stats:bs.stats, tanks:m.tanks, mode:bs.mode,
-      chal:{id:c.id, win:win, stars:stars, turn:m.turn}};
+      chal:{id:c.id, win:win, stars:stars, turn:m.turn, why: win ? '' : !alive ? 'dead' : (c.goal==='protect' && allyDown) ? 'ally' : 'time'}};
     broadcast(bs.lastEnd);
   }
   /* lancer un défi : partie locale, sans salle en ligne */
-  function startChallenge(id){
+  function startChallenge(id, noCine){
     var ch=chalById(id); if(!ch || !chalUnlocked(id)) return;
+    /* la première fois : la petite cinématique du niveau, puis le défi */
+    if(!noCine && CINE[id] && !(prog.cine||{})[id]){
+      prog.cine=prog.cine||{}; prog.cine[id]=1; saveProg(); renderChallenges();
+      playCine(id, function(){ startChallenge(id, true); });
+      return;
+    }
     cleanupOnline();
     botsNetRole='host'; botsMySeat=0;
     botsMyName=$('botsName').value.trim()||'Toi';
@@ -1710,6 +1815,11 @@
     bs.connected=[true]; bs.clientIds=['solo'];
     botsSetNetStatus('connected','DÉFI SOLO');
     hostStartMatch();
+  }
+  var AI_LEVEL_NAMES=['IA débutante','IA novice','IA correcte','IA aguerrie','IA experte','IA d’élite','IA commando'];
+  function chalStarHint(ch){
+    if(ch.goal==='survive') return '★★★ : finis avec au moins '+ch.stars[0]+' % de tes PV.';
+    return '★★★ : réussis en '+ch.stars[0]+' tour'+(ch.stars[0]>1?'s':'')+' ou moins (★★ : '+ch.stars[1]+').';
   }
   function chalUnlocked(id){
     var i=CHALLENGES.map(function(c){ return c.id; }).indexOf(id);
@@ -1725,6 +1835,7 @@
         '<small>'+escapeHtml(c.desc)+'</small><small class="bots-chal-tank">'+TANKS[c.tank].name+' · '+MAPS[c.map].ico+' '+MAPS[c.map].name+'</small></button>';
     });
     $('botsChalGrid').innerHTML=html;
+    $('botsCineReplay').hidden=!CINE_ORDER.some(function(k){ return (prog.cine||{})[k]; });
     $('botsChalTotal').textContent=total+' / '+CHALLENGES.length*3+' ★';
   }
   $('botsChalGrid').addEventListener('click', function(e){
@@ -1773,118 +1884,1053 @@
       bs.stats[seat]={dmg:0, kills:0};
     }
   }
-  /* Visée de l'ordinateur : on essaie des angles et des puissances, on suit
-     la trajectoire (gravité + terrain) et on garde celle qui passe le plus
-     près de la cible ; puis un peu d'imprécision, de moins en moins à
-     chaque vague. */
-  var AI_SPEC={};
-  Object.keys(PROJ).forEach(function(k){ if(PROJ[k].g>0) AI_SPEC[k]={speed:PROJ[k].sp, grav:PROJ[k].g}; });
-  AI_SPEC.barrage=AI_SPEC.mortar;                  /* le barrage du Mortier tire des obus de mortier */
-  function aiAim(m, t, target, spec){
-    var s=TANKS[t.type], best={d:Infinity, a:Math.PI/4, p:0.6};
-    var dir=target.x>=t.x ? 1 : -1;
-    for(var deg=8;deg<=82;deg+=3){
-      var a = dir>0 ? deg*Math.PI/180 : Math.PI-deg*Math.PI/180, v=aimVec(a);
-      for(var p=0.25;p<=1.001;p+=0.05){
-        var x=t.x+v.x*(s.w/2+4), y=t.y-s.h/2+v.y*(s.w/2+4), vx=v.x*p*spec.speed, vy=v.y*p*spec.speed, dmin=Infinity;
-        for(var k=0;k<360;k++){
-          vy+=GRAVITY*(m.grav||1)*spec.grav*DT/2; vx+=(m.wind||0)*WIND_ACC*DT/2; x+=vx*DT/2; y+=vy*DT/2;
-          var dx=x-target.x, dy=y-target.y, d=dx*dx+dy*dy;
-          if(d<dmin) dmin=d;
-          if(x<0||x>W||y>m.waterY) break;
-          if(y>=0 && solidPx(m.grid,x,y)) break;
+  /* ===================== IA DES BOTS =====================
+     Un bot ne vise plus « à peu près » : il essaie pour de vrai des dizaines de coups
+     (tirs, attaques, armes, sauts, compétences) dans une copie du monde, avec la même
+     physique que le vrai tour (simulateTurn), et garde le meilleur : dégâts aux
+     ennemis, sans toucher ses alliés ni se blesser, en restant loin de l'eau…
+     Son niveau (0 à 6) règle l'imprécision de la main, l'arsenal utilisé, la qualité
+     des décisions et, au sommet, le travail d'équipe : chaque bot voit les coups déjà
+     prévus par ses coéquipiers et joue avec eux (gel puis tir, pas de tir ami, pas
+     d'acharnement inutile sur une cible déjà morte), et anticipe l'esquive de sa cible. */
+  var AI_LEVELS=[
+    /* noise : imprécision de l'angle (rad) ; pn : de la puissance ; tactic : chance de
+       jouer le meilleur coup trouvé ; arsenal : 1 tir + attaque, 2 + survie, 3 + arme
+       spéciale ; grid : finesse de la recherche ; team : planifie avec ses alliés ;
+       ahead : anticipe un déplacement de la cible ; dodge : lit la frappe annoncée */
+    {noise:0.16,  pn:0.13,  tactic:0.3,  arsenal:1, grid:1, team:false, ahead:false, dodge:0.25},
+    {noise:0.12,  pn:0.10,  tactic:0.5,  arsenal:2, grid:1, team:false, ahead:false, dodge:0.5},
+    {noise:0.09,  pn:0.075, tactic:0.68, arsenal:3, grid:2, team:false, ahead:false, dodge:0.7},
+    {noise:0.068, pn:0.058, tactic:0.8,  arsenal:3, grid:2, team:false, ahead:false, dodge:0.85},
+    {noise:0.05,  pn:0.044, tactic:0.9,  arsenal:3, grid:3, team:false, ahead:false, dodge:1},
+    {noise:0.036, pn:0.032, tactic:0.97, arsenal:3, grid:3, team:true,  ahead:false, dodge:1},
+    {noise:0.026, pn:0.024, tactic:1,    arsenal:3, grid:3, team:true,  ahead:true,  dodge:1}
+  ];
+  /* niveau d'un bot : le sien (défis), sinon celui de la partie (3 dans les modes en
+     ligne), sinon la vague en Survie (de plus en plus fort) */
+  function aiSkill(m, t){
+    if(t.lv!==undefined) return t.lv;
+    if(m.aiLevel!==undefined) return m.aiLevel;
+    return Math.min(6, 0.2+0.4*((m.wave||1)-1));      /* survie : 0,2 à la vague 1, niveau 3 à la vague 8, 6 vers la vague 16 */
+  }
+  function aiParams(sk){
+    sk=clamp(sk, 0, AI_LEVELS.length-1);
+    var a=AI_LEVELS[Math.floor(sk)], b=AI_LEVELS[Math.ceil(sk)], f=sk-Math.floor(sk), o={};
+    Object.keys(a).forEach(function(k){ o[k] = typeof a[k]==='number' ? a[k]+(b[k]-a[k])*f : a[k]; });
+    return o;
+  }
+  /* portée préférée de chaque tank (selon son attaque) */
+  var AI_RANGE={zap:[110,200], siphon:[110,220], plasma:[150,360], orb:[160,420], burst:[200,460], roller:[160,420],
+    homing:[220,560], barrage:[260,600], heavy:[220,520], cluster:[200,500], mega:[220,520]};
+  /* copie du monde, sur laquelle le bot essaie ses coups */
+  function aiClone(m){
+    return {grid:new Uint8Array(m.grid), tanks:JSON.parse(JSON.stringify(m.tanks)), waterY:m.waterY, grav:m.grav, wind:m.wind,
+      boomMul:m.boomMul, vamp:m.vamp, strike:m.strike, tevent:(m.tevent && m.tevent.k!=='cat') ? m.tevent : null, pads:m.pads,
+      mines:JSON.parse(JSON.stringify(m.mines||[])), mineId:m.mineId, crates:JSON.parse(JSON.stringify(m.crates||[])),
+      builds:[], buildId:m.buildId};
+  }
+  function tri(){ return Math.random()+Math.random()-1; }
+  /* ce que le bot sait des ennemis (dans le brouillard : seulement ce qu'il a vu) */
+  function aiBelief(m, t){
+    if(!(m.chal && m.chal.fog) || t.auto) return null;
+    var intel=m.intel||{}, out={};
+    m.tanks.forEach(function(o){
+      if(!o.alive || o.team===t.team) return;
+      var k=intel[o.seat];
+      out[o.seat] = (k && m.turn-k.turn<=2) ? k : null;
+    });
+    return out;
+  }
+  /* qu'est-ce qui menace ce tank pendant ce tour ? (pour les compétences défensives) */
+  function aiThreat(m, t){
+    var foes=m.tanks.filter(function(o){ return o.alive && o.team!==t.team; });
+    if(!foes.length) return 0;
+    var allies=m.tanks.filter(function(o){ return o.alive && o.team===t.team; });
+    var th=0;
+    foes.forEach(function(f){
+      /* l'ennemi vise en général le plus proche (ou le plus abîmé) */
+      var best=null, bd=Infinity;
+      allies.forEach(function(a){ var d=Math.hypot(a.x-f.x, a.y-f.y)*(0.6+0.4*a.hp/maxHp(a)); if(d<bd){ bd=d; best=a; } });
+      var d=Math.hypot(t.x-f.x, t.y-f.y);
+      if(best===t) th+=d<650 ? 30 : 20; else if(d<420) th+=8;
+    });
+    return Math.min(th, 46);
+  }
+  /* note d'une position (après le coup) : sécurité, portée, hauteur, colline */
+  function aiPos(m, st, me, t, belief){
+    if(!me.alive) return -400;
+    var s=tankSpec(me), v=0, feet=me.y+s.h/2;
+    if(feet>st.waterY-20) v-=45; else if(feet>st.waterY-56) v-=14;
+    if(me.x<26 || me.x>W-26) v-=6;
+    v+=(H-me.y)*0.012;
+    var rg=AI_RANGE[s.atk.key]||[200,520], dmin=Infinity;
+    st.tanks.forEach(function(o){
+      if(!o.alive || o.team===me.team) return;
+      var ox=o.x, oy=o.y;
+      if(belief){ var k=belief[o.seat]; if(!k) return; ox=k.x; oy=k.y; }
+      dmin=Math.min(dmin, Math.hypot(ox-me.x, oy-me.y));
+    });
+    if(dmin<Infinity){
+      if(dmin<rg[0]) v-=(rg[0]-dmin)*0.07; else if(dmin>rg[1]) v-=(dmin-rg[1])*0.05;
+    } else if(belief){
+      /* personne en vue : on part explorer */
+      v-=Math.abs(me.x-(t.wander||W/2))*0.04;
+    }
+    if(m.hill && Math.abs(me.x-m.hill.x)<m.hill.w/2) v+=(m.chal && !me.ai) ? 60 : 24;
+    /* défi « Grimpe ! » (joueur automatique des tests) : se rapprocher du drapeau */
+    var fl=m.chal && m.chal.flag;
+    if(fl && me.team===0 && !me.ai) v+=90-Math.hypot(me.x-fl.x, me.y-fl.y)*0.3;
+    /* deux bots collés : une seule explosion les touche tous les deux */
+    st.tanks.forEach(function(o){ if(o!==me && o.alive && o.team===me.team && Math.hypot(o.x-me.x, o.y-me.y)<56) v-=6; });
+    return v;
+  }
+  /* note d'un résultat : ce que le coup a fait à chacun */
+  function aiScore(m, st, t, belief){
+    var sc=0, me=null;
+    st.tanks.forEach(function(o, i){
+      var o0=m.tanks[i]; if(!o0 || !o0.alive) return;
+      var dh=o0.hp-o.hp, mh=maxHp(o0);
+      if(o.seat===t.seat){
+        me=o;
+        if(dh>0) sc-=dh*1.25; else sc+=(-dh)*(0.35+0.9*(1-o0.hp/mh));
+        if(!o.alive) sc-=400;
+        if(o.frozen && !o0.frozen) sc-=25;
+      } else if(o.team!==t.team){
+        if(belief && !belief[o.seat]) return;          /* il ne sait pas qu'il est là */
+        sc+=dh*(1+0.6*(1-o0.hp/mh));
+        if(!o.alive) sc+=80;
+        if(o.frozen && !o0.frozen) sc+=22;
+        if(o.curse && !o0.curse) sc+=28;
+      } else {
+        if(dh>0) sc-=dh*1.5; else sc+=(-dh)*0.4;
+        if(!o.alive) sc-=160;
+      }
+    });
+    return sc+aiPos(m, st, me||t, t, belief);
+  }
+  /* types de coups */
+  var AI_BALLISTIC={heavy:'heavy', cluster:'cluster', burst:'burst', roller:'roller', barrage:'mortar', homing:'homing', orb:'orb'};
+  var AI_SPEC_BAL=['drill','bounce','napalm','mega','hole','quake','cryo','mines'];
+  function aiCandidates(m, t, P, foe, belief){
+    var s=tankSpec(t), list=[], fx=foe ? foe.x : W/2, fy=foe ? foe.y-tankSpec(foe).h/4 : t.y;
+    var dir=fx>=t.x ? 1 : -1;
+    var step = P.grid>=3 ? [5,0.08] : P.grid>=2 ? [6,0.1] : [8,0.14];
+    function bal(kind, tag){
+      for(var deg=6;deg<=86;deg+=step[0]){
+        var a = dir>0 ? deg*Math.PI/180 : Math.PI-deg*Math.PI/180;
+        for(var p=0.28;p<=1.0001;p+=step[1]) list.push({act:{kind:kind, a:a, p:Math.min(1,p)}, aim:true, tag:tag});
+      }
+      /* tir presque à plat, vers le bas (cible en contrebas, toute proche) */
+      [-0.25,-0.1].forEach(function(da){ [0.5,0.8].forEach(function(p){ list.push({act:{kind:kind, a:dir>0?da:Math.PI-da, p:p}, aim:true, tag:tag}); }); });
+    }
+    function direct(kind, tag){
+      if(!foe) return;
+      var a0=Math.atan2(-(fy-(t.y-s.h/2)), fx-t.x);
+      [-0.07,-0.03,0,0.03,0.07].forEach(function(da){ list.push({act:{kind:kind, a:a0+da, p:0.8}, aim:true, tag:tag}); });
+    }
+    if(foe){
+      bal('shot','shot');
+      if(t.cds.atk===0){
+        var ak=s.atk.key;
+        if(AI_BALLISTIC[ak]) bal('atk', ak);
+        else if(ak==='plasma') direct('atk', ak);
+        else if(ak==='zap') list.push({act:{kind:'atk', a:t.aim, p:0}, tag:ak});
+      }
+      if(P.arsenal>=3 && t.cds.spec===0 && WEAPONS[t.weapon] && !WEAPONS[t.weapon].util){
+        var wk=t.weapon;
+        if(AI_SPEC_BAL.indexOf(wk)!==-1) bal('spec', wk);
+        else if(wk==='sniper' || wk==='laser' || wk==='shotgun') direct('spec', wk);
+        else if(wk==='airstrike'){
+          var d=Math.hypot(fx-t.x, fy-t.y), a1=Math.atan2(-(fy-t.y), fx-t.x);
+          [-0.06,-0.03,0,0.03,0.06].forEach(function(dp){ list.push({act:{kind:'spec', a:a1, p:clamp((d-60)/420+dp,0,1)}, tag:wk}); });
         }
-        if(dmin<best.d){ best={d:dmin, a:a, p:p}; }
       }
     }
-    var noise=Math.max(0.04, 0.24-0.035*aiLvl(m));
-    return {a:best.a+(Math.random()-0.5)*2*noise, p:clamp(best.p+(Math.random()-0.5)*noise, 0.2, 1)};
+    /* compétence de survie */
+    if(P.arsenal>=2 && t.cds.surv===0){
+      var sk=s.surv.key;
+      if(sk==='repair' || sk==='carapace' || sk==='bunker' || sk==='siphon') list.push({act:{kind:'surv', a:t.aim, p:0}, tag:sk});
+      else if(sk==='rampart' && foe){
+        [0.3,0.5,0.7].forEach(function(p){ list.push({act:{kind:'surv', a:dir>0?0.15:Math.PI-0.15, p:p}, tag:sk}); });
+      } else if(sk==='tele' || sk==='fly' || sk==='boost'){
+        [0.25,0.6,0.95,2.2,2.55,2.9,1.57].forEach(function(a){ [0.4,0.85].forEach(function(p){ list.push({act:{kind:'surv', a:a, p:p}, tag:sk, move:true}); }); });
+      } else if(sk==='dash' && foe){
+        var dd=Math.hypot(fx-t.x, fy-t.y), a2=Math.atan2(-(fy-t.y), fx-t.x);
+        [-0.08,0,0.08].forEach(function(da){ list.push({act:{kind:'surv', a:a2+da, p:clamp((dd+70-120)/380,0.05,1)}, tag:sk, move:true}); });
+      }
+    }
+    /* se déplacer */
+    if(t.hover){
+      for(var k=0;k<8;k++){ var fa=k*Math.PI/4+0.2; [0.35,0.8].forEach(function(p){ list.push({act:{kind:'move', a:fa, p:p}, tag:'fly', move:true}); }); }
+    } else {
+      [1,-1].forEach(function(sd){
+        [35,55,74].forEach(function(deg){ [0.45,0.75,1].forEach(function(p){ list.push({act:{kind:'move', a:sd>0?deg*Math.PI/180:Math.PI-deg*Math.PI/180, p:p}, tag:'move', move:true}); }); });
+        [0.35,1].forEach(function(p){ list.push({act:{kind:'move', a:sd>0?0.02:Math.PI-0.02, p:p}, tag:'drive', move:true}); });
+      });
+    }
+    list.push({act:{kind:'pass', a:t.aim, p:0}, tag:'pass'});
+    return list;
   }
-  /* niveau des bots : la vague en Survie, 3 dans les autres modes */
-  function aiLvl(m){ return m.aiLevel!==undefined ? m.aiLevel : m.wave; }
-  function aiNoise(m){ return Math.max(0.03, 0.2-0.03*aiLvl(m)); }
-  /* ligne de tir dégagée (pour le fusil de précision) */
-  function clearLine(m, x0, y0, x1, y1){
-    var n=Math.ceil(Math.hypot(x1-x0, y1-y0)/6);
-    for(var i=2;i<n-1;i++){ var f=i/n; if(solidPx(m.grid, x0+(x1-x0)*f, y0+(y1-y0)*f)) return false; }
-    return true;
+  /* bonus des compétences défensives : la simulation ne connaît pas le tir du joueur */
+  function aiDefBonus(m, t, c){
+    var tag=c.tag, th=aiThreat(m, t);
+    if(tag==='carapace') return th*0.58;
+    if(tag==='bunker'){
+      var n=0, s=tankSpec(t);
+      m.tanks.forEach(function(o){ if(o.alive && o.team===t.team && Math.hypot(o.x-t.x, o.y-t.y)<DOME_R+6) n+=(o===t ? 1 : 0.9); });
+      var ally=0; m.tanks.forEach(function(o){ if(o!==t && o.alive && o.team===t.team && Math.hypot(o.x-t.x, o.y-t.y)<DOME_R+6) ally+=aiThreat(m, o); });
+      return th*0.7+ally*0.7;
+    }
+    return 0;
   }
-  /* arme spéciale : visée adaptée à chaque arme ; null si elle ne vaut pas le coup ici */
-  function aiSpecial(m, t, target){
-    var s=TANKS[t.type], wk=t.weapon, mx=t.x, my=t.y-s.h/2;
-    var tx=target.x, ty=target.y-TANKS[target.type].h/4, dx=tx-mx, dy=ty-my, d=Math.hypot(dx,dy);
-    var direct=Math.atan2(-dy, dx), nz=aiNoise(m);
-    if(wk==='laser') return {kind:'spec', a:direct+(Math.random()-0.5)*nz, p:0.8};
-    if(wk==='sniper') return clearLine(m, mx, my, tx, ty) ? {kind:'spec', a:direct+(Math.random()-0.5)*nz*0.6, p:0.8} : null;
-    if(wk==='shotgun') return d<230 ? {kind:'spec', a:direct, p:0.8} : null;
-    if(wk==='airstrike') return {kind:'spec', a:direct, p:clamp((d-60)/420+(Math.random()-0.5)*nz, 0, 1)};
-    if(wk==='mines' && d>420) return null;
-    if(wk==='quake'){ ty=target.y+TANKS[target.type].h/2+4; }
-    var sp=AI_SPEC[wk]; if(!sp) return null;
-    var aimed=aiAim(m, t, {x:tx, y:ty}, sp);
-    return {kind:'spec', a:aimed.a, p:aimed.p};
-  }
-  /* sortir de la zone de frappe aérienne annoncée */
-  function aiDodge(m, t, s, foes){
-    var z=m.strike;
-    if(!z || Math.abs(t.x-z.x)>z.w/2+18) return null;
-    if(Math.random()>Math.min(0.95, 0.45+0.12*aiLvl(m))) return null;      /* les premières vagues se font avoir */
-    if((s.surv.key==='carapace' || s.surv.key==='bunker') && t.cds.surv===0) return {kind:'surv', a:t.aim, p:0};
-    var side = t.x<z.x ? -1 : 1;
-    if(t.x+side*(z.w/2+40)<20 || t.x+side*(z.w/2+40)>W-20) side=-side;       /* coincé contre un bord */
-    var need=Math.abs((z.x+side*(z.w/2+30))-t.x);
-    if(s.surv.key==='tele' && t.cds.surv===0) return {kind:'surv', a: side>0 ? 0.25 : Math.PI-0.25, p:clamp((need-60)/280,0.2,1)};
-    if(s.surv.key==='boost' && t.cds.surv===0) return {kind:'surv', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/420,0.3,1)};
-    return {kind:'move', a: side>0 ? Math.PI*0.3 : Math.PI*0.7, p:clamp(need/(s.jump*0.85),0.35,1)};
-  }
-  function aiChooseAction(m, t){
-    if(t.dummy) return {kind:'pass', a:t.aim, p:0};
-    var s=TANKS[t.type];
+  function aiChooseAction(m, t, planned){
+    if(t.dummy) return aiDummy(m, t);
+    var P=aiParams(aiSkill(m, t)), s=tankSpec(t), belief=aiBelief(m, t);
     var foes=m.tanks.filter(function(o){ return o.alive && o.team!==t.team; });
     if(!foes.length) return {kind:'pass', a:t.aim, p:0};
-    var target=foes.slice().sort(function(a,b){ return Math.abs(a.x-t.x)-Math.abs(b.x-t.x); })[0];
-    var dist=Math.hypot(target.x-t.x, target.y-t.y);
-    /* 1) danger immédiat : frappe aérienne annoncée */
-    var dodge=aiDodge(m, t, s, foes); if(dodge) return dodge;
-    /* 2) survie : réparation, carapace, fuite ou téléportation quand ça va mal */
-    if(t.cds.surv===0){
-      if(s.surv.key==='repair' && t.hp<maxHp(t)*0.5) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='carapace' && t.hp<maxHp(t)*0.45 && dist<300) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='boost' && t.hp<maxHp(t)*0.4 && Math.random()<0.6) return {kind:'surv', a:target.x>t.x ? Math.PI*0.72 : Math.PI*0.28, p:0.7};
-      if(s.surv.key==='tele' && t.hp<maxHp(t)*0.4 && Math.random()<0.6) return {kind:'surv', a:target.x>t.x ? Math.PI-0.3 : 0.3, p:0.9};
-      if(s.surv.key==='siphon' && t.hp<maxHp(t)*0.7 && dist<220) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='bunker' && t.hp<maxHp(t)*0.4 && Math.random()<0.5) return {kind:'surv', a:t.aim, p:0};
-      if(s.surv.key==='fly' && t.hp<maxHp(t)*0.5 && Math.random()<0.5) return {kind:'surv', a:target.x>t.x ? Math.PI*0.75 : Math.PI*0.25, p:0.8};
-      /* Phantom : fonce à travers l'ennemi pour le maudire */
-      if(s.surv.key==='dash' && dist<480 && !target.curse && Math.random()<0.6){
-        var da=Math.atan2(-(target.y-t.y), target.x-t.x);
-        return {kind:'surv', a:da+(Math.random()-0.5)*aiNoise(m), p:clamp((dist+60-120)/380, 0.1, 1)};
-      }
+    /* cible : la plus proche… parmi celles qu'il connaît */
+    var known=foes.filter(function(o){ return !belief || belief[o.seat]; });
+    var foe=null;
+    if(known.length){
+      foe=known.slice().sort(function(a,b){
+        function cost(o){ var ox=belief?belief[o.seat].x:o.x, oy=belief?belief[o.seat].y:o.y; return Math.hypot(ox-t.x, oy-t.y)*(0.55+0.45*o.hp/maxHp(o)); }
+        return cost(a)-cost(b);
+      })[0];
+      if(belief) foe={x:belief[foe.seat].x, y:belief[foe.seat].y, type:foe.type, seat:foe.seat, hp:foe.hp};
     }
-    /* roi de la colline : rejoindre la zone si on en est loin */
-    if(m.hill && Math.abs(t.x-m.hill.x)>m.hill.w/2 && Math.random()<0.5){
-      var side=m.hill.x>t.x?1:-1, need=Math.abs(m.hill.x-t.x);
-      if(s.surv.key==='tele' && t.cds.surv===0) return {kind:'surv', a:side>0?0.3:Math.PI-0.3, p:clamp((need-60)/280,0.2,1)};
-      return {kind:'move', a:side>0?Math.PI*0.32:Math.PI*0.68, p:clamp(need/(s.jump*0.85),0.35,1)};
+    if(belief && !known.length && (t.wander===undefined || Math.abs(t.x-t.wander)<60)) t.wander=Math.round(60+Math.random()*(W-120));
+    var base=Object.assign({}, P.team ? (planned||{}) : {});
+    /* frappe annoncée : un bot distrait ne la voit pas */
+    var hideStrike = m.strike && Math.random()>P.dodge;
+    function setup(st){
+      if(hideStrike) st.strike=null;
+      if(belief) st.tanks.forEach(function(o){
+        if(o.team===t.team) return;
+        var k=belief[o.seat];
+        if(k){ o.x=k.x; o.y=k.y; } else o.alive=false;          /* il ne le voit pas */
+      });
     }
-    /* 3) le Frelon foudroie tout ennemi à portée */
-    if(s.atk.key==='zap' && t.cds.atk===0 && dist<225) return {kind:'atk', a:t.aim, p:0};
-    /* 4) arme spéciale de temps en temps */
-    if(t.cds.spec===0 && Math.random()<0.4){ var sp=aiSpecial(m, t, target); if(sp) return sp; }
-    /* 5) attaque du tank, sinon tir standard */
-    var useAtk=t.cds.atk===0 && s.atk.key!=='zap' && Math.random()<0.55;
-    /* Drone : plasma tout droit, seulement à portée */
-    if(s.atk.key==='plasma' && useAtk){
-      if(dist<400){ var pa=Math.atan2(-(target.y-TANKS[target.type].h/4-(t.y-s.h/2)), target.x-t.x); return {kind:'atk', a:pa+(Math.random()-0.5)*aiNoise(m), p:0.8}; }
-      useAtk=false;
+    function evalAct(act, foeMove){
+      var st=aiClone(m); setup(st);
+      var acts=Object.assign({}, base); acts[t.seat]=act;
+      if(foeMove && foe) acts[foe.seat]=foeMove;
+      simulateTurn(st, acts);
+      return aiScore(m, st, t, belief);
     }
-    var spec=AI_SPEC[useAtk ? s.atk.key : 'shot'] || AI_SPEC.shot;
-    var aimed=aiAim(m, t, {x:target.x, y:target.y-TANKS[target.type].h/4}, spec);
-    /* Frelon trop loin pour son arc : il s'approche en se téléportant parfois */
-    if(s.surv.key==='tele' && t.cds.surv===0 && dist>320 && Math.random()<0.35) return {kind:'surv', a:target.x>t.x ? 0.35 : Math.PI-0.35, p:0.6};
-    return {kind:useAtk?'atk':'shot', a:aimed.a, p:aimed.p};
+    var cands=aiCandidates(m, t, P, foe, belief);
+    var budget=[90,140,260,380,620,760,900][Math.round(clamp(aiSkill(m,t),0,6))];
+    if(cands.length>budget){
+      /* trop de coups : on en garde une partie, au hasard, mais tous les déplacements */
+      var keep=cands.filter(function(c){ return !c.aim; }), aims=cands.filter(function(c){ return c.aim; });
+      while(keep.length<budget && aims.length) keep.push(aims.splice(Math.floor(Math.random()*aims.length),1)[0]);
+      cands=keep;
+    }
+    cands.forEach(function(c){ c.sc=evalAct(c.act)+aiDefBonus(m, t, c); });
+    /* affinage autour des meilleurs tirs */
+    var aimed=cands.filter(function(c){ return c.aim; }).sort(function(a,b){ return b.sc-a.sc; }).slice(0, P.grid>=3 ? 4 : P.grid>=2 ? 2 : 0);
+    aimed.forEach(function(c){
+      [[-0.025,0],[0.025,0],[0,-0.04],[0,0.04]].forEach(function(d){
+        var a2={kind:c.act.kind, a:c.act.a+d[0], p:clamp(c.act.p+d[1],0.05,1)};
+        var c2={act:a2, aim:true, tag:c.tag}; c2.sc=evalAct(a2); cands.push(c2);
+      });
+    });
+    /* anticipation : le joueur va sans doute bouger un peu */
+    if(P.ahead && foe && !belief){
+      var top=cands.filter(function(c){ return c.aim; }).sort(function(a,b){ return b.sc-a.sc; }).slice(0,6);
+      top.forEach(function(c){
+        var l=evalAct(c.act, {kind:'move', a:Math.PI-0.02, p:0.25}), r=evalAct(c.act, {kind:'move', a:0.02, p:0.25});
+        c.sc=0.5*c.sc+0.25*(l+r);
+      });
+    }
+    cands.sort(function(a,b){ return b.sc-a.sc; });
+    var pick=cands[0];
+    /* un bot moins doué ne joue pas toujours son meilleur coup */
+    if(Math.random()>P.tactic){
+      var pool=cands.slice(0, 8).filter(function(c){ return c.sc>cands[0].sc-60; });
+      pick=pool[Math.floor(Math.random()*pool.length)]||pick;
+    }
+    var act={kind:pick.act.kind, a:pick.act.a, p:pick.act.p};
+    /* la main qui tremble */
+    if(pick.aim){ act.a+=tri()*P.noise*1.4; act.p=clamp(act.p+tri()*P.pn*1.4, 0.05, 1); }
+    act.say=aiSay(m, t, pick, P);
+    return act;
+  }
+  /* petites phrases des bots d'élite (ils se parlent : on voit qu'ils jouent en équipe) */
+  function aiSay(m, t, c, P){
+    if(!P.team) return null;
+    var tag=c.tag;
+    var lines={bunker:'🛡️ Dôme ! Restez près de moi', carapace:'🐢 Je tiens la ligne', repair:'🔧 Je me répare, couvrez-moi',
+      cryo:'❄️ Je le gèle, finissez-le !', dash:'👻 Je le maudis', zap:'⚡ Au contact !', siphon:'🩸 Je lui vole ses PV',
+      homing:'🚀 Missile parti', barrage:'💣 Barrage d’artillerie', quake:'🌋 Séisme sous ses roues', hole:'🕳️ Trou noir !',
+      airstrike:'✈️ Frappe demandée', mega:'💣 Méga-bombe !', tele:'🌀 Je le prends à revers', fly:'🛸 Je passe au-dessus',
+      boost:'🚀 Je change de flanc', move:'↪️ Je me replace', drive:'↪️ Je me replace', sniper:'🎯 Je l’ai en ligne de mire'};
+    if(c.sc>=60 && !c.move) return '💀 Je l’achève !';
+    return lines[tag] || (c.sc>10 ? '🎯 Feu !' : null);
+  }
+  /* cibles des défis : immobiles, ou qui changent de place à chaque tour */
+  function aiDummy(m, t){
+    /* une cible mobile bouge un tour sur deux (le premier tir est « gratuit ») */
+    if(!t.mover || !t.alive || m.turn%2===1) return {kind:'pass', a:t.aim, p:0};
+    var opts=[];
+    [1,-1].forEach(function(sd){
+      [0.35,0.7].forEach(function(p){ opts.push({kind:'move', a:sd>0?0.02:Math.PI-0.02, p:p}); });
+      [0.5,0.8].forEach(function(p){ opts.push({kind:'move', a:sd>0?1.0:Math.PI-1.0, p:p}); });
+    });
+    var safe=opts.filter(function(a){
+      var st=aiClone(m), acts={}; acts[t.seat]=a; simulateTurn(st, acts);
+      var me=st.tanks.filter(function(o){ return o.seat===t.seat; })[0], sp=tankSpec(me);
+      return me.alive && me.y+sp.h/2<m.waterY-40 && me.x>60 && me.x<W-60 && Math.abs(me.x-t.x)>30;
+    });
+    var pool=safe.length ? safe : [{kind:'pass', a:t.aim, p:0}];
+    return pool[Math.floor(Math.random()*pool.length)];
   }
 
+  /* ===================== CINÉMATIQUES DE LA CAMPAGNE =====================
+     Petites scènes jouées avant chaque défi (la première fois) et après le dernier :
+     l'histoire du Baron Boulon, qui a volé la Coupe des Tanks. Elles se jouent dans
+     le vrai décor du niveau, avec les vrais tanks. Une scène = une liste d'étapes
+     (« cast », « move », « say »...) jouées l'une après l'autre ; par:true lance une
+     étape sans l'attendre. Clic / Espace : accélère ; Entrée, Échap ou « Passer » : saute. */
+  var cine=null;
+  var BARON_COLOR='#7a0f1a';
+  function cineEl(){
+    var el=$('botsCine');
+    if(el) return el;
+    el=document.createElement('div'); el.id='botsCine'; el.className='bots-cine'; el.hidden=true;
+    el.innerHTML='<canvas id="botsCineCanvas" width="960" height="540"></canvas>'+
+      '<button type="button" class="bots-cine-skip" id="botsCineSkip">Passer ⏭</button>'+
+      '<span class="bots-cine-hint">Clic : accélérer</span><span class="bots-cine-rotate">📱 Tourne ton téléphone pour mieux voir</span>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function(e){
+      if(e.target && e.target.id==='botsCineSkip'){ e.stopPropagation(); cineSkip(); }
+      else cineTap();
+    });
+    return el;
+  }
+  document.addEventListener('keydown', function(e){
+    if(!cine) return;
+    if(e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); cineSkip(e.key==='Escape'); e.stopImmediatePropagation(); }
+    else if(e.key===' '){ e.preventDefault(); e.stopPropagation(); cineTap(); }
+  }, true);
+  function cineGround(st, x, ref){
+    x=clamp(x, 2, W-2);
+    var y=Math.max(0, ref===undefined ? cineRef(st, x) : ref);
+    if(solidPx(st.grid, x, y)){ while(y>2 && solidPx(st.grid, x, y-2)) y-=2; return y; }
+    for(;y<H;y+=2) if(solidPx(st.grid, x, y)) return y;
+    return H+60;
+  }
+  /* point de départ de la recherche du sol : un peu au-dessus du point d'apparition
+     le plus proche (sur les cartes à plafond, on ne se pose pas sur le toit) */
+  function cineRef(st, x){
+    if(!st.closed) return 0;
+    var best=null; st.spawns.forEach(function(sp){ if(!best || Math.abs(sp.x-x)<Math.abs(best.x-x)) best=sp; });
+    return best ? best.y-40 : 0;
+  }
+  /* sur une carte ouverte, on évite de poser un personnage au-dessus de l'eau ou du vide */
+  function cineSafeX(st, x, ref){
+    for(var d=0; d<260; d+=6){
+      var xs=[x+d, x-d];
+      for(var i=0;i<2;i++){ var xx=clamp(xs[i], 24, W-24); if(cineGround(st, xx, ref)<st.water-8) return xx; }
+    }
+    return x;
+  }
+  function cineStage(mapKey, seed, n){
+    var gen=CG.botsMaps.generate(mapKey, n||4, seed);
+    var bg=document.createElement('canvas'); bg.width=W; bg.height=H;
+    CG.botsMaps.paintBackground(bg.getContext('2d'), mapKey, seed);
+    var tc=document.createElement('canvas'); tc.width=W; tc.height=H;
+    var tx=tc.getContext('2d'), img=tx.createImageData(W,H);
+    CG.botsMaps.paintTerrain(img, gen.grid, mapKey, 0, 0, W, H); tx.putImageData(img, 0, 0);
+    /* ombre portée du terrain, comme en jeu */
+    var sh=document.createElement('canvas'); sh.width=W; sh.height=H;
+    var sx=sh.getContext('2d'); sx.drawImage(tc,0,0); sx.globalCompositeOperation='source-in'; sx.fillStyle='rgba(0,0,0,0.45)'; sx.fillRect(0,0,W,H);
+    return {map:mapKey, seed:seed, grid:gen.grid, bg:bg, terrain:tc, shadow:sh, water:MAPS[mapKey].waterStart, spawns:gen.spawns,
+      closed:/^(cave|prison|factory)$/.test(mapKey)};
+  }
+  function ease(k){ return k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2; }
+  /* position d'un acteur : posé au sol, sauf s'il est « libre » (saut, vol, chute) */
+  function cineActorY(a){
+    var s=TANKS[a.type];
+    if(a.free) return a.y;
+    return cineGround(cine.st, a.x, a.ref)-s.h/2-1-(a.fly||0);
+  }
+  function cineActor(id){ return cine.actors[id]; }
+  function cineFace(a, dir){ a.dir=dir; a.aim = dir>0 ? (a.aimUp||0.35) : Math.PI-(a.aimUp||0.35); }
+  /* ---------- les étapes ---------- */
+  var CINE_STEPS={
+    cast:function(s){
+      var st=cine.st, ref=s.ry!==undefined ? s.ry : cineRef(st, s.x);
+      if(!s.free && !s.fixed) s.x=cineSafeX(st, s.x, ref);
+      if(s.from==='sky' && st.closed) s.from='tele';     /* sous un plafond, on arrive en téléportation */
+      var a={id:s.id, type:s.type, x:s.x, y:s.y||0, ref:ref, free:!!s.free, fly:s.fly||0, paint:s.paint||AI_COLOR, acc:s.acc||'none',
+        name:s.name||'', alpha:s.alpha===undefined?1:s.alpha, alive:true, frozen:false, dead:!!s.dead, _tilt:s.tilt||0, aimUp:s.aimUp||0.35};
+      cineFace(a, s.dir||1);
+      if(s.from==='sky'){ a.free=true; a.y=-60; }
+      cine.actors[s.id]=a;
+      if(s.from==='sky') return CINE_STEPS.drop({id:s.id, x:s.x, dur:s.dur||0.7});
+      if(s.from==='tele'){ cineBurst(s.x, cineActorY(a), '#b06bff', 26); bSnd('tele'); }
+      return null;
+    },
+    move:function(s){
+      var a=cineActor(s.id), x0=a.x, dur=s.dur||Math.abs(s.x-x0)/150;
+      if(!s.keepDir && s.x!==x0) cineFace(a, s.x>x0?1:-1);
+      return {dur:dur, upd:function(k){ a.x=x0+(s.x-x0)*(s.lin?k:ease(k)); a.bob=Math.sin(k*dur*28)*0.8; if(cine.st.closed) a.ref=cineGround(cine.st, a.x, a.ref)-30; }, end:function(){ a.bob=0; if(s.face) cineFace(a, s.face); }};
+    },
+    jump:function(s){
+      var a=cineActor(s.id), x0=a.x, y0=cineActorY(a), dur=s.dur||0.8, h=s.h||90;
+      if(s.x!==x0) cineFace(a, s.x>x0?1:-1);
+      a.free=true; bSnd('bounce');
+      return {dur:dur, upd:function(k){
+        var y1=s.y!==undefined ? s.y : cineGround(cine.st, s.x, a.ref)-TANKS[a.type].h/2-1;
+        a.x=x0+(s.x-x0)*k; a.y=y0+(y1-y0)*k-Math.sin(k*Math.PI)*h; a._tilt=(s.flip ? k*Math.PI*2*(a.dir) : 0);
+      }, end:function(){ a._tilt=0; if(s.stay) return; a.free=false; cineDust(a.x, cineActorY(a)+TANKS[a.type].h/2, 8); }};
+    },
+    drop:function(s){
+      var a=cineActor(s.id), dur=s.dur||0.7; a.free=true; a.x=s.x!==undefined?s.x:a.x; var y0=a.y;
+      return {dur:dur, upd:function(k){ var y1=cineGround(cine.st, a.x, a.ref)-TANKS[a.type].h/2-1; a.y=y0+(y1-y0)*k*k; },
+        end:function(){ a.free=false; var big=TANKS[a.type].mass>1.3; cineDust(a.x, cineActorY(a)+TANKS[a.type].h/2, big?22:12); cine.shake=big?9:4; bSnd(big?'heavy':'shot'); }};
+    },
+    fly:function(s){
+      var a=cineActor(s.id), x0=a.x, y0=cineActorY(a), dur=s.dur||1;
+      a.free=true; if(s.x!==x0) cineFace(a, s.x>x0?1:-1);
+      return {dur:dur, upd:function(k){ var e=s.lin?k:ease(k); a.x=x0+(s.x-x0)*e; a.y=y0+(s.y-y0)*e; if(s.spin) a._tilt=k*Math.PI*2*s.spin; },
+        end:function(){ if(s.land){ a.free=false; } }};
+    },
+    say:function(s){
+      var txt=s.text, dur=s.dur||Math.max(1.5, txt.length*0.05+1.0);
+      cine.bubble={id:s.id, text:txt, t:0, name:s.name};
+      bSnd('triangle');
+      return {dur:dur, upd:function(k, t){ if(cine.bubble) cine.bubble.t=t; }, end:function(){ if(!s.keep) cine.bubble=null; }, tap:function(task){
+        var shown=Math.floor(task.t*38);
+        if(shown<txt.length){ task.t=txt.length/38+0.05; return true; }   /* d'abord on affiche tout le texte */
+        return false;
+      }};
+    },
+    wait:function(s){ return {dur:s.dur||0.5}; },
+    cam:function(s){
+      if(s.auto){ cine.autoCam=true; return null; }
+      cine.autoCam=false;
+      var c0={x:cine.cam.x, y:cine.cam.y, z:cine.cam.z}, dur=s.dur||0.8;
+      return {dur:dur, upd:function(k){ var e=ease(k); cine.cam.x=c0.x+(s.x-c0.x)*e; cine.cam.y=c0.y+(s.y-c0.y)*e; cine.cam.z=c0.z+((s.z||1)-c0.z)*e; }};
+    },
+    title:function(s){
+      cine.title={text:s.text, sub:s.sub||'', t:0, dur:s.dur||2.2};
+      bSnd('sawtooth');
+      return {dur:s.dur||2.2, upd:function(k,t){ cine.title.t=t; }, end:function(){ cine.title=null; }};
+    },
+    card:function(s){
+      var a=cineActor(s.id);
+      cine.card={text:s.text, sub:s.sub||'', t:0, dur:s.dur||1.8, col:s.col||'#ff3344', ax:a?a.x:W/2, ay:a?cineActorY(a):H/2};
+      bSnd('square');
+      return {dur:s.dur||1.8, upd:function(k,t){ cine.card.t=t; }, end:function(){ cine.card=null; }};
+    },
+    caption:function(s){
+      cine.caption={text:s.text, t:0};
+      return {dur:s.dur||2, upd:function(k,t){ cine.caption.t=t; }, end:function(){ if(!s.keep) cine.caption=null; }};
+    },
+    shake:function(s){ cine.shake=s.amp||8; return null; },
+    boom:function(s){
+      cineBurst(s.x, s.y, s.col||'#ffb020', s.n||30); cineDust(s.x, s.y, 10);
+      cine.flash=s.flash===undefined?0.6:s.flash; cine.shake=Math.max(cine.shake, s.shake||7); bSnd(s.snd||'heavy');
+      return null;
+    },
+    shoot:function(s){
+      var a=cineActor(s.id), ay=cineActorY(a), dx=s.tx-a.x, dur=s.dur||0.9;
+      cineFace(a, dx>=0?1:-1);
+      var v=aimVec(a.aim), x0=a.x+v.x*TANKS[a.type].w*0.6, y0=ay-TANKS[a.type].h/2+v.y*TANKS[a.type].w*0.6;
+      var h=s.h===undefined?120:s.h, col=s.col||'#ffe066';
+      bSnd(s.snd||'shot'); cineBurst(x0, y0, '#fff2a0', 6);
+      var pr={x:x0, y:y0, col:col, r:s.r||4, trail:[]};
+      cine.projs.push(pr);
+      return {dur:dur, upd:function(k){
+        pr.x=x0+(s.tx-x0)*k; pr.y=y0+(s.ty-y0)*k-Math.sin(k*Math.PI)*h;
+        pr.trail.push({x:pr.x, y:pr.y}); if(pr.trail.length>10) pr.trail.shift();
+      }, end:function(){
+        cine.projs.splice(cine.projs.indexOf(pr),1);
+        if(s.boom!==false) CINE_STEPS.boom({x:s.tx, y:s.ty, col:s.bcol, snd:s.bsnd||'mortar', shake:5, flash:0.25});
+        if(s.hit){ var t=cineActor(s.hit); if(t){ t.hurt=0.5; if(s.freeze) t.frozen=true; } }
+      }};
+    },
+    aim:function(s){ var a=cineActor(s.id); a.aimUp=s.up; cineFace(a, s.dir||a.dir); return null; },
+    face:function(s){ cineFace(cineActor(s.id), s.dir); return null; },
+    exit:function(s){ delete cine.actors[s.id]; return null; },
+    set:function(s){ var a=cineActor(s.id)||cine.props[s.id]; Object.keys(s.v).forEach(function(k){ a[k]=s.v[k]; }); return null; },
+    prop:function(s){ cine.props[s.id]={id:s.id, kind:s.kind, x:s.x, y:s.y, on:s.on||null, text:s.text||'', alpha:1, scale:s.scale||1, focus:!!s.focus, front:!!s.front, col:s.col}; return null; },
+    pmove:function(s){
+      var p=cine.props[s.id], x0=p.x, y0=p.y, dur=s.dur||1; p.on=null;
+      return {dur:dur, upd:function(k){ var e=s.lin?k:ease(k); p.x=x0+(s.x-x0)*e; p.y=y0+(s.y-y0)*e-(s.h ? Math.sin(k*Math.PI)*s.h : 0); if(s.spin) p.rot=k*Math.PI*2*s.spin; }};
+    },
+    pdel:function(s){ delete cine.props[s.id]; return null; },
+    water:function(s){
+      var y0=cine.water, dur=s.dur||1.5;
+      return {dur:dur, upd:function(k){ cine.water=y0+(s.y-y0)*ease(k); }};
+    },
+    fx:function(s){ cine.fx[s.k]=s.on===false ? 0 : (s.v||1); return null; },
+    sfx:function(s){ bSnd(s.s); return null; },
+    fn:function(s){ s.f(cine); return null; }
+  };
+  /* ---------- particules ---------- */
+  function cineBurst(x, y, col, n){
+    for(var i=0;i<n;i++){ var a=Math.random()*Math.PI*2, v=60+Math.random()*220;
+      cine.parts.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-60, life:0.5+Math.random()*0.6, col:col, r:2+Math.random()*3, g:260}); }
+  }
+  function cineDust(x, y, n){
+    for(var i=0;i<n;i++){ var s=Math.random()<0.5?-1:1;
+      cine.parts.push({x:x+s*Math.random()*14, y:y, vx:s*(30+Math.random()*90), vy:-20-Math.random()*50, life:0.5+Math.random()*0.5, col:'rgba(220,210,190,0.8)', r:3+Math.random()*4, g:40}); }
+  }
+  /* ---------- déroulement ---------- */
+  function cineAdvance(){
+    while(!cine.block && cine.i<cine.steps.length){
+      var s=cine.steps[cine.i++];
+      var task=CINE_STEPS[s.t](s);
+      if(!task) continue;
+      task.t=0; task.step=s;
+      if(task.upd) task.upd(0, 0);
+      cine.tasks.push(task);
+      if(!s.par) cine.block=task;
+    }
+  }
+  function cineTap(){
+    if(!cine) return;
+    var b=cine.block;
+    if(b && b.tap && b.tap(b)) return;
+    if(b){ b.t=b.dur; }
+  }
+  function cineSkip(all){
+    if(!cine) return;
+    var done=cine.done; cine.queue=all ? [] : cine.queue;
+    cineFinish(done);
+  }
+  function cineFinish(done){
+    var q=cine && cine.queue;
+    cine=null;
+    if(q && q.length){ var next=q.shift(); playCine(next, done, q); return; }
+    cineEl().hidden=true;
+    if(done) done();
+  }
+  function cineStep(dt){
+    var c=cine;
+    c.time+=dt;
+    c.tasks=c.tasks.filter(function(task){
+      task.t+=dt;
+      var k=Math.min(1, task.t/task.dur);
+      if(task.upd) task.upd(k, task.t);
+      if(k>=1){ if(task.end) task.end(); if(c.block===task) c.block=null; return false; }
+      return true;
+    });
+    if(cine!==c) return;
+    cineAdvance();
+    if(!c.block && c.i>=c.steps.length && !c.tasks.length){
+      c.outro=(c.outro||0)+dt;
+      if(c.outro>0.6){ cineFinish(c.done); return; }
+    }
+    c.parts=c.parts.filter(function(p){ p.life-=dt; p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; return p.life>0; });
+    c.shake*=Math.pow(0.02, dt); c.flash=Math.max(0, c.flash-dt*2);
+    if(c.autoCam) cineAutoCam(c, dt);
+    Object.keys(c.actors).forEach(function(k){ var a=c.actors[k]; if(a.hurt) a.hurt=Math.max(0, a.hurt-dt); });
+  }
+  /* caméra automatique : cadre tous les personnages visibles (et ce qu'on montre) */
+  function cineAutoCam(c, dt){
+    var x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity;
+    function add(x, y, m){ x0=Math.min(x0,x-m); x1=Math.max(x1,x+m); y0=Math.min(y0,y-m-40); y1=Math.max(y1,y+m*0.6); }
+    Object.keys(c.actors).forEach(function(k){ var a=c.actors[k], y=cineActorY(a);
+      if(a.alpha<0.3 || a.x<-20 || a.x>W+20 || y<-10 || y>H) return; add(a.x, y, 40); });
+    Object.keys(c.props).forEach(function(k){ var p=c.props[k]; if(p.focus) add(p.x, p.y, 30); });
+    if(x0===Infinity) return;
+    var bw=Math.max(160, x1-x0), bh=Math.max(100, y1-y0);
+    var z=clamp(Math.min(W*0.82/bw, (H-150)/bh), 1, 1.9), k=Math.min(1, dt*2.2);
+    c.cam.x+=((x0+x1)/2-c.cam.x)*k; c.cam.y+=((y0+y1)/2-c.cam.y)*k; c.cam.z+=(z-c.cam.z)*k;
+  }
+  /* ---------- dessin ---------- */
+  function cineDrawProp(g, p, now){
+    var x=p.x, y=p.y;
+    if(p.on && cine.actors[p.on]){ var a=cine.actors[p.on]; x=a.x; y=cineActorY(a)-TANKS[a.type].h/2-14; p.x=x; p.y=y; }
+    g.save(); g.translate(x, y); if(p.rot) g.rotate(p.rot); g.scale(p.scale, p.scale); g.globalAlpha=p.alpha;
+    if(p.kind==='cup'){
+      g.fillStyle='#ffd23a'; g.strokeStyle='#6b4a00'; g.lineWidth=1.5;
+      g.beginPath(); g.moveTo(-9,-14); g.lineTo(9,-14); g.quadraticCurveTo(9,0,2,2); g.lineTo(2,6); g.lineTo(6,9); g.lineTo(-6,9); g.lineTo(-2,6); g.lineTo(-2,2); g.quadraticCurveTo(-9,0,-9,-14); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.arc(-10,-8,4,Math.PI*0.5,Math.PI*1.5); g.stroke(); g.beginPath(); g.arc(10,-8,4,-Math.PI*0.5,Math.PI*0.5); g.stroke();
+      g.fillStyle='rgba(255,255,255,'+(0.5+0.4*Math.sin(now/200))+')'; g.fillRect(-5,-11,2,7);
+    } else if(p.kind==='pedestal'){
+      g.fillStyle='#d8d8e0'; g.strokeStyle='#333'; g.lineWidth=1.5; g.fillRect(-14,-22,28,22); g.strokeRect(-14,-22,28,22);
+      g.fillStyle='#b8b8c4'; g.fillRect(-18,-26,36,5); g.strokeRect(-18,-26,36,5);
+    } else if(p.kind==='flag'){
+      g.strokeStyle='#ddd'; g.lineWidth=3; g.beginPath(); g.moveTo(0,0); g.lineTo(0,-46); g.stroke();
+      var wv=Math.sin(now/180)*3; g.fillStyle=p.col||'#ff3344';
+      g.beginPath(); g.moveTo(1,-46); g.quadraticCurveTo(14,-42+wv,26,-38); g.quadraticCurveTo(14,-34+wv,1,-30); g.closePath(); g.fill();
+    } else if(p.kind==='crate'){
+      g.fillStyle='#b07a3a'; g.strokeStyle='#3a2410'; g.lineWidth=2; g.fillRect(-11,-22,22,22); g.strokeRect(-11,-22,22,22);
+      g.beginPath(); g.moveTo(-11,-22); g.lineTo(11,0); g.moveTo(11,-22); g.lineTo(-11,0); g.stroke();
+      if(p.chute){ g.strokeStyle='#eee'; g.lineWidth=1; g.beginPath(); g.moveTo(-10,-22); g.lineTo(0,-48); g.lineTo(10,-22); g.stroke();
+        g.fillStyle='#ff5a4a'; g.beginPath(); g.arc(0,-50,18,Math.PI,0); g.fill(); }
+    } else if(p.kind==='rocket'){
+      g.fillStyle='#e8e8ee'; g.strokeStyle='#222'; g.lineWidth=1.5;
+      g.beginPath(); g.moveTo(0,-34); g.quadraticCurveTo(10,-20,9,6); g.lineTo(-9,6); g.quadraticCurveTo(-10,-20,0,-34); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle='#ff3344'; g.beginPath(); g.moveTo(-9,0); g.lineTo(-16,10); g.lineTo(-9,6); g.fill(); g.beginPath(); g.moveTo(9,0); g.lineTo(16,10); g.lineTo(9,6); g.fill();
+      if(p.fire){ g.fillStyle='rgba(255,'+(150+Math.random()*90|0)+',40,0.9)'; g.beginPath(); g.moveTo(-6,6); g.lineTo(0,18+Math.random()*16); g.lineTo(6,6); g.fill(); }
+    } else if(p.kind==='bars'){
+      g.strokeStyle='#8a8f99'; g.lineWidth=4;
+      for(var i=-3;i<=3;i++){ g.beginPath(); g.moveTo(i*12,0); g.lineTo(i*12,-62); g.stroke(); }
+      g.lineWidth=5; g.beginPath(); g.moveTo(-42,-62); g.lineTo(42,-62); g.moveTo(-42,-30); g.lineTo(42,-30); g.stroke();
+    } else if(p.kind==='eyes'){
+      var bl=(Math.floor(now/900+x)%5===0) ? 0.15 : 1;
+      g.fillStyle='rgba(255,60,60,0.95)'; g.fillRect(-9,-2,6,4*bl); g.fillRect(3,-2,6,4*bl);
+    } else if(p.kind==='lever'){
+      g.fillStyle='#555'; g.fillRect(-10,-8,20,8); g.strokeStyle='#ddd'; g.lineWidth=3;
+      g.beginPath(); g.moveTo(0,-6); g.lineTo(p.on2 ? 12 : -12, -26); g.stroke(); g.fillStyle='#ff3344'; g.beginPath(); g.arc(p.on2?12:-12,-27,4,0,Math.PI*2); g.fill();
+    } else if(p.kind==='label'){
+      g.font='bold 16px "Bebas Neue", Oswald, sans-serif'; g.textAlign='center'; g.fillStyle='#000'; g.fillText(p.text,1,1); g.fillStyle=p.col||'#FFE600'; g.fillText(p.text,0,0);
+    }
+    g.restore();
+  }
+  function cineWrap(g, text, maxW){
+    var words=text.split(' '), lines=[], cur='';
+    words.forEach(function(w){ var t=cur ? cur+' '+w : w; if(g.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; });
+    if(cur) lines.push(cur);
+    return lines;
+  }
+  function cineActorColor(a){ return a.paint; }
+  function cineRender(now){
+    var c=cine, el=cineEl(), cv=$('botsCineCanvas'), g=cv.getContext('2d');
+    var dpr=Math.min(2, window.devicePixelRatio||1);
+    if(cv.width!==W*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+    g.setTransform(dpr,0,0,dpr,0,0);
+    g.fillStyle='#000'; g.fillRect(0,0,W,H);
+    var z=c.cam.z, cx=clamp(c.cam.x, W/(2*z), W-W/(2*z)), cy=clamp(c.cam.y, H/(2*z), H-H/(2*z));
+    var shx=(Math.random()-0.5)*c.shake, shy=(Math.random()-0.5)*c.shake;
+    g.save();
+    g.translate(W/2+shx, H/2+shy); g.scale(z,z); g.translate(-cx, -cy);
+    g.drawImage(c.st.bg, 0, 0);
+    if(c.fx.stars){ g.fillStyle='rgba(255,255,255,0.8)'; for(var si=0;si<40;si++){ var sx=(si*137)%W, sy=(si*71)%220; g.fillRect(sx, sy, 1.5, 1.5); } }
+    g.drawImage(c.st.shadow, 3, 4);
+    g.drawImage(c.st.terrain, 0, 0);
+    Object.keys(c.props).forEach(function(k){ if(!c.props[k].front) cineDrawProp(g, c.props[k], now); });
+    Object.keys(c.actors).forEach(function(k){
+      var a=c.actors[k], s=TANKS[a.type], y=cineActorY(a)+(a.bob||0);
+      if(a.type==='drone' || a.type==='frelon') y+=Math.sin(now/260+a.x)*1.5;
+      var t={type:a.type, x:a.x, y:y, aim:a.aim, alive:!a.dead, acc:a.acc, _tilt:a._tilt, frozen:a.frozen, hover:a.fly>0, seat:undefined};
+      g.save(); g.globalAlpha=a.alpha;
+      if(a.hurt){ g.translate((Math.random()-0.5)*4, 0); }
+      drawTank(g, t, cineActorColor(a), a.scale||1);
+      if(a.hurt){ g.globalAlpha=a.hurt; g.fillStyle='#fff'; g.beginPath(); g.ellipse(a.x, y, s.w*0.6, s.h*0.7, 0, 0, Math.PI*2); g.fill(); }
+      g.restore();
+      if(a.dead){ /* épave fumante */
+        if(Math.random()<0.25) c.parts.push({x:a.x+(Math.random()-0.5)*10, y:y-6, vx:(Math.random()-0.5)*10, vy:-30-Math.random()*20, life:1.2, col:'rgba(60,60,60,0.6)', r:4+Math.random()*4, g:-10});
+      }
+    });
+    Object.keys(c.props).forEach(function(k){ if(c.props[k].front) cineDrawProp(g, c.props[k], now); });
+    c.projs.forEach(function(p){
+      g.strokeStyle=p.col; g.globalAlpha=0.5; g.lineWidth=p.r; g.beginPath();
+      p.trail.forEach(function(q,i){ if(i) g.lineTo(q.x,q.y); else g.moveTo(q.x,q.y); }); g.stroke(); g.globalAlpha=1;
+      g.fillStyle=p.col; g.beginPath(); g.arc(p.x,p.y,p.r,0,Math.PI*2); g.fill();
+    });
+    /* eau */
+    var th=CG.botsMaps.theme(c.st.map);
+    g.fillStyle=th.water; g.fillRect(0, c.water, W, H-c.water+40);
+    g.strokeStyle=th.wave; g.lineWidth=2; g.beginPath();
+    for(var wx=0;wx<=W;wx+=8){ var wy=c.water+Math.sin(wx/28+now/400)*3; if(wx) g.lineTo(wx,wy); else g.moveTo(wx,wy); }
+    g.stroke();
+    c.parts.forEach(function(p){ g.globalAlpha=Math.min(1,p.life*2); g.fillStyle=p.col; g.beginPath(); g.arc(p.x,p.y,p.r,0,Math.PI*2); g.fill(); });
+    g.globalAlpha=1;
+    /* noms des personnages à leur première apparition */
+    Object.keys(c.actors).forEach(function(k){
+      var a=c.actors[k]; if(!a.name || a.dead || a.alpha<0.5) return;
+      var y=cineActorY(a)-TANKS[a.type].h/2-12-(a.acc!=='none' ? 14 : 0);
+      g.font='bold 11px Oswald, sans-serif'; g.textAlign='center'; g.fillStyle='#000'; g.fillText(a.name, a.x+1, y+1);
+      g.fillStyle=a.paint===AI_COLOR ? '#e8e8e8' : a.paint; g.fillText(a.name, a.x, y);
+    });
+    g.restore();
+    /* ambiances plein écran */
+    if(c.fx.dark){ var gr=g.createRadialGradient(W/2,H/2,60,W/2,H/2,520); gr.addColorStop(0,'rgba(0,0,10,'+(0.35*c.fx.dark)+')'); gr.addColorStop(1,'rgba(0,0,10,'+(0.92*c.fx.dark)+')'); g.fillStyle=gr; g.fillRect(0,0,W,H); }
+    if(c.fx.alarm){ g.fillStyle='rgba(255,0,30,'+(0.12+0.12*Math.sin(now/160))+')'; g.fillRect(0,0,W,H); }
+    if(c.fx.wind){ g.strokeStyle='rgba(255,255,255,0.35)'; g.lineWidth=2; for(var wi=0;wi<14;wi++){ var wy2=(wi*53)%H, wx2=W-((now/2.2+wi*211)%(W+200)); g.beginPath(); g.moveTo(wx2,wy2); g.lineTo(wx2+60,wy2); g.stroke(); } }
+    if(c.fx.snow){ g.fillStyle='rgba(255,255,255,0.85)'; for(var ni=0;ni<70;ni++){ var nx=(ni*97+now/30*(1+ni%3))%W, ny=(ni*61+now/12*(1+ni%2))%H; g.fillRect(nx,ny,2,2); } }
+    if(c.flash>0){ g.fillStyle='rgba(255,255,255,'+c.flash+')'; g.fillRect(0,0,W,H); }
+    /* bulle de dialogue (en coordonnées écran, taille fixe) */
+    var b=c.bubble;
+    if(b){
+      var a2=b.id==='radio' ? null : c.actors[b.id], bx, by;
+      if(a2){ bx=(a2.x-cx)*z+W/2; by=(cineActorY(a2)-TANKS[a2.type].h/2-24-(a2.acc!=='none' ? 14 : 0)-cy)*z+H/2; }
+      else { bx=W/2; by=110; }
+      var shown=b.text.slice(0, Math.floor(b.t*38));
+      /* sur petit écran (téléphone en portrait), on grossit le texte */
+      var uk=clamp(700/(cv.clientWidth||W), 1, 2), fs=Math.round(17*uk), lh=Math.round(21*uk);
+      g.font='bold '+fs+'px Oswald, sans-serif';
+      var lines=cineWrap(g, b.text, Math.min(W-60, 300*uk)), bw=0; lines.forEach(function(l){ bw=Math.max(bw, g.measureText(l).width); });
+      bw+=26; var bh=lines.length*lh+16;
+      var x0=clamp(bx-bw/2, 10, W-bw-10), y0=clamp(by-bh-12, 56, H-bh-60);
+      g.fillStyle='#fff'; g.strokeStyle='#111'; g.lineWidth=3;
+      roundRect(g, x0, y0, bw, bh, 10); g.fill(); g.stroke();
+      if(a2){ var tx=clamp(bx, x0+14, x0+bw-14); g.beginPath(); g.moveTo(tx-8, y0+bh-1); g.lineTo(tx+8, y0+bh-1); g.lineTo(clamp(bx,tx-14,tx+14), Math.min(by, y0+bh+14)); g.closePath(); g.fill(); g.beginPath(); g.moveTo(tx-8, y0+bh); g.lineTo(clamp(bx,tx-14,tx+14), Math.min(by, y0+bh+14)); g.lineTo(tx+8, y0+bh); g.stroke(); }
+      var nm=b.name || (a2 ? a2.name : 'RADIO'), ncol=a2 && a2.paint!==AI_COLOR ? a2.paint : (b.id==='radio' ? BARON_COLOR : '#555');
+      if(nm){ g.font='bold 12px Oswald, sans-serif'; var nw=g.measureText(nm).width+12; g.fillStyle=CG.safeColor(ncol); roundRect(g, x0+10, y0-10, nw, 18, 4); g.fill(); g.fillStyle='#fff'; g.textAlign='left'; g.fillText(nm, x0+16, y0+3); }
+      g.font='bold '+fs+'px Oswald, sans-serif'; g.fillStyle='#111'; g.textAlign='left';
+      var left=shown.length;
+      lines.forEach(function(l, i){ if(left<=0) return; g.fillText(l.slice(0,left), x0+13, y0+8+fs+i*lh); left-=l.length+1; });
+    }
+    /* légende façon « pendant ce temps... » */
+    if(c.caption){
+      var ca=Math.min(1, c.caption.t*3);
+      g.globalAlpha=ca; g.font='italic bold '+Math.round(20*clamp(700/(cv.clientWidth||W), 1, 2))+'px Oswald, sans-serif'; g.textAlign='center';
+      g.fillStyle='#000'; g.fillText(c.caption.text, W/2+2, H-62); g.fillStyle='#FFE600'; g.fillText(c.caption.text, W/2, H-64); g.globalAlpha=1;
+    }
+    /* bandes noires de cinéma */
+    var lb=Math.min(1, c.time*3)*(c.outro ? Math.max(0,1-c.outro*2) : 1)*44;
+    g.fillStyle='#000'; g.fillRect(0,0,W,lb); g.fillRect(0,H-lb,W,lb);
+    /* carte de titre (chapitre) */
+    if(c.title){
+      var tt=c.title.t, td=c.title.dur, slide=tt<0.35 ? ease(tt/0.35) : tt>td-0.35 ? ease((td-tt)/0.35) : 1;
+      g.fillStyle='rgba(0,0,0,'+(0.75*slide)+')'; g.fillRect(0,0,W,H);
+      g.save(); g.translate(W/2+(1-slide)*-W, H/2); g.transform(1,0,-0.18,1,0,0);
+      g.fillStyle='#FFE600'; g.fillRect(-330,-58,660,86); g.fillStyle='#ff3344'; g.fillRect(-330,28,660,32);
+      g.restore();
+      g.save(); g.translate(W/2+(1-slide)*-W, H/2);
+      g.textAlign='center'; g.font='bold 58px "Bebas Neue", Oswald, sans-serif'; g.fillStyle='#111'; g.fillText(c.title.text, 0, 6);
+      g.font='bold 20px Oswald, sans-serif'; g.fillStyle='#fff'; g.fillText(c.title.sub, 0, 51);
+      g.restore();
+    }
+    /* présentation d'un personnage (nom en grand) */
+    if(c.card){
+      var ct=c.card.t, cd=c.card.dur, sl=ct<0.25 ? ease(ct/0.25) : ct>cd-0.25 ? ease((cd-ct)/0.25) : 1;
+      var side=c.card.ax<W/2 ? 1 : -1, px=side>0 ? W-40-(1-sl)*-400 : 40+(1-sl)*-400;
+      g.save(); g.textAlign=side>0?'right':'left';
+      g.fillStyle='rgba(0,0,0,'+(0.55*sl)+')'; g.fillRect(side>0?W-460:0, H/2-70, 460, 120);
+      g.font='bold 64px "Bebas Neue", Oswald, sans-serif'; g.fillStyle='#000'; g.fillText(c.card.text, px+3, H/2+3);
+      g.fillStyle=c.card.col; g.fillText(c.card.text, px, H/2);
+      g.font='bold 18px Oswald, sans-serif'; g.fillStyle='#fff'; g.fillText(c.card.sub, px, H/2+34);
+      g.restore();
+    }
+    /* fondu d'entrée et de sortie */
+    var fade=Math.max(0, 1-c.time*2.5)+(c.outro ? Math.min(1, c.outro*2) : 0);
+    if(fade>0){ g.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')'; g.fillRect(0,0,W,H); }
+  }
+  var cineLast=0;
+  function cineLoop(now){
+    if(!cine) return;
+    var dt=Math.min(0.05, (now-(cineLast||now))/1000); cineLast=now;
+    cineStep(dt);
+    if(!cine) return;
+    cineRender(now);
+    requestAnimationFrame(cineLoop);
+  }
+  /* lance une cinématique ; done() est appelé à la fin (ou si on la passe) */
+  function playCine(key, done, queue){
+    var sc=CINE[key];
+    if(!sc){ if(done) done(); return; }
+    var ch=chalById(sc.chal||key)||CHALLENGES[0];
+    var st=cineStage(sc.map||ch.map, sc.seed||ch.seed, (ch.enemies||[]).length+1);
+    cine={st:st, actors:{}, props:{}, tasks:[], block:null, i:0, steps:[], time:0, cam:{x:W/2, y:H/2, z:1}, fx:{}, parts:[], projs:[],
+      shake:0, flash:0, water:st.water, bubble:null, title:null, card:null, caption:null, done:done, queue:queue||null, key:key, autoCam:true};
+    cine.steps=sc.steps(cineHelpers(st, ch));
+    var el=cineEl(); el.hidden=false;
+    cineLast=0; requestAnimationFrame(cineLoop);
+  }
+  /* positions utiles aux scènes : le joueur à son point de départ, les ennemis aux leurs */
+  function cineHelpers(st, ch){
+    var P=st.spawns[0].x, side=P<W/2 ? 1 : -1, H0={};
+    H0.P=P; H0.side=side; H0.ch=ch; H0.water=st.water;
+    H0.x=function(d){ return clamp(P+side*d, 24, W-24); };
+    H0.en=function(i){ var en=ch.enemies && ch.enemies[i]; if(en && en.dx) return H0.x(en.dx); var sp=st.spawns[1+i]; return sp ? sp.x : H0.x(300+i*120); };
+    H0.gy=function(x, ref){ return cineGround(st, x, ref); };
+    H0.out=side>0 ? W+90 : -90;          /* hors champ, côté ennemi */
+    H0.back=side>0 ? -90 : W+90;         /* hors champ, côté joueur */
+    H0.hero=function(o){ o=o||{};
+      return {t:'cast', id:'hero', type:o.type||ch.tank, x:o.x!==undefined?o.x:P, dir:side, paint:mySkin.paint, acc:mySkin.acc, name:(($('botsName').value||'').trim()||'TOI').toUpperCase(), from:o.from, fly:o.fly}; };
+    H0.baron=function(x, o){ o=o||{};
+      return {t:'cast', id:'baron', type:'boss', x:x, dir:o.dir||-side, paint:BARON_COLOR, acc:'tophat', name:'BARON BOULON', from:o.from, free:o.free, y:o.y, ry:o.ry, fixed:o.fixed}; };
+    H0.bot=function(id, type, x, o){ o=o||{};
+      return {t:'cast', id:id, type:type, x:x, dir:o.dir||-side, paint:o.paint||AI_COLOR, acc:o.acc||'none', name:o.name||'', from:o.from, fly:o.fly, dead:o.dead}; };
+    H0.flag=function(){ return chalFlag(st.grid, side, st.water); };
+    H0.sx=function(x){ return cineSafeX(st, x); };
+    return H0;
+  }
+  /* ---------- l'histoire : une scène avant chaque défi, et la fin ---------- */
+  var CINE={
+    k1:{steps:function(S){ var c=S.x(250);
+      return [
+        {t:'title', text:'LA COUPE DES TANKS', sub:'Prologue'},
+        {t:'prop', id:'ped', kind:'pedestal', x:c, y:S.gy(c), focus:true},
+        {t:'prop', id:'cup', kind:'cup', x:c, y:S.gy(c)-36},
+        S.hero(),
+        {t:'move', id:'hero', x:S.x(150), dur:1.4},
+        {t:'say', id:'hero', text:'Enfin… la Coupe des Tanks. Elle est à moi !'},
+        S.baron(S.x(330), {from:'sky'}),
+        {t:'shake', amp:12},
+        {t:'say', id:'baron', text:'Pas si vite, boîte de conserve. Je suis le BARON BOULON.'},
+        {t:'move', id:'baron', x:c+S.side*4, dur:0.8},
+        {t:'set', id:'cup', v:{on:'baron'}},
+        {t:'say', id:'baron', text:'Cette coupe rejoint MA collection. Mes bots s’occuperont de toi !'},
+        {t:'fly', id:'baron', x:S.out, y:-120, dur:1.2},
+        {t:'pdel', id:'cup'},
+        S.bot('dummy', 'ranger', c, {from:'sky', name:'CIBLE'}),
+        {t:'say', id:'hero', text:'Une cible d’entraînement ? Sérieusement ?'},
+        {t:'caption', text:'Mission 1 : détruis la cible.', dur:1.6}
+      ]; }},
+    k2:{steps:function(S){
+      return [
+        {t:'title', text:'VENT DE FACE', sub:'Niveau 2 · Les Docks'},
+        S.hero(),
+        S.baron(S.x(700)),
+        {t:'fx', k:'wind'},
+        {t:'say', id:'baron', text:'Le vent souffle de MON côté, minus !'},
+        {t:'move', id:'hero', x:S.x(60), dur:0.8},
+        {t:'move', id:'hero', x:S.x(-10), dur:0.6, keepDir:true, lin:true},
+        {t:'say', id:'hero', text:'…D’accord. Je viserai plus haut. Et plus fort.'},
+        S.bot('d1', 'ranger', S.en(0), {from:'sky', name:'CIBLE'}),
+        S.bot('d2', 'titan', S.en(1), {from:'sky', name:'CIBLE'}),
+        {t:'fly', id:'baron', x:S.out, y:-120, dur:1.2},
+        {t:'caption', text:'Le vent soufflera contre toi à chaque tour.', dur:1.6}
+      ]; }},
+    k3:{steps:function(S){
+      var a=S.en(0), b=S.en(1), c=S.en(2);
+      return [
+        {t:'title', text:'CIBLES MOBILES', sub:'Niveau 3 · Le Désert'},
+        S.hero(),
+        {t:'say', id:'hero', text:'Nouveau châssis : le Spectre. Missile chercheur inclus.'},
+        S.bot('m1', 'viper', a, {from:'sky', name:'CIBLE'}),
+        S.bot('m2', 'frelon', b, {from:'sky', name:'CIBLE'}),
+        S.bot('m3', 'ranger', c, {from:'sky', name:'CIBLE'}),
+        {t:'say', id:'m1', text:'Aaaah ! Il est armé !'},
+        {t:'move', id:'m1', x:a+S.side*60, dur:0.5, par:true},
+        {t:'move', id:'m2', x:b-S.side*60, dur:0.5, par:true},
+        {t:'move', id:'m3', x:c+S.side*50, dur:0.5},
+        {t:'move', id:'m1', x:a, dur:0.5, par:true},
+        {t:'move', id:'m2', x:b, dur:0.5, par:true},
+        {t:'move', id:'m3', x:c, dur:0.5},
+        {t:'say', id:'m3', text:'Courez ! Un tour sur deux !'},
+        {t:'say', id:'hero', text:'Restez tranquilles. Ça ira plus vite.'}
+      ]; }},
+    k4:{steps:function(S){ var e=S.en(0);
+      return [
+        {t:'title', text:'PREMIER DUEL', sub:'Niveau 4 · Shibuya'},
+        S.hero(),
+        S.bot('b1', 'ranger', e, {from:'sky', name:'BOT-1'}),
+        {t:'cam', x:e, y:S.gy(e)-50, z:1.8, dur:0.6},
+        {t:'say', id:'b1', text:'Halte ! Le Baron m’a ordonné de t’arrêter !'},
+        {t:'jump', id:'b1', x:e-S.side*40, h:70, dur:0.7, flip:true},
+        {t:'shake', amp:5},
+        {t:'say', id:'b1', text:'…Aïe. C’était voulu.'},
+        {t:'cam', auto:true},
+        {t:'say', id:'hero', text:'Un vrai bot qui tire. Mais il rate souvent, celui-là.'}
+      ]; }},
+    k5:{steps:function(S){ var f=S.flag(), cx=S.sx(S.x(90));
+      return [
+        {t:'title', text:'GRIMPE !', sub:'Niveau 5 · Le Canyon'},
+        S.hero(),
+        S.baron(f.x, {from:'sky', ry:f.y-30, fixed:true}),
+        {t:'prop', id:'flag', kind:'flag', x:f.x+S.side*10, y:f.y},
+        {t:'cam', x:f.x, y:f.y-40, z:1.8, dur:0.7},
+        {t:'say', id:'baron', text:'Mon drapeau, tout là-haut ! Viens donc le chercher…'},
+        {t:'say', id:'baron', text:'…si tu sais grimper. Hahaha !'},
+        {t:'fly', id:'baron', x:S.out, y:-120, dur:1},
+        {t:'cam', x:S.P, y:S.gy(S.P)-60, z:1.8, dur:0.7},
+        {t:'prop', id:'crate', kind:'crate', x:cx, y:-30},
+        {t:'set', id:'crate', v:{chute:true}},
+        {t:'pmove', id:'crate', x:cx, y:S.gy(cx), dur:1, lin:true},
+        {t:'set', id:'crate', v:{chute:false}},
+        {t:'boom', x:cx, y:S.gy(cx)-10, col:'#d9a35a', snd:'crate', shake:2, flash:0.2},
+        {t:'pdel', id:'crate'},
+        {t:'prop', id:'lbl', kind:'label', x:cx, y:S.gy(cx)-20, text:'🪝 GRAPPIN'},
+        {t:'say', id:'hero', text:'Un grappin ? Parfait.'},
+        {t:'cam', auto:true}
+      ]; }},
+    k6:{steps:function(S){ var e=S.en(0);
+      return [
+        {t:'title', text:'SOUS LES BOMBES', sub:'Niveau 6 · La Lune'},
+        {t:'fx', k:'stars'},
+        S.hero(),
+        {t:'caption', text:'Sur la Lune, le Baron a une ligne directe avec l’artillerie…', dur:2},
+        {t:'say', id:'radio', name:'BARON (radio)', text:'Frappe orbitale… FEU !'},
+        {t:'sfx', s:'siren'},
+        {t:'boom', x:S.x(-60), y:S.gy(S.x(-60))},
+        {t:'wait', dur:0.3},
+        {t:'boom', x:S.x(70), y:S.gy(S.x(70))},
+        {t:'wait', dur:0.3},
+        {t:'boom', x:S.x(140), y:S.gy(S.x(140))},
+        {t:'wait', dur:0.4},
+        {t:'say', id:'hero', text:'Même pas mal. Bon… un peu.'},
+        S.bot('mo', 'mortier', e, {from:'sky', name:'BOT-1'}),
+        {t:'say', id:'mo', text:'Coucou. Je suis l’artillerie.'}
+      ]; }},
+    k7:{steps:function(S){ var v=S.en(0), ti=S.en(1), mid=W/2;
+      return [
+        {t:'title', text:'LE ROI', sub:'Niveau 7 · Le Volcan'},
+        {t:'prop', id:'crown', kind:'label', x:mid, y:S.gy(mid)-40, text:'👑'},
+        S.bot('v', 'viper', v, {name:'BOT-1'}),
+        S.bot('ti', 'titan', ti, {name:'BOT-2'}),
+        {t:'move', id:'v', x:mid-28, dur:1.1, par:true},
+        {t:'move', id:'ti', x:mid+28, dur:1.4},
+        {t:'say', id:'v', text:'C’est MA colline !'},
+        {t:'say', id:'ti', text:'Non. La MIENNE.'},
+        S.hero({from:'tele', x:S.x(140)}),
+        {t:'say', id:'hero', text:'Et si c’était la mienne ? Cinq points et elle est à moi.'},
+        {t:'move', id:'v', x:v, dur:0.8, par:true},
+        {t:'move', id:'ti', x:ti, dur:0.9}
+      ]; }},
+    k8:{steps:function(S){ var b=S.en(0), ti=S.en(1), lx=S.sx(S.x(820));
+      return [
+        {t:'title', text:'MARÉE MONTANTE', sub:'Niveau 8 · Le Récif'},
+        S.hero({fly:30}),
+        S.bot('bo', 'bousier', b, {name:'BOT-1'}),
+        S.bot('ti', 'titan', ti, {name:'BOT-2'}),
+        {t:'prop', id:'lever', kind:'lever', x:lx, y:S.gy(lx)},
+        {t:'say', id:'radio', name:'BARON (radio)', text:'Ouvrez les vannes ! Noyez-moi ce moucheron !'},
+        {t:'set', id:'lever', v:{on2:true}},
+        {t:'sfx', s:'splash'},
+        {t:'water', y:S.water-60, dur:1.6},
+        {t:'say', id:'hero', text:'Moi, je vole. Et vous ?'},
+        {t:'say', id:'bo', text:'…'},
+        {t:'say', id:'ti', text:'Glou.'}
+      ]; }},
+    k9:{steps:function(S){ var al=S.x(60);
+      return [
+        {t:'title', text:'ESCORTE', sub:'Niveau 9 · La Jungle'},
+        S.hero(),
+        {t:'cast', id:'ally', type:'ranger', x:al, dir:S.side, paint:'#3ad17a', name:'RECRUE PIXEL', from:'sky'},
+        {t:'say', id:'ally', text:'Recrue Pixel, au rapport ! Je viens avec toi !'},
+        {t:'say', id:'hero', text:'Reste sous mon dôme. Et ne te fais pas avoir.'},
+        S.bot('v', 'viper', S.en(1), {from:'sky', name:'BOT-1'}),
+        S.bot('sp', 'spectre', S.en(2), {from:'sky', name:'BOT-2'}),
+        {t:'say', id:'v', text:'Deux contre deux ? Trop facile.'},
+        {t:'say', id:'ally', text:'Euh… ils ont l’air méchants.'}
+      ]; }},
+    k10:{steps:function(S){ var a=S.en(0), b=S.en(1);
+      return [
+        {t:'title', text:'BROUILLARD', sub:'Niveau 10 · La Grotte de cristal'},
+        S.hero(),
+        {t:'say', id:'hero', text:'C’est calme. Trop calme.'},
+        {t:'sfx', s:'hole'},
+        {t:'fx', k:'dark', v:1},
+        {t:'say', id:'hero', text:'Qui a éteint la lumière ?!'},
+        {t:'prop', id:'e1', kind:'eyes', x:a, y:S.gy(a)-12, front:true},
+        {t:'wait', dur:0.5},
+        {t:'prop', id:'e2', kind:'eyes', x:b, y:S.gy(b)-12, front:true},
+        {t:'say', id:'radio', name:'???', text:'Hé hé hé… Tu ne nous vois pas. Mais nous non plus.'},
+        {t:'say', id:'hero', text:'Alors le premier qui tire se trahit.'}
+      ]; }},
+    k11:{steps:function(S){ var a=S.en(0), b=S.en(1), cx=S.sx(S.x(80));
+      return [
+        {t:'title', text:'COUP DE FROID', sub:'Niveau 11 · La Banquise'},
+        {t:'fx', k:'snow'},
+        S.hero(),
+        S.bot('ti', 'titan', a, {from:'sky', name:'BOT-1'}),
+        S.bot('bo', 'bousier', b, {from:'sky', name:'BOT-2'}),
+        {t:'say', id:'ti', text:'BOUM.'},
+        {t:'prop', id:'crate', kind:'crate', x:cx, y:-30},
+        {t:'pmove', id:'crate', x:cx, y:S.gy(cx), dur:0.8, lin:true},
+        {t:'boom', x:cx, y:S.gy(cx)-10, col:'#bfefff', snd:'freeze', shake:2, flash:0.2},
+        {t:'pdel', id:'crate'},
+        {t:'prop', id:'lbl', kind:'label', x:cx, y:S.gy(cx)-20, text:'❄️ CRYO', col:'#9fe8ff'},
+        {t:'say', id:'hero', text:'Atchoum ! …Parfait pour les gros.'},
+        {t:'shoot', id:'hero', tx:a, ty:S.gy(a)-12, h:140, dur:1, hit:'ti', freeze:true, bcol:'#bfefff', bsnd:'freeze'},
+        {t:'say', id:'ti', text:'…Brrr.'}
+      ]; }},
+    k12:{steps:function(S){ var a=S.en(0), b=S.en(1);
+      return [
+        {t:'title', text:'LES DOUBLES', sub:'Niveau 12 · La Cité céleste'},
+        S.hero(),
+        {t:'cast', id:'d1', type:'viper', x:a, dir:-S.side, paint:'#2b2b33', name:'DOUBLE', from:'tele'},
+        {t:'wait', dur:0.3},
+        {t:'cast', id:'d2', type:'viper', x:b, dir:-S.side, paint:'#2b2b33', name:'DOUBLE', from:'tele'},
+        {t:'say', id:'d1', text:'Nous sommes toi…'},
+        {t:'say', id:'d2', text:'…en mieux.'},
+        {t:'say', id:'hero', text:'Il n’y a qu’un seul moi. Et il pousse fort.'},
+        {t:'cam', auto:true}
+      ]; }},
+    k13:{steps:function(S){ var e=S.en(0), fr=S.en(1);
+      return [
+        {t:'title', text:'LE MÉGA-TITAN', sub:'Niveau 13 · La Prison'},
+        S.hero(),
+        {t:'cast', id:'boss', type:'boss', x:e, dir:-S.side, paint:'#7a0f1a', name:'MÉGA-TITAN'},
+        {t:'prop', id:'bars', kind:'bars', x:e, y:S.gy(e), front:true},
+        {t:'cam', x:e, y:S.gy(e)-50, z:1.8, dur:0.6},
+        {t:'say', id:'radio', name:'BARON (radio)', text:'Libérez… le Méga-Titan !'},
+        {t:'fx', k:'alarm'},
+        {t:'sfx', s:'siren'},
+        {t:'say', id:'boss', text:'GRRRAAAAH !'},
+        {t:'boom', x:e, y:S.gy(e)-30, col:'#ff7a3a', n:40, shake:14},
+        {t:'pmove', id:'bars', x:e+S.side*-160, y:S.gy(e)+200, h:160, dur:1.2, spin:1.5},
+        {t:'pdel', id:'bars'},
+        {t:'caption', text:'ÉVASION !', dur:1.2},
+        S.bot('fr', 'frelon', fr, {from:'tele', name:'GARDE DU CORPS'}),
+        {t:'say', id:'fr', text:'Je te couvre, gros !'},
+        {t:'cam', auto:true}
+      ]; }},
+    k14:{steps:function(S){
+      return [
+        {t:'title', text:'SIÈGE DE L’USINE', sub:'Niveau 14 · L’Usine'},
+        S.hero(),
+        S.baron(W/2, {free:true, y:70}),
+        {t:'say', id:'baron', text:'Bienvenue dans MON usine ! Ici, on fabrique des bots d’élite.'},
+        S.bot('b1', 'mortier', S.en(0), {from:'sky', name:'BOT-1'}),
+        S.bot('b2', 'ranger', S.en(1), {from:'sky', name:'BOT-2'}),
+        S.bot('b3', 'spectre', S.en(2), {from:'sky', name:'BOT-3'}),
+        {t:'say', id:'b2', text:'Ils parlent entre eux. Ils visent ensemble.'},
+        {t:'say', id:'baron', text:'Tiens 8 tours, si tu peux. Hahaha !'},
+        {t:'fly', id:'baron', x:S.out, y:-120, dur:1}
+      ]; }},
+    k15:{steps:function(S){
+      var m=S.en(0), r=S.en(1), f=S.en(2), sp=S.en(3), mid=(m+sp)/2;
+      return [
+        {t:'title', text:'LE COMMANDO', sub:'Niveau final · Le Canyon'},
+        S.hero(),
+        S.baron(mid, {from:'sky'}),
+        {t:'cam', x:mid, y:S.gy(mid)-60, z:1.6, dur:0.7},
+        {t:'say', id:'baron', text:'Assez joué. Voici mon COMMANDO.'},
+        {t:'fly', id:'baron', x:mid, y:70, dur:0.8},
+        {t:'cam', auto:true},
+        S.bot('mo', 'mortier', m, {from:'sky'}),
+        {t:'card', id:'mo', text:'LE MUR', sub:'Mortier · son dôme arrête tes obus'},
+        S.bot('ra', 'ranger', r, {from:'sky'}),
+        {t:'card', id:'ra', text:'LE TOUBIB', sub:'Ranger · il répare quand ça chauffe'},
+        S.bot('fr', 'frelon', f, {from:'tele'}),
+        {t:'card', id:'fr', text:'L’ÉCLAIR', sub:'Frelon · arcs électriques et téléportation'},
+        S.bot('sp', 'spectre', sp, {from:'tele'}),
+        {t:'card', id:'sp', text:'L’OMBRE', sub:'Spectre · missiles et siphon de vie'},
+        {t:'say', id:'baron', text:'Ensemble, ils n’ont jamais perdu.'},
+        {t:'cam', x:S.P, y:S.gy(S.P)-60, z:1.8, dur:0.6},
+        {t:'say', id:'hero', text:'Il y a un début à tout.'},
+        {t:'cam', auto:true}
+      ]; }},
+    end:{chal:'k15', steps:function(S){
+      var m=S.en(0), r=S.en(1), f=S.en(2), sp=S.en(3), mid=(m+sp)/2, wx=S.side>0 ? W-60 : 60;
+      return [
+        S.hero({x:S.x(260)}),
+        S.bot('mo', 'mortier', m, {dead:true}),
+        S.bot('ra', 'ranger', r, {dead:true}),
+        S.bot('fr', 'frelon', f, {dead:true}),
+        S.bot('sp', 'spectre', sp, {dead:true}),
+        S.baron(mid),
+        {t:'prop', id:'cup', kind:'cup', on:'baron'},
+        {t:'caption', text:'Le Commando est tombé.', dur:1.6},
+        {t:'cam', x:mid, y:S.gy(mid)-50, z:1.8, dur:0.7},
+        {t:'say', id:'baron', text:'Impossible… IMPOSSIBLE !'},
+        {t:'pmove', id:'cup', x:mid-S.side*40, y:S.gy(mid-S.side*40)-10, h:50, dur:0.8, spin:1},
+        {t:'say', id:'baron', text:'Gardez-la, votre coupe ! Je reviendrai !'},
+        {t:'exit', id:'baron'},
+        {t:'prop', id:'rocket', kind:'rocket', x:mid, y:S.gy(mid)-6},
+        {t:'set', id:'rocket', v:{fire:true}},
+        {t:'sfx', s:'homing'},
+        {t:'cam', auto:true},
+        {t:'pmove', id:'rocket', x:mid+S.side*120, y:-80, dur:1.4, lin:true},
+        {t:'say', id:'radio', name:'BARON (au loin)', text:'Je reviendraaaaaai… Oh non, plus d’essence.'},
+        {t:'pmove', id:'rocket', x:wx, y:H+40, dur:1.1, spin:-0.6},
+        {t:'boom', x:wx, y:H-50, col:'#7fd3ff', snd:'splash', n:40, shake:6},
+        {t:'pdel', id:'rocket'},
+        {t:'move', id:'hero', x:mid-S.side*40, dur:1.2},
+        {t:'set', id:'cup', v:{on:'hero'}},
+        {t:'cam', x:mid-S.side*40, y:S.gy(mid)-50, z:1.9, dur:0.7},
+        {t:'say', id:'hero', text:'La Coupe des Tanks. Enfin.'},
+        {t:'title', text:'FIN', sub:'Merci d’avoir joué ! Et maintenant… les 3 étoiles partout ?', dur:3.2}
+      ]; }}
+  };
+  /* bouton « Revoir l'histoire » : toutes les scènes déjà vues, à la suite */
+  $('botsCineReplay').addEventListener('click', function(){
+    sfxValidate();
+    var seen=CINE_ORDER.filter(function(k){ return (prog.cine||{})[k]; });
+    if(!seen.length) return;
+    playCine(seen[0], null, seen.slice(1));
+  });
   $('botsChalRetryBtn').addEventListener('click',function(){ sfxValidate(); if(bs.chal) startChallenge(bs.chal.id); });
   $('botsChalNextBtn').addEventListener('click',function(){
     var i=CHALLENGES.indexOf(bs.chal); sfxValidate(); if(CHALLENGES[i+1]) startChallenge(CHALLENGES[i+1].id);
@@ -1957,7 +3003,7 @@
       case 'match_start':
         endRewatch(); lastTurn=null;
         view.wave=0;
-        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
+        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode; view.fogOn = msg.mode==='traque' || !!(msg.chal && msg.chal.fog);
         view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.mines=msg.mines||[]; view.holes=[]; view.strike=null; view.tevent=null; view.hill=msg.hill||null; view.koth={}; view.chal=null;
         view.mevent=msg.mevent||null; view.pads=msg.pads||[]; view.builds=[]; view.phase='intro'; resetFog();
         setupMapVisuals(msg);
@@ -1966,7 +3012,7 @@
         showIntro(msg);
         break;
       case 'sync':
-        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode;
+        view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode; view.fogOn = msg.mode==='traque' || !!(msg.chal && msg.chal.fog);
         view.turn=msg.turn; view.replay=null; view.projs=[];
         view.wind=msg.wind||0; view.crates=msg.crates||[]; view.mines=msg.mines||[]; view.strike=msg.strike||null; view.hill=msg.hill||null; view.koth=msg.koth||{}; view.pads=msg.pads||[]; view.builds=msg.builds||[]; if(!view.fog) resetFog();
         setupMapVisuals(msg);
@@ -1996,11 +3042,15 @@
           addText(W/2, H/3, '⚠ VAGUE '+msg.wave+' ⚠', '#FFE600');
           view.texts[view.texts.length-1].big=true;
         }
+        view.say={};
         beginAiming(msg.ms, false);
         CG.yourTurn();
         break;
       case 'locked':
         lockedSeats=msg.seats; renderRoster(); renderTurnStatus();
+        break;
+      case 'ai_say':
+        view.say=view.say||{}; view.say[msg.seat]={text:msg.text};
         break;
       case 'turn_result': endRewatch(); startReplay(msg); break;
       case 'match_end': endRewatch(); flushReplay(); showEnd(msg); break;
@@ -2361,6 +3411,7 @@
   function tankColor(t){ return CG.safeColor(tankColorRaw(t)); }
   function tankColorRaw(t){
     if(t.boss) return '#7a0f1a';
+    if(t.ally) return '#3ad17a';
     if(t.ai) return AI_COLOR;
     if(view.mode==='2v2') return TEAM_COLORS[t.team%2];
     if(t.paint) return t.paint;
@@ -2640,6 +3691,20 @@
     });
   }
   /* roi de la colline : colonne dorée au centre, sur toute la hauteur (tous les étages comptent) */
+  /* défi « Grimpe ! » : le drapeau à atteindre */
+  function drawFlag(now){
+    var f=view.chal && view.chal.flag; if(!f) return;
+    ctx.save();
+    var gr=ctx.createRadialGradient(f.x, f.y-10, 4, f.x, f.y-10, 46);
+    gr.addColorStop(0,'rgba(255,230,0,'+(0.28+0.1*Math.sin(now/300))+')'); gr.addColorStop(1,'rgba(255,230,0,0)');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(f.x, f.y-10, 46, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ddd'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x, f.y-46); ctx.stroke();
+    var wv=Math.sin(now/180)*3;
+    ctx.fillStyle='#ff3344'; ctx.beginPath(); ctx.moveTo(f.x+1, f.y-46); ctx.quadraticCurveTo(f.x+14, f.y-42+wv, f.x+26, f.y-38); ctx.quadraticCurveTo(f.x+14, f.y-34+wv, f.x+1, f.y-30); ctx.closePath(); ctx.fill();
+    ctx.font='bold 11px Oswald, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#FFE600';
+    ctx.fillText('ARRIVÉE', f.x, f.y-52);
+    ctx.restore();
+  }
   function drawHill(now){
     var z=view.hill; if(!z) return;
     ctx.save();
@@ -2926,7 +3991,7 @@
     bounce:'shot', roller:'roller', cluster:'shot', burst:'shot', air:'air', meteor:'meteor', thunder:'thunder', mortar:'mortar', homing:'homing', mine:'shot', hole:'hole', quake:'heavy', cryo:'cryo', pearl:'tele', hook:'sniper'};
   function applyEvent(e, quiet){
     var t;
-    if(e.type==='boom' && view.mode==='traque' && e.o===botsMySeat){ reveal(e.x, e.y, 130); (view.flares=view.flares||[]).push({x:e.x, y:e.y, until:performance.now()+1600}); }
+    if(e.type==='boom' && view.fogOn && e.o===botsMySeat){ reveal(e.x, e.y, 130); (view.flares=view.flares||[]).push({x:e.x, y:e.y, until:performance.now()+1600}); }
     if(e.type==='boom'){
       carve(view.grid, e.x, e.y, e.r, e.wr);
       markDirty(e.x-e.r-20, e.y-e.r-20, e.x+e.r+20, e.y+e.r+24);
@@ -3102,6 +4167,8 @@
       if(msg.chal.win){
         prog.chal=prog.chal||{}; prog.chal[ch.id]=Math.max(prog.chal[ch.id]||0, msg.chal.stars); saveProg();
         if(CG.achieve && CHALLENGES.every(function(c){ return (prog.chal[c.id]||0)>=3; })) CG.achieve('bots_stars');
+        /* le Commando vaincu pour la première fois : la fin de l'histoire */
+        if(ch.id==='k15' && !(prog.cine||{}).end){ prog.cine=prog.cine||{}; prog.cine.end=1; saveProg(); setTimeout(function(){ playCine('end'); }, 1800); }
         banner.textContent='🎯 DÉFI RÉUSSI ! '+'★★★'.slice(0,msg.chal.stars)+'☆☆☆'.slice(msg.chal.stars); banner.className='cham-result-banner b-perfect';
       } else { banner.textContent='❌ DÉFI RATÉ'; banner.className='cham-result-banner b-fail'; }
       var nextC=CHALLENGES[CHALLENGES.indexOf(ch)+1];
@@ -3117,7 +4184,8 @@
     else { banner.textContent= mine ? '🏆 VICTOIRE !' : '💀 DÉFAITE...'; banner.className='cham-result-banner '+(mine?'b-perfect':'b-fail'); }
     if(msg.chal){
       var chd=chalById(msg.chal.id);
-      $('botsEndText').innerHTML='<b>'+escapeHtml(chd.name)+'</b> — '+escapeHtml(chd.desc)+'<br>'+(msg.chal.win ? 'Réussi au tour '+msg.chal.turn+'.' : 'Réessaie, tu peux le faire !');
+      $('botsEndText').innerHTML='<b>'+escapeHtml(chd.name)+'</b> — '+escapeHtml(chd.desc)+'<br>'+(msg.chal.win ? 'Réussi au tour '+msg.chal.turn+'.' : ({dead:'Ton tank a été détruit.', ally:'Ton allié est tombé.', time:'Temps écoulé.'}[msg.chal.why]||'')+' Réessaie, tu peux le faire !')+
+        (msg.chal.win && msg.chal.stars<3 ? '<br><small>'+chalStarHint(chd)+'</small>' : '');
     } else if(!msg.surv) $('botsEndText').innerHTML = msg.cat ? 'Il était prévenu. Il est arrivé. Il n’y a pas de survivants.' : msg.draw ? 'Aucun survivant.' : ('Vainqueur'+(names.length>1?'s':'')+' : <b>'+names.map(escapeHtml).join(' & ')+'</b>');
     var rows=msg.tanks.slice().sort(function(a,b){ return (msg.stats[b.seat]||{}).dmg-(msg.stats[a.seat]||{}).dmg; });
     var html='';
@@ -3863,7 +4931,7 @@
   /* ----- Traque : brouillard de guerre (purement visuel, côté joueur) ----- */
   var FOG_C=20, FOG_W=W/FOG_C, FOG_H=Math.ceil(H/FOG_C), SIGHT=190, PROJ_SIGHT=130;
   function resetFog(){
-    view.fog = view.mode==='traque' ? new Uint8Array(FOG_W*FOG_H) : null;
+    view.fog = view.fogOn ? new Uint8Array(FOG_W*FOG_H) : null;
     view.seen={}; view.flares=[];
   }
   function reveal(x, y, r){
@@ -3902,7 +4970,7 @@
   }
   function fogActive(){
     var me=myTank();
-    return view.mode==='traque' && view.fog && me && me.alive && view.phase!=='ended';
+    return view.fogOn && view.fog && me && me.alive && view.phase!=='ended';
   }
   function tankVisible(t){
     if(!fogActive() || t.seat===botsMySeat || !t.alive) return true;
@@ -4063,6 +5131,31 @@
     ctx.restore();
   }
   /* téléporteurs (la Prison) : plot lumineux + numéro de la paire */
+  /* Bulles de dialogue des bots (IA d'équipe) : elles s'affichent quand le tour se joue,
+     pour ne pas trahir leurs actions secrètes pendant la visée */
+  function drawSay(now){
+    if(!view.say || view.phase!=='resolving') return;
+    var placed=[];
+    Object.keys(view.say).forEach(function(seat){
+      var b=view.say[seat], t=null;
+      if(!b.t0) b.t0=now;
+      (view.tanks||[]).forEach(function(x){ if(String(x.seat)===String(seat)) t=x; });
+      if(!t || !t.alive || !tankVisible(t)) return;
+      var age=(now-b.t0)/1000; if(age>4.5) return;
+      var a=Math.min(1, age*4)*(age>3.5?Math.max(0,4.5-age):1);
+      ctx.save(); ctx.globalAlpha=a;
+      ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='center';
+      var w=ctx.measureText(b.text).width+16, x=clamp(t.x, w/2+4, W-w/2-4), y=t.y-58-Math.min(1,age*4)*4;
+      /* deux bots proches : les bulles s'empilent au lieu de se chevaucher */
+      for(var k=0;k<placed.length;k++){ var q=placed[k]; if(Math.abs(q.x-x)<(q.w+w)/2+4 && Math.abs(q.y-y)<26){ y=q.y-26; k=-1; } }
+      placed.push({x:x, y:y, w:w});
+      ctx.fillStyle='rgba(10,12,20,0.85)'; roundRect(ctx, x-w/2, y-15, w, 22, 8); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=1; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(t.x-5, y+7); ctx.lineTo(t.x+5, y+7); ctx.lineTo(t.x, y+14); ctx.closePath(); ctx.fillStyle='rgba(10,12,20,0.85)'; ctx.fill();
+      ctx.fillStyle='#fff'; ctx.fillText(b.text, x, y+1);
+      ctx.restore();
+    });
+  }
   function drawPads(now){
     var pads=view.pads; if(!pads || !pads.length) return;
     ctx.save();
@@ -4185,7 +5278,7 @@
     updateTilts(dt);
     /* halo clair : les tanks restent lisibles même sur un terrain de leur couleur */
     ctx.save(); ctx.shadowColor='rgba(255,255,255,0.75)'; ctx.shadowBlur=8;
-    if(view.mode==='traque') updateFog(now);
+    if(view.fogOn) updateFog(now);
     view.tanks.forEach(function(t){ if(tankVisible(t)) drawTank(ctx, t, tankColor(t), 1); });
     ctx.restore();
     view.tanks.forEach(function(t){ if(tankVisible(t)) drawTankLabel(t); });
@@ -4198,10 +5291,11 @@
     drawBuilds();
     drawDomes(now);
     drawHoles(dt, now);
-    if(view.mode==='traque') drawFog();
+    if(view.fogOn) drawFog();
     drawStrikeZone(now);
     drawTurnEvent(now);
     drawHill(now);
+    drawFlag(now);
     drawBolts(dt);
     /* particules */
     view.particles=view.particles.filter(function(p){
@@ -4235,6 +5329,7 @@
       ctx.globalAlpha=1;
       return true;
     });
+    drawSay(now);
     drawAbilityPreview(now);
     drawAimArrow();
     ctx.setTransform(1,0,0,1,0,0);
@@ -4242,10 +5337,11 @@
     drawCat(now);
     drawWind();
     if(view.chal && view.phase!=='ended'){
-      var gl={destroy:'Détruis toutes les cibles', survive:'Survis', koth:'5 points dans la zone du roi'}[view.chal.goal]||'';
-      ctx.save(); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(8, 6, 250, 30);
-      ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#FFE600';
-      ctx.fillText('🎯 '+gl+' — tour '+view.turn+' / '+view.chal.limit, 16, 26); ctx.restore();
+      var gl={destroy:'Détruis toutes les cibles', survive:'Survis', koth:'5 points dans la zone du roi', reach:'Atteins le drapeau 🚩', protect:'Détruis-les, protège l’allié'}[view.chal.goal]||'';
+      var glt='🎯 '+gl+' — tour '+view.turn+' / '+view.chal.limit;
+      ctx.save(); ctx.font='bold 13px Oswald, sans-serif'; ctx.textAlign='left';
+      ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(8, 6, ctx.measureText(glt).width+18, 30);
+      ctx.fillStyle='#FFE600'; ctx.fillText(glt, 16, 26); ctx.restore();
     }
     if(view.mevent && MATCH_EVENTS[view.mevent] && view.phase!=='ended'){
       var me=MATCH_EVENTS[view.mevent];
@@ -4319,6 +5415,17 @@
     var html='<div class="bots-intro-box"><div class="bots-intro-mode">'+escapeHtml(chal ? 'DÉFI SOLO' : MODE_LABEL[msg.mode]||'')+'</div>'+
       '<h2>'+(mp.ico||'')+' '+escapeHtml(mp.name||'')+'</h2>'+
       '<p class="bots-intro-goal">🎯 '+escapeHtml(chal ? chal.name+' — '+chal.desc : MODE_GOAL[msg.mode]||'')+'</p>';
+    var chd=chal && chalById(chal.id);
+    if(chd){
+      var foes=chd.enemies.map(function(en){
+        var nm=TANKS[en.type].name+(en.hp ? ' '+en.hp+' PV' : '');
+        if(en.ally) return '🤝 '+nm+' (allié)';
+        if(en.dummy) return '🎯 '+nm+(en.mover ? ' (mobile)' : '');
+        return '🤖 '+nm+' · '+AI_LEVEL_NAMES[en.lv!==undefined ? en.lv : (chd.aiLevel||2)];
+      });
+      html+='<p class="bots-intro-foes">'+foes.map(escapeHtml).join(' &nbsp;·&nbsp; ')+'</p>'+
+        '<p class="bots-intro-stars">⭐ '+escapeHtml(chalStarHint(chd))+'</p>';
+    }
     if(ev) html+='<div class="bots-intro-event"><span>'+ev.ico+'</span><div><b>ÉVÉNEMENT : '+escapeHtml(ev.name.toUpperCase())+'</b><small>'+escapeHtml(ev.desc)+'</small></div></div>';
     html+='<ul class="bots-intro-rules">'+
       '<li>Chaque tour, choisis <b>une action</b> en secret : saut, tir, attaque, survie ou arme spéciale.</li>'+
@@ -4442,7 +5549,7 @@
     /* exposé pour les tests */
     _solo:function(mode, nb, map, tank){ cleanupOnline(); botsNetRole='host'; botsMySeat=0; bs.mode=mode; bs.chal=null; bs.timer=45; bs.phase='lobby'; bs.bots=nb||1; bs.map=map||'random';
       bs.players=[{name:'Toi', tank:tank||'ranger', team:0, paint:mySkin.paint, acc:mySkin.acc, weapon:mySkin.weapon}]; bs.connected=[true]; bs.clientIds=['solo']; hostStartMatch(); },
-    _simulate: simulateTurn, _drop: dropTank, _carve: carve, _chal:{start:function(id){ startChallenge(id); }, list:CHALLENGES}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _wind:function(){ return rollWind(); }, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
+    _simulate: simulateTurn, _drop: dropTank, _carve: carve, _chal:{start:function(id){ startChallenge(id, true); }, list:CHALLENGES}, _cine:{play:function(k, done){ playCine(k, done); }, state:function(){ return cine; }, skip:function(){ cineSkip(true); }}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _wind:function(){ return rollWind(); }, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
   };
   /* réactions et petits messages dans le lobby (common.js) */
   CG.lobbyChat(net, $('botsPlayerList'), 'botsName');

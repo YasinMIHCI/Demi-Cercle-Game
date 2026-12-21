@@ -63,8 +63,8 @@ Tout le son passe par `js/audio.js` (un seul contexte audio pour le site) :
 - **Créer une salle** : le pseudo est demandé s'il manque, et le code peut rester vide (un code
   est tiré au hasard, ex. `COMBO-8166`).
 - **Quitter une salle** : « Retour au hub » et le bouton retour du téléphone (ou du navigateur)
-  demandent confirmation quand on est dans une salle en ligne : un doigt qui glisse ne fait
-  plus perdre sa place. Échap ferme la fenêtre du dessus.
+  demandent confirmation quand on est dans une salle en ligne (ou en plein défi solo de
+  Battle Bots) : un doigt qui glisse ne fait plus perdre sa place. Échap ferme la fenêtre du dessus.
 - **Revenir dans la salle** : le hub propose « ↩ Revenir dans … » pour la dernière salle
   rejointe (pendant 3 h, oubliée si elle n'existe plus, ✕ pour l'effacer).
 - Le titre de l'onglet (et de l'app dans le sélecteur d'apps) indique le jeu en cours.
@@ -207,7 +207,15 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
 - Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
   recharge, bouclier, gadget bonus à usage unique… ou piégées), eau qui monte à partir du tour 15.
 - **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
-- **14 défis solo** avec 1 à 3 étoiles, **progression** (XP, niveaux jusqu'à 12 qui
+- **Campagne de 15 défis solo** à difficulté progressive (cibles fixes et mobiles, vent de face,
+  duel, course au drapeau, survie, roi de la colline, marée montante, escorte, brouillard, Cryo imposé,
+  deux doubles sur les îles flottantes, Méga-Titan, siège, et le Commando final de 4 bots qui jouent en équipe).
+- **Cinématiques** entre les niveaux de la campagne (l'histoire du Baron Boulon et de la
+  Coupe des Tanks), jouées dans le décor du niveau, passables et revisionnables.
+- **IA par simulation** à 7 niveaux : le bot essaie des centaines de coups dans une copie de la
+  partie et garde le meilleur ; les niveaux hauts esquivent les frappes, anticipent les
+  déplacements et coordonnent leurs actions (dôme, soins, cible commune, coups finaux).
+- 1 à 3 étoiles par défi, **progression** (XP, niveaux jusqu'à 12 qui
   débloquent couleurs et accessoires), stats par tank, revoir le dernier tour au ralenti.
 - **Événements** (l'hôte peut les couper) : un événement de match tiré au hasard et annoncé
   sur l'écran d'avant-match (gravité réduite, explosions XXL, pluie de caisses, tempête,

@@ -1382,6 +1382,8 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .bots-intro-mode{font-family:var(--font-display);letter-spacing:2px;color:var(--red-bright);}
 .bots-intro-box h2{font-family:var(--font-display);font-size:2rem;margin:2px 0 6px;color:var(--yellow);letter-spacing:1px;}
 .bots-intro-goal{color:#eee;margin:0 0 10px;}
+.bots-intro-foes{color:#ffd27a;font-size:0.9em;margin:-4px 0 6px;}
+.bots-intro-stars{color:#aaa;font-size:0.82em;margin:0 0 10px;}
 .bots-intro-event{display:flex;gap:10px;align-items:center;text-align:left;background:#2a1a00;border:2px solid #ffb020;padding:8px 10px;margin-bottom:10px;}
 .bots-intro-event span{font-size:2rem;}
 .bots-intro-event b{color:#ffb020;display:block;}
@@ -1406,7 +1408,8 @@ kbd{display:inline-block;border:1px solid #666;border-bottom-width:2px;border-ra
 #bots-screen-battle .bots-hud{scroll-margin-top:64px;}
 @media (orientation:landscape) and (max-height:560px){ #bots-screen-battle .bots-hud{scroll-margin-top:0;} }
 
-/* ================= FENÊTRE « REJOINDRE » (js/join.js) =================
+/* ================= FENÊTRE « REJOINDRE » (js/join.js) ==========
+
    pseudo s'il manque, puis suivi de la connexion jusqu'à la salle */
 .join-sheet{text-align:center;max-width:420px;border-color:var(--yellow);padding:24px 22px 22px;}
 .join-sheet-icon{font-size:2.8rem;line-height:1;margin:0 0 6px;}
@@ -1441,3 +1444,13 @@ kbd{display:inline-block;border:1px solid #666;border-bottom-width:2px;border-ra
 .hub-rejoin .btn b{color:var(--yellow);font-weight:normal;}
 .hub-rejoin-x{flex:none;width:40px;height:40px;background:#000;color:#aaa;border:2px solid #444;cursor:pointer;font-weight:700;}
 .hub-rejoin-x:active{transform:scale(0.94);}
+=======
+/* Battle Bots : cinématiques de la campagne */
+.bots-cine{position:fixed;inset:0;z-index:9000;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.bots-cine[hidden]{display:none;}
+.bots-cine canvas{width:min(100vw, calc(100vh * 16 / 9));height:auto;aspect-ratio:16/9;display:block;}
+.bots-cine-skip{position:absolute;right:16px;bottom:14px;background:rgba(0,0,0,0.6);color:#fff;border:2px solid rgba(255,255,255,0.6);font-family:var(--font-display);letter-spacing:1px;font-size:1rem;padding:6px 14px;cursor:pointer;}
+.bots-cine-skip:hover{background:#FFE600;color:#000;border-color:#FFE600;}
+.bots-cine-hint{position:absolute;left:16px;bottom:18px;color:rgba(255,255,255,0.45);font-size:0.8rem;pointer-events:none;}
+.bots-cine-rotate{display:none;position:absolute;top:18px;left:0;right:0;text-align:center;color:rgba(255,255,255,0.7);font-size:0.95rem;pointer-events:none;}
+@media (orientation:portrait) and (max-width:700px){ .bots-cine-rotate{display:block;} }

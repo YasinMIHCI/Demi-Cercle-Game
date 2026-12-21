@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=78">
+<link rel="stylesheet" href="css/style.css?v=79">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=78"></script>
-<script src="js/intro.js?v=78"></script>
+<script src="js/audio.js?v=79"></script>
+<script src="js/intro.js?v=79"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2271,7 +2271,8 @@
       </div>
       <div class="panel">
         <h2 class="screen-title panel-title">🎯 DÉFIS SOLO <span class="bots-chal-total" id="botsChalTotal"></span></h2>
-        <p class="theme-count">Des missions à faire seul, contre des cibles ou des bots. Gagne jusqu'à 3 étoiles par défi ; chaque défi réussi débloque le suivant.</p>
+        <p class="theme-count">La campagne : 15 défis, du premier tir au Commando final. Les bots deviennent de plus en plus malins. Gagne jusqu'à 3 étoiles par défi ; chaque défi réussi débloque le suivant.</p>
+        <div class="btn-row"><button type="button" class="btn ghost" id="botsCineReplay" hidden><span>🎬 Revoir l’histoire</span></button></div>
         <div class="bots-chal-grid" id="botsChalGrid"></div>
       </div>
 
@@ -2783,7 +2784,9 @@
       <li><b>🔭 Traque</b> : chacun pour soi dans le brouillard de guerre. Tu ne vois que les alentours de ton tank ; tes obus et leurs explosions éclairent la brume sur leur passage. Un ennemi n'est visible que dans ton champ de vision : quand il en sort (ou quand tu l'as aperçu grâce à un tir), sa dernière position connue reste marquée d'un ❓. Commence par explorer et localiser l'ennemi !</li>
       <li><b>🌀 Téléporteurs</b> : dans l'Usine (monte-charges) et la Grotte de cristal (portails) aussi. <b>La Prison</b> : des paliers de pierre sous les trappes servent d'escaliers, et des téléporteurs (🌀1, 🌀2, 🌀3) relient les étages deux à deux : pose-toi sur l'un, tu ressors sur l'autre.</li>
       <li><b>⏪ Revoir le tour</b> : pendant la visée (et à la fin du combat), rejoue le dernier tour au ralenti.</li>
-      <li><b>🎯 Défis solo</b> : 14 missions à jouer seul (cibles à détruire, survie sous les bombes, roi de la colline, arme imposée, combat contre le Méga-Titan…), avec 1 à 3 étoiles selon ta rapidité ou tes PV restants. Chaque défi réussi débloque le suivant.</li>
+      <li><b>🎯 Défis solo (campagne)</b> : 15 missions toutes différentes, de plus en plus dures : cibles fixes puis mobiles, vent de face, premier duel, course au drapeau avec le grappin, survie sous les bombes, roi de la colline, marée montante, escorte d'un allié, combat dans le brouillard, Cryo imposé, tes deux doubles sur les îles flottantes, le Méga-Titan évadé dans la Prison, le siège de l'Usine… et <b>le Commando</b> : 4 bots qui jouent vraiment en équipe. L'IA a 7 niveaux : les premiers bots visent mal et jouent au hasard ; les meilleurs simulent leurs coups, esquivent les frappes annoncées, anticipent tes déplacements, achèvent les blessés, coordonnent leurs tirs et se protègent entre eux (dôme, soins). Pendant le tour, des bulles au-dessus de leur tank disent ce qu'ils font. Le Commando final est très dur : compte une victoire sur dix tentatives environ, même en jouant bien. 1 à 3 étoiles selon ta rapidité ou tes PV restants ; chaque défi réussi débloque le suivant.</li>
+      <li><b>🎬 Cinématiques</b> : une petite scène avant chaque défi (la première fois) raconte l'histoire du <b>Baron Boulon</b>, qui a volé la Coupe des Tanks, jusqu'à la fin après le Commando. Clic ou Espace pour accélérer, Entrée ou « Passer » pour sauter ; le bouton « 🎬 Revoir l'histoire » les rejoue toutes.</li>
+      <li><b>🤖 IA des bots</b> : dans les modes classiques, les bots ont un niveau intermédiaire ; en Survie, ils deviennent plus forts à chaque vague.</li>
       <li><b>⭐ Progression</b> : chaque combat rapporte de l'XP (plus si tu gagnes, fais des dégâts et des K.O.). Les niveaux débloquent de nouvelles couleurs (dont cuivre, turquoise, fuchsia et nuit) et de nouveaux accessoires (étoile, antenne, ailes, crâne, flammes, haut-de-forme, hélice, casque viking, éclair et satellite, jusqu'au niveau 12). Tes stats par tank s'affichent dans le lobby.</li>
       <li><b>Chaque arme a son style</b> à l'écran (traînée, flammes, rayon…) et son propre son.</li>
     </ol>
@@ -3404,33 +3407,33 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=78"></script>
-<script src="js/net.js?v=78"></script>
+<script src="js/common.js?v=79"></script>
+<script src="js/net.js?v=79"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=78" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=78" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=78" as="script">
-<link rel="prefetch" href="js/loup.js?v=78" as="script">
-<link rel="prefetch" href="js/garou.js?v=78" as="script">
-<link rel="prefetch" href="js/classement.js?v=78" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=78" as="script">
-<link rel="prefetch" href="js/emoji.js?v=78" as="script">
-<link rel="prefetch" href="js/chaine.js?v=78" as="script">
-<link rel="prefetch" href="js/esprits.js?v=78" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=78" as="script">
-<link rel="prefetch" href="js/bac.js?v=78" as="script">
-<link rel="prefetch" href="js/bombe.js?v=78" as="script">
-<link rel="prefetch" href="js/dernier.js?v=78" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=78" as="script">
-<link rel="prefetch" href="js/enchere.js?v=78" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=78" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=78" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=78" as="script">
-<link rel="prefetch" href="js/bots.js?v=78" as="script">
-<script src="js/pwa.js?v=78"></script>
-<script src="js/party.js?v=78"></script>
-<script src="js/account.js?v=78"></script>
-<script src="js/join.js?v=78"></script>
-<script src="js/hub.js?v=78"></script>
+<link rel="prefetch" href="js/demicercle.js?v=79" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=79" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=79" as="script">
+<link rel="prefetch" href="js/loup.js?v=79" as="script">
+<link rel="prefetch" href="js/garou.js?v=79" as="script">
+<link rel="prefetch" href="js/classement.js?v=79" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=79" as="script">
+<link rel="prefetch" href="js/emoji.js?v=79" as="script">
+<link rel="prefetch" href="js/chaine.js?v=79" as="script">
+<link rel="prefetch" href="js/esprits.js?v=79" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=79" as="script">
+<link rel="prefetch" href="js/bac.js?v=79" as="script">
+<link rel="prefetch" href="js/bombe.js?v=79" as="script">
+<link rel="prefetch" href="js/dernier.js?v=79" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=79" as="script">
+<link rel="prefetch" href="js/enchere.js?v=79" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=79" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=79" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=79" as="script">
+<link rel="prefetch" href="js/bots.js?v=79" as="script">
+<script src="js/pwa.js?v=79"></script>
+<script src="js/party.js?v=79"></script>
+<script src="js/account.js?v=79"></script>
+<script src="js/join.js?v=79"></script>
+<script src="js/hub.js?v=79"></script>
 </body>
 </html>
