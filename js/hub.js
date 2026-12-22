@@ -215,6 +215,36 @@
     CG.sfxToggle();
     refreshSoundToggles();
   });
+  /* barre commune à tous les jeux : retour, nom du jeu, état de la connexion, règles, musique.
+     Les règles et l'état restent ainsi à portée de main pendant toute la partie. */
+  Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){
+    var bar=v.querySelector('.hub-return-bar'); if(!bar) return;
+    var logo=v.querySelector('.topbar .logo span'), st=v.querySelector('.topbar .net-status'), rules=v.querySelector('button[id$="ulesBtn"]');
+    var back=bar.querySelector('.btn');
+    back.innerHTML='<span>🏠 Hub</span>'; back.setAttribute('aria-label','Retour au Hub'); back.title='Retour au Hub';
+    var t=document.createElement('div'); t.className='bar-title'; t.innerHTML=logo ? logo.innerHTML : '';
+    bar.appendChild(t);
+    if(st){ st.setAttribute('role','status'); bar.appendChild(st); }
+    if(rules){
+      var r=document.createElement('button'); r.type='button'; r.className='hub-music-btn bar-rules'; r.textContent='📖';
+      r.setAttribute('aria-label','Règles du jeu'); r.title='Règles du jeu';
+      r.addEventListener('click', function(){ rules.click(); });
+      bar.appendChild(r);
+    }
+    v.classList.add('has-bar');
+    /* écran d'accueil du jeu (choisir, créer ou rejoindre) : le nom y est déjà en grand */
+    var first=v.querySelector('section'); if(first) first.classList.add('home-screen');
+    var join=v.querySelector('[id$="oinRoomBtn"]'), create=v.querySelector('[id$="reateRoomBtn"]');
+    var pj=join && join.closest('.panel'), pc=create && create.closest('.panel');
+    if(pj && pc && pj!==pc && pj.parentNode===pc.parentNode){
+      pj.parentNode.classList.add('home-grid'); pj.classList.add('half'); pc.classList.add('half');
+    }
+  });
+  /* « ◀ Retour », « ◀ Quitter la salle » : de vrais boutons, au clavier aussi */
+  Array.prototype.forEach.call(document.querySelectorAll('.back-link'), function(l){
+    l.setAttribute('role','button'); l.tabIndex=0;
+    l.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); l.click(); } });
+  });
   /* ta propre musique en fond (Spotify…) : un toucher pour couper celle du jeu, sans passer par le hub */
   Array.prototype.forEach.call(document.querySelectorAll('.hub-return-bar'), function(bar){
     var b=document.createElement('button');

@@ -1444,13 +1444,187 @@ kbd{display:inline-block;border:1px solid #666;border-bottom-width:2px;border-ra
 .hub-rejoin .btn b{color:var(--yellow);font-weight:normal;}
 .hub-rejoin-x{flex:none;width:40px;height:40px;background:#000;color:#aaa;border:2px solid #444;cursor:pointer;font-weight:700;}
 .hub-rejoin-x:active{transform:scale(0.94);}
-=======
-/* Battle Bots : cinématiques de la campagne */
-.bots-cine{position:fixed;inset:0;z-index:9000;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;}
-.bots-cine[hidden]{display:none;}
-.bots-cine canvas{width:min(100vw, calc(100vh * 16 / 9));height:auto;aspect-ratio:16/9;display:block;}
-.bots-cine-skip{position:absolute;right:16px;bottom:14px;background:rgba(0,0,0,0.6);color:#fff;border:2px solid rgba(255,255,255,0.6);font-family:var(--font-display);letter-spacing:1px;font-size:1rem;padding:6px 14px;cursor:pointer;}
-.bots-cine-skip:hover{background:#FFE600;color:#000;border-color:#FFE600;}
-.bots-cine-hint{position:absolute;left:16px;bottom:18px;color:rgba(255,255,255,0.45);font-size:0.8rem;pointer-events:none;}
-.bots-cine-rotate{display:none;position:absolute;top:18px;left:0;right:0;text-align:center;color:rgba(255,255,255,0.7);font-size:0.95rem;pointer-events:none;}
-@media (orientation:portrait) and (max-width:700px){ .bots-cine-rotate{display:block;} }
+
+/* ===== Battle Bots : cinématiques de la campagne (plein écran) =====
+   Paysage / ordinateur : l'image remplit l'écran, les commandes sont dans les bandes noires.
+   Portrait : image recadrée, dialogue en grand dessous, commandes sous le pouce. */
+html.cine-on, html.cine-on body{overflow:hidden;}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+.bots-cine{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;cursor:pointer;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;animation:cineIn .25s ease;}
+.bots-cine[hidden],.bots-cine button[hidden]{display:none;}
+@keyframes cineIn{from{opacity:0;}to{opacity:1;}}
+.bots-cine-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.bots-cine-stage canvas{display:block;width:min(100vw, calc(100vh * 16 / 9));width:min(100vw, calc(100dvh * 16 / 9));height:auto;aspect-ratio:16/9;}
+.bots-cine-top,.bots-cine-bar{position:absolute;left:0;right:0;z-index:2;display:flex;align-items:center;gap:12px;
+  padding:10px calc(16px + env(safe-area-inset-right,0px)) 10px calc(16px + env(safe-area-inset-left,0px));}
+.bots-cine-top{top:0;padding-top:calc(10px + env(safe-area-inset-top,0px));}
+.bots-cine-bar{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));}
+.bots-cine-name{flex:1;min-width:0;font-family:var(--font-display);letter-spacing:1px;font-size:1.15rem;color:var(--yellow);
+  text-shadow:1px 1px 0 #000,0 0 6px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bots-cine-btn{flex:none;min-height:44px;min-width:48px;padding:6px 16px;background:rgba(0,0,0,0.72);color:#fff;border:2px solid rgba(255,255,255,0.7);
+  font-family:var(--font-display);letter-spacing:1px;font-size:1.05rem;cursor:pointer;touch-action:manipulation;}
+.bots-cine-btn:active{transform:scale(0.95);}
+.bots-cine-next{background:var(--yellow);border-color:var(--yellow);color:#000;}
+@media (hover:hover){ .bots-cine-btn:hover{border-color:var(--yellow);} .bots-cine-next:hover{background:#fff;} }
+.bots-cine-btn:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+.bots-cine-prog{flex:1;height:5px;background:rgba(255,255,255,0.22);border-radius:3px;overflow:hidden;}
+.bots-cine-prog i{display:block;height:100%;width:0;background:var(--yellow);transition:width .3s;}
+.bots-cine-say{display:none;}
+.bots-cine.paused .bots-cine-stage::after{content:'⏸ PAUSE';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.55);font-family:var(--font-display);font-size:2.4rem;letter-spacing:3px;}
+
+.bots-cine.portrait{display:flex;flex-direction:column;background:#0b0b0b;}
+.bots-cine.portrait[hidden]{display:none;}
+.bots-cine.portrait .bots-cine-top,.bots-cine.portrait .bots-cine-bar,.bots-cine.portrait .bots-cine-stage{position:relative;inset:auto;flex:none;}
+.bots-cine.portrait .bots-cine-stage canvas{width:min(100vw, calc(54vh * 10 / 9));aspect-ratio:10/9;}
+.bots-cine.portrait .bots-cine-stage{margin-top:auto;border-top:3px solid var(--red);border-bottom:3px solid var(--red);}
+.bots-cine.portrait .bots-cine-say{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:640px;margin:0 auto auto;padding:18px 16px 8px;min-height:190px;}
+.bots-cine-say canvas{flex:none;width:64px;height:64px;background:#1d1d1d;border:2px solid #333;border-radius:10px;}
+.bots-cine-say > div{flex:1;min-width:0;}
+.bots-cine-say b{display:inline-block;font-size:0.85rem;letter-spacing:1px;padding:1px 9px;border-radius:4px;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,0.8);}
+.bots-cine-say p{margin:6px 0 0;font-size:1.3rem;line-height:1.4;}
+.bots-cine-say .todo{visibility:hidden;}
+.bots-cine.portrait .bots-cine-next{flex:0 1 48%;min-height:52px;font-size:1.25rem;}
+.bots-cine.portrait .bots-cine-pause{min-height:52px;}
+
+/* ===== Battle Bots : campagne ===== */
+.bots-chal-go{margin:4px 0 14px;}
+.bots-chal-go .btn[hidden]{display:none;}
+.bots-chal-item{position:relative;display:flex;}
+.bots-chal-item .bots-chal-card{flex:1;min-width:0;}
+.bots-chal-item.next .bots-chal-card{border-color:var(--yellow);background:#1d1b08;}
+.bots-chal-cine{position:absolute;top:4px;right:4px;width:42px;height:42px;padding:0;background:transparent;border:0;font-size:1.2rem;cursor:pointer;touch-action:manipulation;}
+.bots-chal-cine:active{transform:scale(0.9);}
+.bots-chal-item .bots-chal-card.locked{opacity:1;color:#a0a0a0;border-style:dashed;}
+.bots-chal-item .bots-chal-card.locked .ico{opacity:.55;font-size:1.1rem;}
+.bots-chal-item .bots-chal-card.locked small,.bots-chal-item .bots-chal-card.locked .bots-chal-stars{display:none;}
+@media (max-width:600px){
+  .bots-chal-grid{grid-template-columns:1fr 1fr;}
+  .bots-chal-item:not(.locked){grid-column:1/-1;}
+  .bots-chal-item:not(.locked) .bots-chal-card{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;padding:10px 48px 10px 12px;}
+  .bots-chal-item:not(.locked) .ico{grid-row:1/span 4;align-self:center;}
+  .bots-chal-item .bots-chal-card.locked{flex-direction:row;align-items:center;gap:8px;padding:8px 10px;min-height:48px;}
+  .bots-chal-item .bots-chal-card.locked b{font-size:0.95rem;line-height:1.1;}
+  .bots-chal-go .btn{flex:1 1 100%;margin-right:8px;}
+}
+/* annonce du combat : le bouton reste visible même si le texte est long */
+.bots-intro-help{text-align:left;margin:0 0 8px;}
+.bots-intro-help summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;color:var(--yellow);font-family:var(--font-display);letter-spacing:1px;}
+.bots-intro-go{position:sticky;bottom:-16px;background:#111;padding:8px 0;margin:0;}
+
+/* ================= CONFORT GÉNÉRAL (tous les jeux) ================= */
+/* --- barre du haut : retour, nom du jeu, connexion, règles, musique --- */
+.hub-return-bar{padding:6px calc(12px + env(safe-area-inset-right,0px)) 6px calc(16px + env(safe-area-inset-left,0px));gap:10px;}
+.hub-return-bar .btn{flex:none;box-shadow:none;}
+.bar-title{flex:1;min-width:0;font-family:var(--font-display);font-size:1.2rem;letter-spacing:1px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar-title em{font-style:normal;color:var(--yellow);}
+.view:has(.home-screen.active) .bar-title{visibility:hidden;}
+.hub-return-bar .net-status{flex:none;max-width:45%;white-space:nowrap;}
+.hub-return-bar .net-status .net-label{overflow:hidden;text-overflow:ellipsis;}
+.view.has-bar .topbar{padding:12px 0 0;}
+.view.has-bar .topbar .logo{display:none;}
+.view.has-bar:has(.home-screen.active) .topbar{padding:0;}
+/* accueil : pas encore de manche en cours */
+.view:has(.home-screen.active) .badge-round{display:none !important;}
+/* « hors ligne » n'apprend rien tant qu'on n'est pas dans une salle */
+.view:has(.home-screen.active) .net-status.offline{display:none;}
+@media (max-width:700px){
+  .hub-return-bar .net-status{padding:8px 10px;gap:6px;max-width:34%;}
+}
+@media (orientation:landscape) and (max-height:560px){ .hub-return-bar{padding-top:3px;padding-bottom:3px;} }
+
+/* --- lisibilité : libellés en clair, textes d'aide moins gris --- */
+label{font-size:0.95rem;letter-spacing:0.3px;text-transform:none;color:#f0f0f0;}
+label small{color:#b5b5b5;font-weight:400;font-size:0.85em;}
+.subtitle{color:#d6d6d6;font-size:0.98rem;line-height:1.5;}
+.theme-count{color:#b5b5b5;font-size:0.85rem;line-height:1.45;}
+.panel-title + .theme-count{margin-top:0;}
+.join-hint,.hub-join-msg{margin:12px 0 0;}
+input[type=text],input[type=number],input[type=password]{min-height:48px;border-color:#555;}
+input::placeholder{color:#8f8f8f;}
+
+/* --- panneaux : moins de vide, deux colonnes sur grand écran --- */
+.panel{padding:22px;margin:16px 0;}
+.panel > input:last-child,.panel > :last-child{margin-bottom:0;}
+@media (max-width:600px){
+  .panel{padding:18px 16px;margin:12px 0;}
+  .home-screen .panel [id$="reateRoomBtn"]{width:calc(100% - 8px);font-size:1.15rem;padding:13px 16px;}
+  .home-screen .panel .btn-row:has(> [id$="reateRoomBtn"]){display:block;}
+}
+@media (min-width:860px){
+  .home-grid.active{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;}
+  .home-grid > *{grid-column:1/-1;}
+  .home-grid > .half{grid-column:auto;}
+}
+
+/* --- retours : de vraies cibles, visibles au clavier --- */
+.back-link{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;margin-bottom:12px;color:#fff;background:#000;
+  border:2px solid #555;font-family:var(--font-display);letter-spacing:1px;font-size:1rem;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+@media (hover:hover){ .back-link:hover{border-color:var(--yellow);color:var(--yellow);} }
+.back-link:active{transform:scale(0.96);}
+:where(button,a,summary,[role="button"],input[type=range],input[type=checkbox]):focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+
+/* --- fenêtres : la croix reste visible quand on fait défiler des règles longues --- */
+.modal-box{max-height:85dvh;overscroll-behavior:contain;}
+.modal-box > .modal-close{position:sticky;float:right;top:0;right:auto;z-index:3;margin:-14px -12px 6px 10px;width:42px;height:42px;}
+
+/* --- hub --- */
+.hub-header{position:relative;margin-bottom:16px;}
+.hub-lead{text-align:center;margin:0 0 4px;}
+.hub-install{margin:0;}
+@media (min-width:601px){
+  .hub-corner{position:absolute;top:0;right:0;z-index:2;}
+  .hub-banner-wrap{padding:34px 0 24px;}
+}
+@media (max-width:600px){
+  .hub-header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;margin-bottom:12px;}
+  .hub-corner{grid-column:2;grid-row:1;gap:8px;position:relative;z-index:2;}
+  .hub-banner-wrap{grid-column:1;grid-row:1;padding:12px 0;margin-left:-16px;text-align:left;}
+  .hub-banner-stripe{height:46px;}
+  .hub-banner-stripe.reverse{height:8px;top:calc(50% + 29px);}
+  .hub-title{font-size:clamp(1.75rem,9vw,2.4rem);letter-spacing:1px;padding-left:18px;white-space:nowrap;}
+  .hub-title .hub-title-accent{margin-left:7px;}
+  .hub-lead{display:none;}
+  .hub-install{grid-column:1/-1;}
+  .hub-install:has(> [style*="none"]){display:none;}
+  .hub-join{padding:12px 14px;margin-bottom:14px;}
+  .hub-filter{margin-bottom:10px;}
+  /* cartes en liste : le texte se lit, tout le bloc se touche */
+  .game-grid{grid-template-columns:1fr;gap:10px;}
+  .game-card,.game-card.party-card{grid-column:auto;display:grid;grid-template-columns:48px 1fr auto 46px;grid-template-rows:auto auto 1fr;column-gap:10px;align-items:center;
+    text-align:left;padding:10px 8px 10px 10px;}
+  .game-card-icon{grid-column:1;grid-row:1/span 3;font-size:2.1rem;text-align:center;margin:0;}
+  .game-card h3{grid-column:2;grid-row:1;font-size:1.25rem;margin:0;}
+  .game-card .game-pill{grid-column:3;grid-row:1;margin:0;font-size:0.9rem;}
+  .game-card p,.game-card.party-card p{grid-column:2/span 2;grid-row:2/span 2;font-size:0.92rem;line-height:1.35;color:#cfcfcf;margin:3px 0 0;max-height:none;-webkit-line-clamp:3;}
+  .game-card .btn{grid-column:4;grid-row:2/span 2;justify-self:center;align-self:center;margin:22px 0 0;width:44px;height:42px;padding:0;text-align:center;}
+  .game-card .btn span{font-size:0;}                 /* « ▶ JOUER » devient « ▶ » : toute la carte se touche */
+  .game-card .btn span::before{content:'▶';font-size:1.1rem;line-height:36px;}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .hub-banner-wrap{padding:10px 0;}
+  .hub-title{font-size:2.4rem;}
+  .hub-banner-stripe{height:46px;}
+  .hub-banner-stripe.reverse{height:8px;top:calc(50% + 30px);}
+  .hub-lead{display:none;}
+}
+
+/* --- « réduire les animations » demandé dans les réglages de l'appareil --- */
+@media (prefers-reduced-motion:reduce){
+  .screen,[class$="-screen"],.hub-banner-stripe,.reveal-banner,.pass-icon,.live-tag,.shake,.bots-cine,.cham-turn-banner.mine{animation:none !important;}
+  .btn,.game-card,.hub-icon-btn{transition:none;}
+}
+
+/* téléphone : dans une salle connectée, le point vert suffit et laisse la place au nom du jeu */
+@media (max-width:480px){
+  .hub-return-bar .net-status.connected .net-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .bar-title{font-size:1.02rem;letter-spacing:0.4px;}
+  .hub-return-bar{gap:7px;padding-left:12px;padding-right:8px;}
+  .hub-return-bar .btn{padding:8px 11px;}
+}
+/* la croix collée en haut ne passe pas sur le texte des règles */
+.modal-box .rules-list{padding-right:26px;}
+.bots-intro-help summary::after{content:'▼';font-size:0.8rem;transition:transform .2s;}
+.bots-intro-help[open] summary::after{transform:rotate(180deg);}

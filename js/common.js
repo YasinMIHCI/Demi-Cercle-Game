@@ -132,7 +132,7 @@
         var all=document.querySelectorAll('.'+sp+'-screen');
         for(var i=0;i<all.length;i++) all[i].classList.remove('active');
         $(sp+'-screen-'+name).classList.add('active');
-        window.scrollTo({top:0,behavior:'smooth'});
+        window.scrollTo({top:0,behavior:'auto'});
       }
     };
     if(opts.onLostBack) $(p+'DisconnectBackBtn').addEventListener('click',function(){ closeModal(p+'DisconnectModal'); opts.onLostBack(); });
