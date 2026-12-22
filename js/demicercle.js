@@ -303,7 +303,7 @@
     var all=document.querySelectorAll('.screen');
     for(var i=0;i<all.length;i++){ all[i].classList.remove('active'); }
     $('screen-'+name).classList.add('active');
-    window.scrollTo({top:0,behavior:'smooth'});
+    window.scrollTo({top:0,behavior:'auto'});
   }
 
   /* ---------- SCOREBOARD (dispatcher) ---------- */

@@ -69,7 +69,13 @@ Tout le son passe par `js/audio.js` (un seul contexte audio pour le site) :
   rejointe (pendant 3 h, oubliée si elle n'existe plus, ✕ pour l'effacer).
 - Le titre de l'onglet (et de l'app dans le sélecteur d'apps) indique le jeu en cours.
 - **Favoris** : une étoile ☆ sur chaque carte ; les favoris passent en tête (mémorisés sur l'appareil).
-- **Hub** : cartes compactes (2 colonnes sur téléphone), nombre de joueurs en pastille (👥 3-8)
+- **Barre commune à tous les jeux** (construite par `js/hub.js`) : 🏠 Hub, nom du jeu, état de la
+  connexion, 📖 règles (consultables en pleine partie) et 🎵 musique, toujours en haut de l'écran.
+- **Accueil des jeux** : « Rejoindre » et « Créer » côte à côte sur grand écran ; libellés en clair,
+  champs plus grands ; un nouvel écran s'affiche toujours depuis le haut, sans défilement animé.
+- **Clavier et confort** : contour visible sur l'élément actif, « ◀ Retour » utilisable au clavier,
+  croix des fenêtres toujours visible, réglage système « réduire les animations » respecté.
+- **Hub** : cartes en liste sur téléphone (toute la carte se touche), nombre de joueurs en pastille (👥 3-8)
   et filtre « On est combien ? » qui met en avant les jeux jouables (choix mémorisé).
 - **Créer / Rejoindre** : même disposition dans tous les jeux, « Rejoindre » en premier
   (code + bouton sur une ligne, Entrée valide).
@@ -211,7 +217,11 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   duel, course au drapeau, survie, roi de la colline, marée montante, escorte, brouillard, Cryo imposé,
   deux doubles sur les îles flottantes, Méga-Titan, siège, et le Commando final de 4 bots qui jouent en équipe).
 - **Cinématiques** entre les niveaux de la campagne (l'histoire du Baron Boulon et de la
-  Coupe des Tanks), jouées dans le décor du niveau, passables et revisionnables.
+  Coupe des Tanks), jouées en plein écran dans le décor du niveau. « Suivant » (ou toucher,
+  Espace, Entrée, →) passe à la réplique suivante, ⏸ (ou P) met en pause, « Passer » (ou Échap)
+  saute la scène. Sur téléphone tenu droit, l'image est recadrée et le dialogue s'affiche en grand
+  dessous ; sinon ce sont des bulles. 🎬 sur chaque défi revoit sa scène, « Revoir toute
+  l'histoire » les enchaîne. Le bouton « Continuer » de la campagne mène au prochain défi.
 - **IA par simulation** à 7 niveaux : le bot essaie des centaines de coups dans une copie de la
   partie et garde le meilleur ; les niveaux hauts esquivent les frappes, anticipent les
   déplacements et coordonnent leurs actions (dôme, soins, cible commune, coups finaux).
