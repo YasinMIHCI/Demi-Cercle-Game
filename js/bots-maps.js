@@ -37,7 +37,9 @@
   }
   function get(g,cx,cy){ return (cx<0||cx>=GW||cy<0||cy>=GH)?EMPTY:g[cy*GW+cx]; }
   /* choisit n points de départ bien espacés parmi des candidats */
+  var lastCands=[];                                     /* tous les endroits possibles de la dernière carte générée */
   function spreadPick(cands, n){
+    lastCands=cands;
     if(!cands.length) return [];
     var chosen=[cands.slice().sort(function(a,b){ return a.x-b.x; })[0]];
     while(chosen.length<n && chosen.length<cands.length){
@@ -1354,9 +1356,11 @@
   }
 
   /* ===================== RENDU DU TERRAIN ===================== */
-  /* Peint la zone [x0,x1[ x [y0,y1[ de l'image (960x540) à partir de la grille. */
-  function paintTerrain(img, g, key, x0, y0, x1, y1){
+  /* Peint la zone [x0,x1[ x [y0,y1[ de l'image (960x540) à partir de la grille.
+     k : finesse (2 = image de 1920x1080, contours plus nets : cinématiques sur grand écran). */
+  function paintTerrain(img, g, key, x0, y0, x1, y1, k){
     var th=THEMES[key]||THEMES.shibuya, d=img.data, ol=th.outline;
+    k=k||1;
     x0=Math.max(0,x0|0); y0=Math.max(0,y0|0); x1=Math.min(W,Math.ceil(x1)); y1=Math.min(H,Math.ceil(y1));
     function S(px,py){
       var gx=px/CELL-0.5, gy=py/CELL-0.5;
@@ -1370,9 +1374,9 @@
       else if(j1>=GH){ c=1; e=1; }
       return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+e*fx)*fy;
     }
-    for(var py=y0;py<y1;py++){
-      for(var px=x0;px<x1;px++){
-        var o=(py*W+px)*4;
+    for(var qy=y0*k;qy<y1*k;qy++){
+      for(var qx=x0*k;qx<x1*k;qx++){
+        var px=qx/k, py=qy/k, o=(qy*W*k+qx)*4;
         if(S(px+0.5,py+0.5)<0.5){ d[o+3]=0; continue; }
         var cx=Math.floor(px/CELL), cy=Math.floor(py/CELL);
         var m=g[cy*GW+cx];
@@ -1384,8 +1388,8 @@
           col=ol;
         } else {
           var rim=S(px+0.5,py-5)<0.5, band=!rim && S(px+0.5,py-9)<0.5;
-          var n=vnoise(px/9,py/9)*0.7+hash(px,py)*0.3;
-          col=th.paint(m, px, py, rim, band, n);
+          var ix=px|0, iy=py|0, n=vnoise(px/9,py/9)*0.7+hash(ix,iy)*0.3;
+          col=th.paint(m, ix, iy, rim, band, n);
         }
         d[o]=clamp8(col[0]); d[o+1]=clamp8(col[1]); d[o+2]=clamp8(col[2]); d[o+3]=255;
       }
@@ -1412,7 +1416,7 @@
     MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert','factory','jungle','sky','canyon','cave','reef'],
     LEAF:LEAF,
     EMPTY:EMPTY, DIRT:DIRT, STONE:STONE,
-    generate:function(key, n, seed){ return MAPS[key].gen(n, rng(seed)); },
+    generate:function(key, n, seed){ var r=MAPS[key].gen(n, rng(seed)); r.cands=lastCands; return r; },
     paintBackground:paintBackground,
     paintTerrain:paintTerrain,
     theme:function(key){ return THEMES[key]||THEMES.shibuya; }

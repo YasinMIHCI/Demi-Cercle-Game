@@ -212,15 +212,23 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   (coraux, épave, gravité réduite). Les petits débris de mur isolés disparaissent après une explosion.
 - Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
   recharge, bouclier, gadget bonus à usage unique… ou piégées), eau qui monte à partir du tour 15.
+- **Départs au hasard** en ligne et en Survie : positions tirées à chaque partie sur les sols sûrs de
+  la carte, avec une distance minimale entre les tanks ; en 2 vs 2, l'ordre des équipes change aussi.
 - **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
-- **Campagne de 15 défis solo** à difficulté progressive (cibles fixes et mobiles, vent de face,
+- **Campagne solo en 2 chapitres de 15 défis**. Chapitre 1, « La Coupe des Tanks », à difficulté progressive (cibles fixes et mobiles, vent de face,
   duel, course au drapeau, survie, roi de la colline, marée montante, escorte, brouillard, Cryo imposé,
   deux doubles sur les îles flottantes, Méga-Titan, siège, et le Commando final de 4 bots qui jouent en équipe).
+  Chapitre 2, « La Revanche du Baron » (ouvert une fois le Commando battu) : **aucune limite de
+  tours**, chaque niveau a sa propre condition, affichée avant le combat et rappelée au-dessus du
+  terrain (10 obus en tout, morceaux à ramasser, civils à épargner, tank qui change à chaque tour,
+  fuite d'huile, Coupe à voler, génératrice à protéger, balises, boucliers enchaînés, zone qui
+  rétrécit, vagues sans pause, jumeaux qui se réparent, cinq cœurs, Général et ses gardes, le Baron).
 - **Cinématiques** entre les niveaux de la campagne (l'histoire du Baron Boulon et de la
   Coupe des Tanks), jouées en plein écran dans le décor du niveau. « Suivant » (ou toucher,
   Espace, Entrée, →) passe à la réplique suivante, ⏸ (ou P) met en pause, « Passer » (ou Échap)
   saute la scène. Sur téléphone tenu droit, l'image est recadrée et le dialogue s'affiche en grand
-  dessous ; sinon ce sont des bulles. 🎬 sur chaque défi revoit sa scène, « Revoir toute
+  dessous ; sur ordinateur, le décor remplit toute la fenêtre (rendu à la résolution de l'écran) et
+  le dialogue est dans un grand panneau en bas. 🎬 sur chaque défi revoit sa scène, « Revoir toute
   l'histoire » les enchaîne. Le bouton « Continuer » de la campagne mène au prochain défi.
 - **IA par simulation** à 7 niveaux : le bot essaie des centaines de coups dans une copie de la
   partie et garde le meilleur ; les niveaux hauts esquivent les frappes, anticipent les

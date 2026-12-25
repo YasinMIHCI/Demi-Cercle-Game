@@ -1446,8 +1446,9 @@ kbd{display:inline-block;border:1px solid #666;border-bottom-width:2px;border-ra
 .hub-rejoin-x:active{transform:scale(0.94);}
 
 /* ===== Battle Bots : cinématiques de la campagne (plein écran) =====
-   Paysage / ordinateur : l'image remplit l'écran, les commandes sont dans les bandes noires.
-   Portrait : image recadrée, dialogue en grand dessous, commandes sous le pouce. */
+   Portrait : image recadrée, dialogue en grand dessous, commandes sous le pouce.
+   Ordinateur, tablette (.wide) : l'image remplit toute la fenêtre, grand panneau de dialogue en bas.
+   Téléphone en paysage : image 16/9, bulles, commandes dans les bandes noires. */
 html.cine-on, html.cine-on body{overflow:hidden;}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
 .bots-cine{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;cursor:pointer;touch-action:manipulation;
@@ -1488,7 +1489,47 @@ html.cine-on, html.cine-on body{overflow:hidden;}
 .bots-cine.portrait .bots-cine-next{flex:0 1 48%;min-height:52px;font-size:1.25rem;}
 .bots-cine.portrait .bots-cine-pause{min-height:52px;}
 
+.bots-cine-hint{display:none;}
+.bots-cine.wide .bots-cine-stage canvas{width:100%;height:100%;aspect-ratio:auto;}
+.bots-cine.wide .bots-cine-top{padding:16px 24px 34px;background:linear-gradient(rgba(0,0,0,0.75),rgba(0,0,0,0));}
+.bots-cine.wide .bots-cine-name{font-size:1.5rem;}
+.bots-cine.wide .bots-cine-bar{padding:14px 24px 16px;gap:18px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.85) 45%);}
+.bots-cine.wide .bots-cine-btn{min-height:48px;padding:6px 22px;font-size:1.2rem;}
+.bots-cine.wide .bots-cine-say{display:flex;gap:22px;align-items:flex-start;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:84px;
+  width:min(1120px,calc(100vw - 48px));min-height:132px;box-sizing:border-box;padding:16px 26px 16px 18px;
+  background:rgba(9,9,13,0.9);border:3px solid #fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.6);opacity:0;transition:opacity .2s ease .12s;}
+.bots-cine.wide.saying .bots-cine-say{opacity:1;transition:opacity .12s;}
+.bots-cine.wide .bots-cine-say canvas{width:96px;height:96px;border-color:#555;}
+.bots-cine.wide .bots-cine-say b{font-size:1.05rem;padding:2px 12px;}
+.bots-cine.wide .bots-cine-say p{margin-top:8px;font-size:clamp(1.45rem,0.9rem + 1.05vw,2.05rem);line-height:1.32;}
+@media (hover:hover){
+  .bots-cine.wide .bots-cine-hint{display:block;color:#ccc;font-size:0.95rem;white-space:nowrap;}
+  .bots-cine-hint kbd{display:inline-block;padding:0 7px;border:1px solid #888;border-radius:4px;background:#1c1c1c;color:#fff;font:inherit;}
+}
+@media (max-width:900px){ .bots-cine.wide .bots-cine-hint{display:none;} }
+@media (max-height:719px){
+  .bots-cine.wide .bots-cine-say{bottom:70px;min-height:108px;padding:12px 22px 12px 14px;}
+  .bots-cine.wide .bots-cine-say canvas{width:78px;height:78px;}
+  .bots-cine.wide .bots-cine-bar{padding:10px 20px 12px;}
+  .bots-cine.wide .bots-cine-btn{min-height:44px;font-size:1.1rem;}
+}
+
 /* ===== Battle Bots : campagne ===== */
+/* objectif et condition du défi : posés sur l'image ; en portrait, au-dessus */
+.bots-canvas-frame{position:relative;}
+.bots-goal{position:absolute;left:6px;top:6px;z-index:2;max-width:39%;padding:4px 10px 5px;background:rgba(0,0,0,0.68);border-radius:6px;pointer-events:none;font-size:.92rem;line-height:1.3;}
+.bots-goal[hidden]{display:none;}
+.bots-goal b,.bots-goal span{display:block;}
+.bots-goal b{color:var(--yellow);}
+.bots-goal span:empty{display:none;}
+.bots-intro-cond{border-color:var(--yellow);}
+.bots-intro-cond small + small{margin-top:3px;color:#9ad7ff;}
+.bots-chap-tabs{margin:0 0 8px;}
+.bots-chap-tabs .btn{flex:1 1 40%;margin:0;}
+.bots-chap-tabs small{opacity:.8;margin-left:4px;white-space:nowrap;}
+.bots-chap-text{margin:0 0 4px;}
+@media (max-width:1000px) and (orientation:landscape){ .bots-goal{font-size:.72rem;padding:2px 7px 3px;left:2px;top:2px;} }
+@media (max-width:700px) and (orientation:portrait){ .bots-goal{position:static;max-width:none;border-radius:0;background:#111;font-size:.85rem;} }
 .bots-chal-go{margin:4px 0 14px;}
 .bots-chal-go .btn[hidden]{display:none;}
 .bots-chal-item{position:relative;display:flex;}
