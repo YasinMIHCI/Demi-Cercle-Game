@@ -203,13 +203,15 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   tanks au sol) et **cryo** (gèle : le tank touché rate son tour suivant).
 - À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
   lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
-- **13 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
+- **15 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
   téléporteurs entre étages), Les Docks, La Banquise, Le Volcan,
   La Lune (gravité réduite), Le Désert, **L'Usine** (passerelles d'acier, monte-charges, cuve d'acide au centre),
   **La Jungle** (canopée praticable, rivière, temple) et la **Cité céleste** (îles
   flottantes au-dessus du vide, vent plus fort), **Le Canyon** (mesas, pont de planches,
-  corniches), la **Grotte de cristal** (plafond bas, portails, pas de vent) et **Le Récif**
-  (coraux, épave, gravité réduite). Les petits débris de mur isolés disparaissent après une explosion.
+  corniches), la **Grotte de cristal** (plafond bas, portails, pas de vent), **Le Récif**
+  (coraux, épave, gravité réduite), **La Forteresse** (donjon, remparts, douves à pont-levis,
+  tranchées, miradors ; niveau 14 du chapitre 2) et **Le Dirigeable** (le vaisseau du Baron : pont,
+  cale, vigie, ballons d'escorte ; niveau 15 du chapitre 2). Les petits débris de mur isolés disparaissent après une explosion.
 - Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
   recharge, bouclier, gadget bonus à usage unique… ou piégées), eau qui monte à partir du tour 15.
 - **Départs au hasard** en ligne et en Survie : positions tirées à chaque partie sur les sols sûrs de

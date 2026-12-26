@@ -106,11 +106,11 @@
      enemies:[{type:'bousier', lv:4, back:3, hp:95, name:'CASTOR', tint:'#1f8f8f'},{type:'spectre', lv:4, back:3, hp:80, name:'POLLUX', tint:'#8f1f6f'}], foeDmg:0.5, cond:'Si l’un tombe, l’autre le ramène 3 tours plus tard. Il faut les détruire presque en même temps.', desc:'Castor et Pollux se réparent l’un l’autre. En détruire un ne suffit pas : enchaîne sur le second avant son retour.'},
     {id:'b13', ch:2, name:'Cinq cœurs', ico:'💔', map:'cave', seed:3313, tank:'viper', weapon:'laser', goal:'destroy', hearts:5, starBy:'hearts', stars:[4,2,1],
      enemies:[{type:'phantom', lv:3, hp:60},{type:'ranger', lv:3, hp:60}], cond:'Tu as 5 cœurs. Tout dégât, même une égratignure, en coûte un (un seul par tour au plus).', desc:'Ton blindage est en miettes : 5 cœurs, pas un de plus. Face à toi, 2 bots d’élite.'},
-    {id:'b14', ch:2, name:'Le Général Rivet', ico:'🎖️', map:'jungle', seed:3414, tank:'phantom', weapon:'airstrike', goal:'vip', start:200, water:508, php:160, starBy:'hp', stars:[50,25,1],
-     enemies:[{type:'ranger', lv:6, vip:true, hp:90, dx:700, name:'GÉNÉRAL RIVET', tint:'#d4af37', acc:'crown'},{type:'titan', lv:5, back:3, hp:110, dx:260, name:'GARDE-1'},{type:'mortier', lv:5, back:3, hp:90, dx:480, name:'GARDE-2'},{type:'viper', lv:4, back:3, hp:70, dx:380, name:'GARDE-3'}], foeDmg:0.2, cond:'Seul le Général compte. Ses gardes reviennent 3 tours après leur destruction : inutile de les nettoyer.', desc:'Le cerveau du Baron se cache derrière 3 gardes qui reviennent sans fin. Trouve un passage et détruis-le.'},
-    {id:'b15', ch:2, name:'Le Baron Boulon', ico:'🎩', map:'volcano', seed:3515, tank:'ranger', weapon:'mega', goal:'vip', start:250, water:518, php:220, starBy:'hp', stars:[45,20,1], callAt:0.5,
-     enemies:[{type:'boss', lv:5, vip:true, hp:180, dx:400, name:'BARON BOULON', tint:'#7a0f1a', acc:'tophat', weapon:'napalm'},{type:'gen', dummy:true, gen:true, hp:50, dx:130, name:'GÉNÉRATRICE-1'},{type:'gen', dummy:true, gen:true, hp:50, dx:270, name:'GÉNÉRATRICE-2'},{type:'gen', dummy:true, gen:true, hp:50, dx:560, name:'GÉNÉRATRICE-3'},{type:'viper', lv:5, dx:480}],
-     waves:[[{type:'spectre', lv:5},{type:'frelon', lv:5}]], foeDmg:0.3, crates:true, cond:'Son bouclier tient tant qu’une des 3 génératrices fonctionne. À la moitié de ses PV, il appelle des renforts.', desc:'Le Baron en personne. Détruis ses 3 génératrices pour faire tomber son bouclier, puis finis-le.'}
+    {id:'b14', ch:2, name:'Le Général Rivet', ico:'🎖️', map:'fort', seed:3415, tank:'phantom', weapon:'airstrike', goal:'vip', start:184, water:538, php:160, starBy:'hp', stars:[50,25,1],
+     enemies:[{type:'ranger', lv:6, vip:true, hp:90, dx:720, name:'GÉNÉRAL RIVET', tint:'#d4af37', acc:'crown'},{type:'titan', lv:5, back:3, hp:110, dx:192, name:'GARDE-1'},{type:'mortier', lv:5, back:3, hp:90, dx:286, name:'GARDE-2'},{type:'viper', lv:4, back:3, hp:70, dx:454, name:'GARDE-3'}], foeDmg:0.2, cond:'Seul le Général compte. Ses gardes reviennent 3 tours après leur destruction : inutile de les nettoyer.', desc:'Le cerveau du Baron s’abrite au fond de sa forteresse, derrière 3 gardes qui reviennent sans fin. Trouve un passage et détruis-le.'},
+    {id:'b15', ch:2, name:'Le Baron Boulon', ico:'🎩', map:'airship', seed:3515, tank:'ranger', weapon:'mega', goal:'vip', start:218, php:220, starBy:'hp', stars:[45,20,1], callAt:0.5,
+     enemies:[{type:'boss', lv:5, vip:true, hp:160, dx:640, name:'BARON BOULON', tint:'#7a0f1a', acc:'tophat', weapon:'napalm'},{type:'gen', dummy:true, gen:true, hp:40, dx:112, name:'GÉNÉRATRICE-1'},{type:'gen', dummy:true, gen:true, hp:40, dx:261, name:'GÉNÉRATRICE-2'},{type:'gen', dummy:true, gen:true, hp:40, dx:485, name:'GÉNÉRATRICE-3'},{type:'viper', lv:5, dx:336}],
+     waves:[[{type:'spectre', lv:5},{type:'frelon', lv:5}]], foeDmg:0.3, crates:true, cond:'Son bouclier tient tant qu’une des 3 génératrices fonctionne. À la moitié de ses PV, il appelle des renforts.', desc:'Le Baron en personne, à bord de son dirigeable. Détruis ses 3 génératrices (l’une est dans la cale) pour faire tomber son bouclier, puis finis-le.'}
   ];
   /* les chapitres de la campagne : le 2 s'ouvre quand le dernier défi du 1 est réussi */
   var CHAPTERS=[
@@ -2735,6 +2735,7 @@
   /* point de départ de la recherche du sol : un peu au-dessus du point d'apparition
      le plus proche (sur les cartes à plafond, on ne se pose pas sur le toit) */
   function cineRef(st, x){
+    if(st.map==='airship') return 232;      /* sous les ballons d'escorte, à hauteur du toit de la cabine */
     if(!st.closed) return 0;
     var best=null; st.spawns.forEach(function(sp){ if(!best || Math.abs(sp.x-x)<Math.abs(best.x-x)) best=sp; });
     if(!best) return 0;
@@ -3278,7 +3279,7 @@
     H0.baron=function(x, o){ o=o||{};
       return {t:'cast', id:'baron', type:'boss', x:x, dir:o.dir||-side, paint:BARON_COLOR, acc:'tophat', name:'BARON BOULON', from:o.from, free:o.free, y:o.y, ry:o.ry, fixed:o.fixed}; };
     H0.bot=function(id, type, x, o){ o=o||{};
-      return {t:'cast', id:id, type:type, x:x, dir:o.dir||-side, paint:o.paint||AI_COLOR, acc:o.acc||'none', name:o.name||'', from:o.from, fly:o.fly, dead:o.dead}; };
+      return {t:'cast', id:id, type:type, x:x, dir:o.dir||-side, paint:o.paint||AI_COLOR, acc:o.acc||'none', name:o.name||'', from:o.from, fly:o.fly, dead:o.dead, ry:o.ry}; };
     H0.flag=function(){ return chalFlag(st.grid, side, st.water); };
     H0.sx=function(x){ return cineSafeX(st, x); };
     return H0;
@@ -3784,12 +3785,12 @@
       ]; }},
     b14:{steps:function(S){ var r=S.sx(S.en(0)), a=S.sx(S.en(1)), m=S.sx(S.en(2)), v=S.sx(S.en(3));
       return [
-        {t:'title', text:'LE GÉNÉRAL RIVET', sub:'Chapitre 2 · Niveau 14 · La Jungle'},
+        {t:'title', text:'LE GÉNÉRAL RIVET', sub:'Chapitre 2 · Niveau 14 · La Forteresse'},
         S.hero(),
         S.bot('ge', 'ranger', r, {paint:'#d4af37', acc:'crown', name:'GÉNÉRAL RIVET'}),
         {t:'cam', x:r, y:S.gy(r)-60, z:1.8, dur:0.8},
-        {t:'card', id:'ge', text:'LE GÉNÉRAL', sub:'Le cerveau du Baron. Tous les plans, c’est lui.', col:'#ffd23a'},
-        {t:'say', id:'ge', text:'Je n’ai jamais perdu une bataille. Mon secret : je reste TRÈS loin derrière.'},
+        {t:'card', id:'ge', text:'LE GÉNÉRAL', sub:'Le cerveau du Baron.', col:'#ffd23a'},
+        {t:'say', id:'ge', text:'Deux remparts, des douves, un donjon… et moi, TRÈS loin derrière. Je n’ai jamais perdu une bataille.'},
         {t:'cam', auto:true},
         S.bot('g1', 'titan', a, {from:'sky', name:'GARDE-1'}), S.bot('g3', 'viper', v, {from:'sky', name:'GARDE-3'}), S.bot('g2', 'mortier', m, {from:'sky', name:'GARDE-2'}),
         {t:'say', id:'g1', text:'Détruis-nous, on revient. C’est dans le contrat.'},
@@ -3800,15 +3801,16 @@
       ]; }},
     b15:{steps:function(S){ var b=S.sx(S.en(0)), g=[S.sx(S.en(1)), S.sx(S.en(2)), S.sx(S.en(3))];
       return [
-        {t:'title', text:'LE BARON BOULON', sub:'Chapitre 2 · Niveau final · Le Volcan'},
+        {t:'title', text:'LE BARON BOULON', sub:'Chapitre 2 · Niveau final · Le Dirigeable'},
         S.hero(),
         S.baron(b, {from:'sky'}),
         {t:'prop', id:'cup', kind:'cup', on:'baron'},
         {t:'cam', x:b, y:S.gy(b)-60, z:1.7, dur:0.7},
+        {t:'say', id:'baron', text:'Bienvenue à bord ! Vue imprenable, chute garantie.'},
         {t:'say', id:'baron', text:'Tu as cassé mes bots. Mon usine. Mon général. Même mes jumeaux !'},
         {t:'say', id:'baron', text:'Alors cette fois, je m’occupe de toi MOI-MÊME.'},
         {t:'cam', auto:true},
-        S.bot('g1', 'gen', g[0], {from:'sky', name:'GÉNÉRATRICE-1'}), S.bot('g2', 'gen', g[1], {from:'sky', name:'GÉNÉRATRICE-2'}), S.bot('g3', 'gen', g[2], {from:'sky', name:'GÉNÉRATRICE-3'}),
+        S.bot('g1', 'gen', g[0], {from:'sky', name:'GÉNÉRATRICE-1'}), S.bot('g2', 'gen', g[1], {from:'tele', ry:S.gy(g[1])+44, name:'GÉNÉRATRICE-2'}), S.bot('g3', 'gen', g[2], {from:'sky', name:'GÉNÉRATRICE-3'}),
         {t:'prop', id:'sh', kind:'shield', x:b, y:S.gy(b)-16, scale:1.35, front:true}, {t:'sfx', s:'shield'}, {t:'shake', amp:8},
         {t:'say', id:'baron', text:'Derrière mon bouclier, je suis IN-VIN-CIBLE !'},
         {t:'say', id:'radio', name:'PIXEL (radio)', text:'Chef ! Trois génératrices ! Si elles sautent, le bouclier aussi !'},
@@ -3819,12 +3821,12 @@
       ]; }},
     end2:{chal:'b15', steps:function(S){ var b=S.sx(S.en(0)), h=S.sx(b-S.side*110), px=S.sx(b-S.side*170), mid=(h+b)/2;
       return [
-        S.hero({x:S.sx(b-S.side*260)}),
+        S.hero({x:S.sx(b-S.side*165)}),
         S.baron(b),
         {t:'set', id:'baron', v:{dead:true}},
         {t:'prop', id:'cup', kind:'cup', x:b-S.side*46, y:S.gy(b-S.side*46)-10},
         {t:'caption', text:'Le bouclier est tombé. Le Baron aussi.', dur:1.8},
-        {t:'move', id:'hero', x:h, dur:1.3},
+        {t:'move', id:'hero', x:h, dur:0.9},
         {t:'say', id:'hero', text:'C’est fini, Baron. Une question : pourquoi tout ça ?'},
         {t:'set', id:'baron', v:{dead:false}},
         {t:'cam', x:b, y:S.gy(b)-50, z:1.9, dur:0.7},

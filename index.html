@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=81">
+<link rel="stylesheet" href="css/style.css?v=82">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=81"></script>
-<script src="js/intro.js?v=81"></script>
+<script src="js/audio.js?v=82"></script>
+<script src="js/intro.js?v=82"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2261,7 +2261,7 @@
     <section class="bots-screen active" id="bots-screen-online">
       <div class="panel">
         <h1 class="screen-title">BATTLE BOTS</h1>
-        <p class="subtitle">Combat de tanks au tour par tour… simultané ! Chacun choisit son action en secret, puis tout se déclenche en même temps. 1 vs 1, 2 vs 2, chacun pour soi, roi de la colline ou survie contre des bots, en ligne. 7 tanks, 12 armes spéciales, 10 cartes.</p>
+        <p class="subtitle">Combat de tanks au tour par tour… simultané ! Chacun choisit son action en secret, puis tout se déclenche en même temps. 1 vs 1, 2 vs 2, chacun pour soi, roi de la colline ou survie contre des bots, en ligne. 9 tanks, 16 armes spéciales, 15 cartes.</p>
         <div class="btn-row">
           <button class="btn ghost small" id="botsRulesBtn"><span>📖 Règles du jeu</span></button>
           <button class="btn ghost small bots-keys-btn" id="botsKeysBtn"><span>⌨️ Raccourcis clavier</span></button>
@@ -2779,7 +2779,7 @@
       <li><b>🎲 Événements</b> (l'hôte peut les couper) : un événement de partie, annoncé avant le combat (gravité basse, explosions XXL, pluie de caisses, vents violents, recharge éclair, marée montante, champ de mines, vampirisme), et des surprises pendant la partie (☄️ météorites, ⚡ orage, 🎁 largage, 🫨 secousse) dont les points d'impact sont marqués au début du tour.</li>
       <li>Quand le chrono est fini (ou que tout le monde a validé), <b>toutes les actions partent en même temps</b>. Anticipe les déplacements adverses !</li>
       <li>Le terrain est <b>destructible</b> : les explosions creusent la terre, et les murs de pierre finissent par céder. Tomber à l'eau, c'est la fin.</li>
-      <li><b>13 cartes :</b> <b>Shibuya</b> (collines et îlots), <b>La Prison</b> (fermée, sur 3 étages, avec trappes et cellules), <b>Les Docks</b> (îles et conteneurs au milieu de la mer), <b>La Banquise</b> (icebergs à pic et arche de glace), <b>Le Volcan</b> (un cratère au centre, et la lave qui monte), <b>La Lune</b> (gravité réduite, cratères et astéroïdes), <b>Le Désert</b> (dunes, cactus et pyramide à chambre secrète), <b>L'Usine</b> (passerelles d'acier, monte-charges et une cuve d'acide au centre), <b>La Jungle</b> (arbres géants dont on peut occuper la canopée, rivière et temple), la <b>Cité céleste</b> (îles flottantes et ponts de nuages au-dessus du vide, vent plus fort), <b>Le Canyon</b> (deux mesas rayées de roche dure, un pont de planches et des corniches), la <b>Grotte de cristal</b> (caverne fermée au plafond bas, géode, portails, pas de vent) et <b>Le Récif</b> (fond marin : coraux, arche, épave, gravité réduite).</li>
+      <li><b>15 cartes :</b> <b>Shibuya</b> (collines et îlots), <b>La Prison</b> (fermée, sur 3 étages, avec trappes et cellules), <b>Les Docks</b> (îles et conteneurs au milieu de la mer), <b>La Banquise</b> (icebergs à pic et arche de glace), <b>Le Volcan</b> (un cratère au centre, et la lave qui monte), <b>La Lune</b> (gravité réduite, cratères et astéroïdes), <b>Le Désert</b> (dunes, cactus et pyramide à chambre secrète), <b>L'Usine</b> (passerelles d'acier, monte-charges et une cuve d'acide au centre), <b>La Jungle</b> (arbres géants dont on peut occuper la canopée, rivière et temple), la <b>Cité céleste</b> (îles flottantes et ponts de nuages au-dessus du vide, vent plus fort), <b>Le Canyon</b> (deux mesas rayées de roche dure, un pont de planches et des corniches), la <b>Grotte de cristal</b> (caverne fermée au plafond bas, géode, portails, pas de vent), <b>Le Récif</b> (fond marin : coraux, arche, épave, gravité réduite), <b>La Forteresse</b> (donjon, remparts, douves à pont-levis destructible, tranchées et miradors) et <b>Le Dirigeable</b> (le vaisseau du Baron en plein ciel : pont, cale, vigie, ballons d'escorte ; si la coque est percée, c'est la chute).</li>
       <li><b>🤖 Mode Survie</b> (1 à 4 joueurs, dans le même camp) : des vagues de bots pilotés par l'ordinateur arrivent, de plus en plus nombreux et précis. Entre deux vagues, chaque survivant récupère 30 PV. Toutes les 5 vagues, un boss arrive : le <b>👹 Méga-Titan</b> (380 PV, puis 100 de plus à chaque retour). Tenez le plus de vagues possible !</li>
       <li>Les compétences ont un <b>temps de recharge</b> en tours. Le tir allié est actif : attention à ton coéquipier.</li>
       <li>Le dernier tank (ou la dernière équipe) en vie gagne. À partir du tour 15, l'eau monte à chaque tour !</li>
@@ -3416,33 +3416,33 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=81"></script>
-<script src="js/net.js?v=81"></script>
+<script src="js/common.js?v=82"></script>
+<script src="js/net.js?v=82"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=81" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=81" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=81" as="script">
-<link rel="prefetch" href="js/loup.js?v=81" as="script">
-<link rel="prefetch" href="js/garou.js?v=81" as="script">
-<link rel="prefetch" href="js/classement.js?v=81" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=81" as="script">
-<link rel="prefetch" href="js/emoji.js?v=81" as="script">
-<link rel="prefetch" href="js/chaine.js?v=81" as="script">
-<link rel="prefetch" href="js/esprits.js?v=81" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=81" as="script">
-<link rel="prefetch" href="js/bac.js?v=81" as="script">
-<link rel="prefetch" href="js/bombe.js?v=81" as="script">
-<link rel="prefetch" href="js/dernier.js?v=81" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=81" as="script">
-<link rel="prefetch" href="js/enchere.js?v=81" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=81" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=81" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=81" as="script">
-<link rel="prefetch" href="js/bots.js?v=81" as="script">
-<script src="js/pwa.js?v=81"></script>
-<script src="js/party.js?v=81"></script>
-<script src="js/account.js?v=81"></script>
-<script src="js/join.js?v=81"></script>
-<script src="js/hub.js?v=81"></script>
+<link rel="prefetch" href="js/demicercle.js?v=82" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=82" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=82" as="script">
+<link rel="prefetch" href="js/loup.js?v=82" as="script">
+<link rel="prefetch" href="js/garou.js?v=82" as="script">
+<link rel="prefetch" href="js/classement.js?v=82" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=82" as="script">
+<link rel="prefetch" href="js/emoji.js?v=82" as="script">
+<link rel="prefetch" href="js/chaine.js?v=82" as="script">
+<link rel="prefetch" href="js/esprits.js?v=82" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=82" as="script">
+<link rel="prefetch" href="js/bac.js?v=82" as="script">
+<link rel="prefetch" href="js/bombe.js?v=82" as="script">
+<link rel="prefetch" href="js/dernier.js?v=82" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=82" as="script">
+<link rel="prefetch" href="js/enchere.js?v=82" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=82" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=82" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=82" as="script">
+<link rel="prefetch" href="js/bots.js?v=82" as="script">
+<script src="js/pwa.js?v=82"></script>
+<script src="js/party.js?v=82"></script>
+<script src="js/account.js?v=82"></script>
+<script src="js/join.js?v=82"></script>
+<script src="js/hub.js?v=82"></script>
 </body>
 </html>

@@ -807,6 +807,157 @@
     return {grid:g, spawns:spreadPick(cands,n)};
   }
 
+  /* ===================== CARTE 14 : LA FORTERESSE ===================== */
+  /* Le fort du Général Rivet : un donjon creux au milieu d'une cour, deux
+     remparts crénelés avec leur escalier côté cour, une douve enjambée par un
+     pont-levis (tendre), et de chaque côté un champ avec tranchée, sacs de
+     sable (tendres) et mirador. */
+  function genFort(n, R){
+    var g=newGrid(), k, cx, cy, heights=[], p1=R()*6.28;
+    var mid=W/2+(R()-0.5)*36, court=404, half=[186+R()*22, 186+R()*22];
+    function col(x){ return Math.max(0, Math.min(GW-1, Math.floor(x/CELL))); }
+    for(cx=0;cx<GW;cx++){
+      var x=cx*CELL, e=Math.max(0, 1-Math.min(x, W-x)/150);
+      heights.push(court+4*Math.sin(x/70+p1)-34*e*e*(3-2*e));       /* le terrain remonte vers les bords */
+    }
+    var cands=[], bad=[];
+    function flat(x0, x1, y){ for(var c=col(x0);c<=col(x1);c++) heights[c]=y; }
+    flat(mid-half[0]-30, mid+half[1]+30, court);
+    for(cx=0;cx<GW;cx++) for(cy=Math.floor(heights[cx]/CELL);cy<GH;cy++) g[cy*GW+cx]=DIRT;
+    /* bâti sur le roc : un trou d'obus ne traverse pas tout */
+    for(cx=0;cx<GW;cx++) for(cy=GH-16+Math.round(1.6*Math.sin(cx/9+p1));cy<GH;cy++) g[cy*GW+cx]=STONE;
+    fillRect(g, col(mid-half[0]), Math.floor(court/CELL)+13, col(mid+half[1])-col(mid-half[0]), 3, STONE);
+    [-1,1].forEach(function(sd, i){
+      var foot=mid+sd*half[i], top=Math.floor((318-R()*22)/CELL), gr=Math.floor(court/CELL), w=13;
+      /* rempart plein, un gros créneau vers l'extérieur, puis escalier côté cour */
+      var c0=sd<0 ? col(foot) : col(foot)-w;
+      fillRect(g, c0, top, w, gr-top+4, STONE);
+      fillRect(g, sd<0 ? c0 : c0+w-3, top-4, 3, 4, STONE);
+      var steps=Math.floor((gr-top)/3);
+      for(k=1;k<=steps;k++) fillRect(g, sd<0 ? c0+w+(k-1)*2 : c0-k*2, top+k*3, 2, gr-(top+k*3)+1, STONE);
+      cands.push({x:(c0+w/2+(sd<0 ? 1.5 : -1.5))*CELL, y:top*CELL-30});
+      bad.push([(sd<0 ? c0-3 : c0-steps*2-3)*CELL, (sd<0 ? c0+w+steps*2+3 : c0+w+3)*CELL]);
+      /* douve et pont-levis */
+      var m0=sd<0 ? c0-13 : c0+w, mw=13;
+      fillRect(g, m0, gr-1, mw, GH, EMPTY);
+      fillRect(g, m0, GH-2, mw, 2, STONE);
+      fillRect(g, sd<0 ? m0-2 : m0+mw, gr-1, 2, 22, STONE);                /* margelle */
+      fillRect(g, m0-1, gr-1, mw+2, 2, LEAF);
+      bad.push([(m0-5)*CELL, (m0+mw+5)*CELL]);
+      /* champ : tranchée et sacs de sable */
+      var edge=sd<0 ? m0*CELL : W-(m0+mw)*CELL, tx=edge*(0.52+R()*0.12), tw=15, td=8+Math.floor(R()*3);
+      var t0=(sd<0 ? col(tx) : col(W-tx))-Math.floor(tw/2), tr=Math.floor(heights[t0+7]/CELL);
+      for(k=0;k<tw;k++){ var dp=Math.min(td, k*2+2, (tw-1-k)*2+2); for(cy=0;cy<tr+dp;cy++) if(cy>tr-10) g[cy*GW+t0+k]=EMPTY; }
+      [t0-5, t0+tw].forEach(function(sx){ var r=Math.floor(heights[Math.max(0,Math.min(GW-1,sx+2))]/CELL); fillRect(g, sx, r-3, 5, 4, LEAF); fillRect(g, sx+1, r-5, 3, 2, LEAF); });
+      cands.push({x:(t0+tw/2)*CELL, y:(tr+td)*CELL-30});
+      bad.push([(t0-8)*CELL, (t0+tw+8)*CELL]);
+      /* mirador : un poteau, un plancher, un muret */
+      var px=sd<0 ? col(34+R()*20) : col(W-34-R()*20), py=Math.floor((262+R()*26)/CELL), pr=Math.floor(heights[px]/CELL);
+      fillRect(g, px-1, py, 2, pr-py+2, METAL_Y);
+      fillRect(g, px-8, py, 17, 2, METAL_Y);
+      fillRect(g, sd<0 ? px-8 : px+7, py-4, 2, 4, METAL_Y);
+      cands.push({x:px*CELL+2, y:py*CELL-26});
+    });
+    /* le donjon : salle basse ouverte d'un côté, terrasse crénelée au-dessus */
+    var kw=27, kc=col(mid)-13, kt=Math.floor((238+R()*24)/CELL), kg=Math.floor(court/CELL), door=R()<0.5 ? 0 : 1;
+    fillRect(g, kc, kt, kw, kg-kt+2, STONE);
+    fillRect(g, kc+4, kg-15, kw-8, 15, EMPTY);                             /* salle basse */
+    fillRect(g, kc+4, kt+4, kw-8, kg-15-3-(kt+4), DIRT);                   /* murs remplis de gravats */
+    fillRect(g, door ? kc+kw-4 : kc, kg-12, 4, 12, EMPTY);                 /* porte */
+    fillRect(g, kc-2, kt, kw+4, 2, STONE);                                 /* corniche */
+    [0, 9, 18, 27].forEach(function(o){ fillRect(g, kc-2+o, kt-3, 3, 3, STONE); });
+    fillRect(g, kc+7, kt-3, 3, 3, EMPTY); fillRect(g, kc+16, kt-3, 3, 3, EMPTY);   /* place au milieu de la terrasse */
+    cands.push({x:(kc+kw/2)*CELL, y:kt*CELL-30}, {x:(kc+kw/2)*CELL, y:kg*CELL-24});
+    bad.push([(kc-6)*CELL, (kc+kw+6)*CELL]);
+    for(var x2=40;x2<W-40;x2+=16){
+      if(bad.some(function(b){ return x2>b[0] && x2<b[1]; })) continue;
+      cands.push({x:x2, y:Math.round(heights[col(x2)])-26});
+    }
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
+  /* ===================== CARTE 15 : LE DIRIGEABLE ===================== */
+  /* Le vaisseau du Baron, au-dessus de l'orage : un long pont de bois sur une
+     coque d'acier, la proue relevée d'un côté, la dunette et sa cabine de
+     l'autre, une cale où l'on peut descendre, une vigie, des cheminées, et
+     deux ballons d'escorte (tendres). Rien en dessous. */
+  function bowLeft(R){ for(var k=0;k<7;k++) R(); return R()<0.5; }         /* les premiers tirages d'une petite graine se ressemblent */
+  function airshipSide(seed){ return bowLeft(rng(seed)); }                 /* proue à gauche ? (le décor en a besoin aussi) */
+  function genAirship(n, R){
+    var left=bowLeft(R), g=newGrid(), cx, cy;
+    var x0=56+R()*14, x1=W-56-R()*14, L=x1-x0, base=336+R()*10, deck=[];
+    function X(u){ return left ? x0+u*L : x1-u*L; }                        /* u : 0 à la proue, 1 à la poupe */
+    function col(u){ return Math.max(0, Math.min(GW-1, Math.floor(X(u)/CELL))); }
+    function box(u, w, y, h, v){ fillRect(g, col(u)-Math.floor(w/2), Math.floor(y/CELL), w, h, v); }
+    function top(u){
+      if(u<0.13) return base-40*Math.pow(1-u/0.13, 1.4);
+      if(u>0.86) return base-68;
+      if(u>0.83) return base-68+68*(0.86-u)/0.03*0.5;
+      if(u>0.74) return base-34;
+      if(u>0.71) return base-34+34*(0.74-u)/0.03;
+      return base;
+    }
+    for(cx=0;cx<GW;cx++){
+      var px=cx*CELL+2, u=left ? (px-x0)/L : (x1-px)/L;
+      if(u<0 || u>1){ deck.push(H+40); continue; }
+      var t=top(u), b=base+30+98*Math.pow(Math.max(0, 1-Math.pow(Math.abs(u-0.52)/0.52, 2.4)), 0.7);
+      deck.push(t);
+      for(cy=Math.floor(t/CELL);cy<=Math.floor(b/CELL) && cy<GH;cy++){
+        var py=cy*CELL+2;
+        g[cy*GW+cx]= (py>b-22 || u<0.012 || u>0.988) ? STONE : DIRT;       /* quille d'acier */
+      }
+    }
+    /* haute étrave recourbée à la proue, tableau à la poupe : une explosion ne suffit pas à
+       envoyer un tank par-dessus bord (il faut les percer, ou viser plus haut) */
+    var stem=Math.floor(base/CELL), bow=Math.floor((left ? x0 : x1)/CELL), tail=Math.floor((left ? x1 : x0)/CELL), dir=left ? 1 : -1;
+    for(cy=0;cy<=40;cy++){
+      var lean=Math.round(5*Math.pow(cy/40, 3)), thick=cy>36 ? 3 : 4;      /* le haut se recourbe vers le pont */
+      for(cx=0;cx<thick;cx++) g[(stem-cy)*GW+bow+dir*(1+lean+cx)]=STONE;
+    }
+    for(cx=0;cx<4;cx++) for(cy=0;cy<4;cy++) if((cx%3)||(cy%3)) g[(stem-39+cy)*GW+bow+dir*(8+cx)]=METAL_Y;   /* la volute */
+    for(cy=0;cy<=36;cy++) for(cx=0;cx<3;cx++) g[(stem-cy)*GW+tail-dir*(1+cx)]=STONE;
+    /* la cale et son écoutille */
+    var cu=0.4+R()*0.08, cw=42, ct=base+26;
+    box(cu, cw, ct, 12, EMPTY);
+    /* plancher d'acier, d'un bout à l'autre de la coque */
+    cy=Math.floor((ct+48)/CELL);
+    for(cx=0;cx<GW;cx++) for(var fy=cy;fy<cy+2;fy++) if(g[fy*GW+cx]===DIRT) g[fy*GW+cx]=STONE;
+    var hu=cu+(R()<0.5 ? -0.055 : 0.055);
+    box(hu, 14, base-4, 9, EMPTY);
+    /* cheminées, derrière l'écoutille */
+    var fu=0.61+R()*0.03;
+    box(fu, 5, base-58, 16, METAL_R); box(fu, 7, base-62, 2, STONE);
+    box(fu+0.045, 5, base-42, 12, METAL_R); box(fu+0.045, 7, base-46, 2, STONE);
+    /* la vigie : un mât fin et son panier */
+    var vu=0.2+R()*0.05, vy=base-112-R()*14;
+    box(vu, 2, vy, Math.ceil((base-vy)/CELL)+2, METAL_Y);
+    box(vu, 17, vy, 2, METAL_Y);
+    /* la cabine du Baron, sur la dunette : on peut tenir sur son toit */
+    var ku=0.945;
+    box(ku, 13, base-68-36, 9, METAL_R); box(ku, 17, base-68-40, 2, STONE); box(ku, 4, base-68-26, 4, EMPTY);
+    /* ballons d'escorte */
+    var balls=[];
+    [0.36+R()*0.05, 0.76+R()*0.05].forEach(function(bu, i){
+      var bx=X(bu), by=(i ? 168 : 178)+R()*20, rx=50+R()*10, ry=17+R()*4;
+      for(cy=0;cy<GH;cy++) for(cx=0;cx<GW;cx++){
+        var dx=(cx*CELL+2-bx)/rx, dy=(cy*CELL+2-by)/ry;
+        if(dx*dx+dy*dy<=1) g[cy*GW+cx]=LEAF;
+      }
+      box(bu, 9, by+ry-2, 3, METAL_Y);                                     /* nacelle */
+      balls.push({x:bx, y:by-ry});
+    });
+    var cands=[];
+    function near(x, u, d){ return Math.abs(x-X(u))<d; }
+    for(var x2=Math.ceil(x0)+42;x2<x1-38;x2+=16){
+      if(near(x2, hu, 46) || near(x2, fu, 34) || near(x2, fu+0.045, 34) || near(x2, vu, 24) || near(x2, ku, 46) || near(x2, 0.725, 22) || near(x2, 0.845, 22)) continue;
+      cands.push({x:x2, y:Math.round(deck[Math.floor(x2/CELL)])-26});
+    }
+    balls.forEach(function(o){ cands.push({x:Math.round(o.x), y:Math.round(o.y)-24}); });
+    cands.push({x:Math.round(X(vu)), y:Math.round(vy)-24}, {x:Math.round(X(ku)), y:Math.round(base)-68-64},
+      {x:Math.round(X(cu+(cu-hu))), y:Math.round(ct)+24});
+    return {grid:g, spawns:spreadPick(cands,n)};
+  }
+
   /* ===================== THÈMES (couleurs + décors) ===================== */
   function clamp8(v){ return v<0?0:(v>255?255:v|0); }
   var THEMES={
@@ -1073,9 +1224,73 @@
     }
   };
 
+  THEMES.fort={
+    outline:[14,16,12],
+    water:'rgba(26,58,60,0.93)', wave:'rgba(150,210,190,0.8)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===LEAF){
+        /* sacs de sable et pont-levis : toile bise, coutures */
+        if((py%8)<1 || ((px+(Math.floor(py/8)%2)*8)%16)<1) return [92,74,46];
+        var bag=(rim?26:0)+n*22;
+        return [178+bag,152+bag,104+bag*0.8];
+      }
+      if(m===METAL_Y){
+        /* poutres des miradors */
+        var beam=(px%12)<2 || (py%12)<2 ? -30 : 0;
+        return [104+n*22+beam, 84+n*16+beam, 58+n*12+beam];
+      }
+      if(m===DIRT){
+        if(rim) return [146+n*30,160+n*30,78];                /* herbe rase, kaki */
+        if(band) return [86,96,48];
+        var clod=vnoise(px/12,py/12)>0.7 ? 18 : 0;
+        return [82+n*26+clod, 70+n*20+clod, 48+n*14+clod*0.6];
+      }
+      /* pierres de taille gris-vert, boulons du Général */
+      var row=Math.floor(py/12), bx=px+(row%2)*13;
+      if((py%12)<1 || (bx%26)<1) return [48,54,50];
+      if((bx%26)>11 && (bx%26)<15 && (py%12)>4 && (py%12)<8 && hash(Math.floor(bx/26),row)>0.8) return [196,170,84];
+      var b=hash(Math.floor(bx/26), row)*24+(rim?34:0);
+      return [116+b+n*12, 124+b+n*12, 112+b+n*10];
+    }
+  };
+  THEMES.airship={
+    outline:[20,8,22],
+    water:'rgba(46,34,78,0.95)', wave:'rgba(190,170,240,0.85)',
+    paint:function(m, px, py, rim, band, n){
+      if(m===LEAF){
+        /* toile des ballons : quartiers crème et turquoise */
+        var seam=(px%18)<1 ? -40 : 0, lit=(rim?24:0)+n*18;
+        return (Math.floor(px/18)%2) ? [232+lit,214+lit,170+lit] : [40+lit+seam*0.4,150+lit+seam,150+lit+seam];
+      }
+      if(m===METAL_R){
+        /* tôle bordeaux rivetée */
+        if((px%10)<2 && (py%10)<2) return [236,190,96];
+        return [140+n*26+(rim?40:0), 34+n*12, 48+n*12];
+      }
+      if(m===METAL_Y){
+        var g2=((px+py)%14)<2 ? 40 : 0;
+        return [196+n*30+g2, 146+n*24+g2, 52+n*10];
+      }
+      if(m===DIRT){
+        /* bordage de bois : planches, veines, clous dorés */
+        if(rim) return [226+n*20,168+n*16,96];
+        if(band) return [120,72,40];
+        var pl=Math.floor(py/9), off=hash(pl,3)*60;
+        if((py%9)<1) return [58,30,22];
+        if(((px+off|0)%64)<1) return [66,36,24];
+        var grain=Math.sin(py*1.7+vnoise(px/26,pl)*9)*7, tone=hash(pl,Math.floor((px+off)/64))*22;
+        return [128+tone+grain+n*14, 78+tone*0.7+grain*0.7+n*10, 48+tone*0.4+grain*0.4];
+      }
+      /* quille : laiton sombre et rivets */
+      if((px%16)<3 && (py%8)<3) return [255,220,140];
+      var v=n*26+(rim?36:0);
+      return [120+v, 92+v*0.9, 54+v*0.6];
+    }
+  };
+
   /* Décors de fond (peints une fois, mêmes pour tous grâce à la graine). */
   function paintBackground(c, key, seed){
-    var R=rng(seed*7+3), i, x, y, w, h, gr;
+    var R=rng(seed*7+3), i, k, x, y, w, h, gr;
     c.save();
     if(key==='shibuya'){
       gr=c.createLinearGradient(0,0,0,H);
@@ -1327,6 +1542,74 @@
       }
       /* bulles */
       for(i=0;i<50;i++){ c.strokeStyle='rgba(220,245,255,'+(0.3+R()*0.4)+')'; c.lineWidth=1; c.beginPath(); c.arc(R()*W, R()*H, 1.5+R()*3, 0, Math.PI*2); c.stroke(); }
+    } else if(key==='fort'){
+      /* aube froide sur les montagnes */
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#16282f'); gr.addColorStop(0.45,'#3d6a68'); gr.addColorStop(0.72,'#b9b987'); gr.addColorStop(1,'#e6cf96');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      for(i=0;i<40;i++){ c.fillStyle='rgba(235,245,230,'+(0.15+R()*0.4)+')'; c.fillRect(R()*W, R()*150, 1.5, 1.5); }
+      /* projecteurs */
+      [[150,0.25],[480,-0.12],[820,-0.3]].forEach(function(p){
+        var a=-Math.PI/2+p[1]+(R()-0.5)*0.25, len=620;
+        gr=c.createRadialGradient(p[0],400,10,p[0],400,len); gr.addColorStop(0,'rgba(250,250,200,0.34)'); gr.addColorStop(1,'rgba(250,250,200,0)');
+        c.fillStyle=gr; c.beginPath(); c.moveTo(p[0],400); c.lineTo(p[0]+Math.cos(a-0.07)*len,400+Math.sin(a-0.07)*len); c.lineTo(p[0]+Math.cos(a+0.07)*len,400+Math.sin(a+0.07)*len); c.closePath(); c.fill();
+      });
+      /* deux chaînes de montagnes */
+      [['rgba(70,104,104,0.75)',230,90],['rgba(44,70,72,0.9)',300,70]].forEach(function(l){
+        c.fillStyle=l[0]; c.beginPath(); c.moveTo(0,H);
+        for(x=0;x<=W;x+=40) c.lineTo(x, l[1]+l[2]*(R()-0.35)*((x/40)%2 ? 1 : 0.35));
+        c.lineTo(W,H); c.closePath(); c.fill();
+      });
+      /* fortifications lointaines, avec les bannières au boulon */
+      c.fillStyle='rgba(26,42,44,0.92)';
+      c.fillRect(0,372,W,H-372);
+      for(x=0;x<W;x+=22) c.fillRect(x,364,12,10);
+      for(i=0;i<4;i++){
+        x=70+i*245+R()*60; h=80+R()*50; w=46; y=372-h;
+        c.fillStyle='rgba(26,42,44,0.95)'; c.fillRect(x,y,w,h); c.fillRect(x-5,y,w+10,10);
+        for(var bi=0;bi<4;bi++) c.fillRect(x-5+bi*16,y-8,8,9);
+        c.fillStyle='rgba(255,220,120,0.55)'; c.fillRect(x+w/2-3,y+22,6,10);
+        c.fillRect(x+w/2-1,y-44,2,38);
+        c.fillStyle='rgba(180,40,44,0.8)'; c.beginPath(); c.moveTo(x+w/2+1,y-44); c.lineTo(x+w/2+30,y-38); c.lineTo(x+w/2+24,y-31); c.lineTo(x+w/2+30,y-24); c.lineTo(x+w/2+1,y-22); c.closePath(); c.fill();
+        c.fillStyle='rgba(255,215,90,0.9)'; c.beginPath(); for(var hx=0;hx<6;hx++) c.lineTo(x+w/2+12+Math.cos(hx*Math.PI/3)*5, y-33+Math.sin(hx*Math.PI/3)*5); c.closePath(); c.fill();
+      }
+      /* barbelés */
+      c.strokeStyle='rgba(20,32,32,0.7)'; c.lineWidth=1.5;
+      for(x=0;x<W;x+=16){ c.beginPath(); c.arc(x,396,9,0,Math.PI*2); c.stroke(); }
+    } else if(key==='airship'){
+      /* au-dessus de l'orage, au crépuscule */
+      gr=c.createLinearGradient(0,0,0,H);
+      gr.addColorStop(0,'#120c2c'); gr.addColorStop(0.4,'#3a2560'); gr.addColorStop(0.68,'#8a4a7c'); gr.addColorStop(0.86,'#e08a6a'); gr.addColorStop(1,'#5a3a6e');
+      c.fillStyle=gr; c.fillRect(0,0,W,H);
+      for(i=0;i<70;i++){ c.fillStyle='rgba(255,240,255,'+(0.2+R()*0.6)+')'; c.fillRect(R()*W, R()*230, 1.6, 1.6); }
+      /* éclairs dans les nuages lointains */
+      for(i=0;i<3;i++){
+        x=60+i*330+R()*180; y=340+R()*30;
+        gr=c.createRadialGradient(x,y,4,x,y,120); gr.addColorStop(0,'rgba(230,220,255,0.5)'); gr.addColorStop(1,'rgba(230,220,255,0)'); c.fillStyle=gr; c.fillRect(x-120,y-120,240,240);
+        c.strokeStyle='rgba(250,245,255,0.85)'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y-30);
+        for(k=0,h=y-30;k<6;k++){ h+=16+R()*10; c.lineTo(x+(R()-0.5)*44,h); } c.stroke();
+      }
+      /* mer de nuages d'orage */
+      [['rgba(74,48,104,0.75)',430,34],['rgba(52,34,82,0.9)',480,40]].forEach(function(l){
+        c.fillStyle=l[0]; for(x=-20;x<W+40;x+=38){ c.beginPath(); c.arc(x+R()*20,l[1]+R()*16,l[2]*(0.7+R()*0.6),0,Math.PI*2); c.fill(); } c.fillRect(0,l[1]+6,W,H);
+      });
+      /* l'enveloppe géante, ses quartiers et ses cordages : décor seulement, sombre pour ne pas gêner la visée */
+      var ex=W/2, ey=92, rx=410, ry=104, sd=airshipSide(seed) ? 1 : -1;
+      c.strokeStyle='rgba(24,12,34,0.7)'; c.lineWidth=2;
+      for(i=-5;i<=5;i++){ x=ex+i*72; h=ey+ry*Math.sqrt(Math.max(0,1-Math.pow(i*72/rx,2))); c.beginPath(); c.moveTo(x,h-4); c.lineTo(ex+i*76,372); c.stroke(); }
+      c.fillStyle='#3a1430';                                               /* gouvernes, côté poupe */
+      c.beginPath(); c.moveTo(ex+sd*(rx-70),ey-40); c.lineTo(ex+sd*(rx+52),ey-92); c.lineTo(ex+sd*(rx+44),ey+92); c.lineTo(ex+sd*(rx-70),ey+40); c.closePath(); c.fill();
+      c.save(); c.beginPath(); c.ellipse(ex,ey,rx,ry,0,0,Math.PI*2); c.clip();
+      gr=c.createLinearGradient(0,ey-ry,0,ey+ry); gr.addColorStop(0,'#6a2444'); gr.addColorStop(0.5,'#4a1838'); gr.addColorStop(1,'#1e0c22');
+      c.fillStyle=gr; c.fillRect(ex-rx,ey-ry,rx*2,ry*2);
+      c.fillStyle='rgba(212,160,70,0.13)'; [-0.62,-0.06,0.5].forEach(function(q){ c.beginPath(); c.ellipse(ex,ey+ry*(q+0.06),rx*1.02,ry*0.12,0,0,Math.PI*2); c.fill(); });
+      c.strokeStyle='rgba(16,6,20,0.5)'; c.lineWidth=2;
+      for(i=1;i<6;i++){ c.beginPath(); c.ellipse(ex,ey,rx*i/6,ry,0,0,Math.PI*2); c.stroke(); }
+      c.restore();
+      /* le boulon du Baron et son haut-de-forme */
+      c.fillStyle='rgba(222,172,84,0.42)'; c.beginPath(); for(i=0;i<6;i++) c.lineTo(ex+Math.cos(i*Math.PI/3)*40, ey+8+Math.sin(i*Math.PI/3)*40); c.closePath(); c.fill();
+      c.fillStyle='#3a1430'; c.beginPath(); c.arc(ex,ey+8,17,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(222,172,84,0.42)'; c.fillRect(ex-34,ey-38,68,7); c.fillRect(ex-20,ey-70,40,33);
     } else {
       gr=c.createLinearGradient(0,0,0,H);
       gr.addColorStop(0,'#2b0b3a'); gr.addColorStop(0.45,'#b02a3a'); gr.addColorStop(0.75,'#ff9a3c'); gr.addColorStop(1,'#ffd27a');
@@ -1409,11 +1692,13 @@
     sky:{name:'CITÉ CÉLESTE', ico:'☁️', desc:'Îles flottantes et ponts de nuages, rien en dessous. Le vent y souffle plus fort.', gen:genSky, waterStart:504, windMul:1.35, rise:'☁️ Les nuages montent !'},
     canyon:{name:'LE CANYON', ico:'🏞️', desc:'Deux mesas de grès rayées de roche dure, un pont de planches et un canyon profond. Corniches pour remonter.', gen:genCanyon, waterStart:494},
     cave:{name:'GROTTE DE CRISTAL', ico:'💎', desc:'Caverne fermée : plafond bas, stalactites, géode flottante et deux portails. Pas de vent.', gen:genCave, waterStart:500, indoor:true},
-    reef:{name:'LE RÉCIF', ico:'🐠', desc:'Le fond de la mer : coraux, arche de roche et une épave. Sous l’eau, gravité réduite.', gen:genReef, waterStart:500, grav:0.75, windMul:0.6, rise:'🦑 Les abysses montent !'}
+    reef:{name:'LE RÉCIF', ico:'🐠', desc:'Le fond de la mer : coraux, arche de roche et une épave. Sous l’eau, gravité réduite.', gen:genReef, waterStart:500, grav:0.75, windMul:0.6, rise:'🦑 Les abysses montent !'},
+    fort:{name:'LA FORTERESSE', ico:'🏰', desc:'Un donjon, deux remparts, des douves à pont-levis et des tranchées. À prendre d’assaut… ou à tenir.', gen:genFort, waterStart:492},
+    airship:{name:'LE DIRIGEABLE', ico:'🎈', desc:'Le vaisseau du Baron au-dessus de l’orage : proue, cale, vigie et dunette. Percer la coque, c’est la chute.', gen:genAirship, waterStart:512, windMul:1.25, rise:'⛈️ L’orage monte !'}
   };
 
   CG.botsMaps={
-    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert','factory','jungle','sky','canyon','cave','reef'],
+    MAPS:MAPS, ORDER:['shibuya','prison','docks','ice','volcano','moon','desert','factory','jungle','sky','canyon','cave','reef','fort','airship'],
     LEAF:LEAF,
     EMPTY:EMPTY, DIRT:DIRT, STONE:STONE,
     generate:function(key, n, seed){ var r=MAPS[key].gen(n, rng(seed)); r.cands=lastCands; return r; },
