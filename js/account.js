@@ -4,6 +4,7 @@
    - CG.account.record(jeu, score, gagné) en fin de partie (ignoré si non connecté)
    - « top record » du meilleur compte affiché dans le menu de chaque jeu
    - le pseudo est pré-rempli dans tous les jeux
+   - progression des défis Battle Bots gardée avec le compte (getData / setData)
    - amis : demande par pseudo de connexion, acceptation, comparaison des stats,
      et invitation d'un ami dans sa salle (il reçoit une notification ici,
      vérifiée toutes les 20 s tant que le site est ouvert) */
@@ -45,10 +46,18 @@
     var was=!!session;
     session=s;
     try{ if(s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); }catch(e){}
-    refreshUI();
+    refreshUI(); tellUser();
     /* connexion / déconnexion : boutons d'invitation et notifications */
     if(was!==!!s && typeof startPolling==='function'){ startPolling(); refreshInviteButtons(); }
   }
+  /* les jeux qui gardent une progression par compte sont prévenus quand le joueur change */
+  var userFns=[], toldUser='';
+  function tellUser(){
+    var id=session ? session.id : '';
+    if(id===toldUser) return;
+    toldUser=id; userFns.forEach(function(f){ f(id); });
+  }
+  function onUser(f){ userFns.push(f); f(toldUser=session ? session.id : ''); }
   function fromAuth(res, profile){
     return {
       access_token:res.access_token, refresh_token:res.refresh_token,
@@ -88,6 +97,12 @@
   function authed(path, opts){
     return token().then(function(t){ opts=opts||{}; opts.token=t; return request(path, opts); });
   }
+
+  /* ---------- petites données gardées avec le compte ----------
+     Rangées dans les « user_metadata » du compte Supabase (rien à créer dans la base) :
+     seul le joueur peut les lire et les écrire. À garder courtes, elles voyagent avec sa session. */
+  function getData(key){ return authed('/auth/v1/user').then(function(u){ return ((u && u.user_metadata)||{})[key]||null; }); }
+  function setData(key, val){ var d={}; d[key]=val; return authed('/auth/v1/user', {method:'PUT', body:{data:d}}); }
 
   /* ---------- compte ---------- */
   function cleanUser(u){ return String(u||'').trim().toLowerCase(); }
@@ -330,7 +345,7 @@
         .catch(function(e){ alert(frenchError(e)); });
     });
     $('accountDeleteBtn').addEventListener('click',function(){
-      if(!confirm('Supprimer définitivement ton compte et toutes tes statistiques ?')) return;
+      if(!confirm('Supprimer définitivement ton compte, toutes tes statistiques et ta progression ?')) return;
       authed('/rest/v1/rpc/delete_my_account',{method:'POST', body:{}})
         .then(function(){ logout(); setMode('login'); CG.closeModal('accountModal'); recordsAll=null; currentRecord(); })
         .catch(function(e){ alert(frenchError(e)); });
@@ -396,11 +411,18 @@
     var c=loadJSON(CNT_KEY, {}); c[counter]=(c[counter]||0)+1; saveJSON(CNT_KEY, c);
     if(c[counter]>=n) achieve(key);
   }
-  /* les succès gagnés hors connexion partent sur le compte dès qu'on se connecte */
+  /* à la connexion : on récupère les succès du compte (gagnés sur un autre appareil),
+     et ceux gagnés ici hors connexion partent sur le compte */
   function syncAch(){
     if(!session) return;
-    Object.keys(unlocked()).forEach(function(k){
-      authed('/rest/v1/rpc/unlock_achievement',{method:'POST', body:{p_key:k}}).catch(function(){});
+    request('/rest/v1/achievements?user_id=eq.'+session.id+'&select=key').then(function(rows){
+      var u=unlocked(), have={}; (rows||[]).forEach(function(r){ have[r.key]=1; if(!u[r.key]) u[r.key]=Date.now(); });
+      saveJSON(ACH_KEY, u); renderAch();
+      return have;
+    }).catch(function(){ return {}; }).then(function(have){
+      Object.keys(unlocked()).forEach(function(k){
+        if(!have[k]) authed('/rest/v1/rpc/unlock_achievement',{method:'POST', body:{p_key:k}}).catch(function(){});
+      });
     });
   }
   var achQueue=[], achShowing=false;
@@ -734,6 +756,7 @@
     recordEstimate:recordEstimate,
     bestEstimates:bestEstimates,
     isLoggedIn:function(){ return !!session; },
+    onUser:onUser, getData:getData, setData:setData,
     /* raccourci pour les jeux à classement : score du joueur et victoire (ex-aequo compris) */
     recordRanked:function(game, scores, seats, mySeat){
       if(seats.indexOf(mySeat)===-1) return;

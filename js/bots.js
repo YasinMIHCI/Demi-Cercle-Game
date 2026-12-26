@@ -144,17 +144,113 @@
     star:'⭐ Étoile', antenna:'📡 Antenne', wings:'🪽 Ailes', skull:'💀 Crâne', flames:'🔥 Flammes',
     santa:'🎅 Bonnet de Noël', tophat:'🎩 Haut-de-forme', propeller:'🚁 Hélice', viking:'🪓 Casque viking', bolt:'⚡ Éclair', orbit:'🪐 Satellite'};
   var ACC_ORDER=['none','crown','horns','cap','flag','halo','santa','star','antenna','wings','skull','flames','tophat','propeller','viking','bolt','orbit'];
-  /* Progression (gardée dans le navigateur) : de l'XP à chaque combat, des niveaux qui
+  /* Progression (gardée sur le compte si on est connecté, sinon dans le navigateur) : de l'XP à chaque combat, des niveaux qui
      débloquent de NOUVELLES couleurs et de nouveaux accessoires (rien d'existant n'est verrouillé). */
   var UNLOCK={star:2, '#d4af37':3, antenna:3, '#5a2ca0':4, wings:4, '#00a86b':5, skull:5, flames:6,
     '#b87333':7, tophat:7, '#40e0d0':8, propeller:8, '#ff1f8e':9, viking:9, '#1a1a2e':10, bolt:10, orbit:12};
   var PROG_KEY='bots_prog_v1';
-  function loadProg(){
-    try{ var o=JSON.parse(localStorage.getItem(PROG_KEY)||'null'); if(o && typeof o.xp==='number') return o; }catch(e){}
-    return {xp:0, tanks:{}};
+  /* Une progression par compte. Chaque navigateur en garde une copie (on peut jouer hors
+     connexion) et la fusionne avec celle du compte : étoiles et scènes vues, on garde le
+     meilleur ; XP et stats, on ajoute seulement ce qui a été gagné ici depuis la dernière
+     synchronisation (progBase). Sans compte : la copie « invité », versée au premier compte
+     qui se connecte sur l'appareil. */
+  var progUser='', progBase=null, progSent=null, progState='local';
+  function progNum(v){ v=Math.floor(+v); return v>0 ? Math.min(v, 1e9) : 0; }
+  function cleanProg(o){
+    var p={xp:0, tanks:{}, chal:{}, cine:{}}, ok=/^[a-z0-9]{1,14}$/;
+    if(!o || typeof o!=='object') return p;
+    p.xp=progNum(o.xp);
+    Object.keys(o.tanks||{}).sort().forEach(function(k){
+      var s=o.tanks[k]||{}; if(ok.test(k)) p.tanks[k]={played:progNum(s.played), wins:progNum(s.wins), dmg:progNum(s.dmg), kills:progNum(s.kills)};
+    });
+    Object.keys(o.chal||{}).sort().forEach(function(k){ var n=Math.min(3, progNum(o.chal[k])); if(ok.test(k) && n) p.chal[k]=n; });
+    Object.keys(o.cine||{}).sort().forEach(function(k){ if(ok.test(k) && o.cine[k]) p.cine[k]=1; });
+    return p;
   }
-  function saveProg(){ try{ localStorage.setItem(PROG_KEY, JSON.stringify(prog)); }catch(e){} }
-  var prog=loadProg();
+  function sameProg(a, b){ return JSON.stringify(cleanProg(a))===JSON.stringify(cleanProg(b)); }
+  function mergeProg(a, b, base){
+    a=cleanProg(a); b=cleanProg(b); base=cleanProg(base);
+    a.xp+=Math.max(0, b.xp-base.xp);
+    Object.keys(b.tanks).forEach(function(k){
+      var t=a.tanks[k]||(a.tanks[k]={played:0, wins:0, dmg:0, kills:0}), o=base.tanks[k]||{};
+      Object.keys(t).forEach(function(f){ t[f]+=Math.max(0, b.tanks[k][f]-(o[f]||0)); });
+    });
+    Object.keys(b.chal).forEach(function(k){ a.chal[k]=Math.max(a.chal[k]||0, b.chal[k]); });
+    Object.keys(b.cine).forEach(function(k){ a.cine[k]=1; });
+    return cleanProg(a);
+  }
+  /* version courte pour le compte (r : numéro de l'envoi) */
+  function packProg(p, r){
+    var t={}; p=cleanProg(p);
+    Object.keys(p.tanks).forEach(function(k){ var s=p.tanks[k]; t[k]=[s.played, s.wins, s.dmg, s.kills]; });
+    return {v:1, r:r, xp:p.xp, t:t, c:p.chal, s:Object.keys(p.cine).join(' ')};
+  }
+  function unpackProg(d){
+    var o={xp:d && d.xp, tanks:{}, chal:d && d.c, cine:{}};
+    if(d){
+      Object.keys(d.t||{}).forEach(function(k){ var a=d.t[k]||[]; o.tanks[k]={played:a[0], wins:a[1], dmg:a[2], kills:a[3]}; });
+      String(d.s||'').split(' ').forEach(function(k){ if(k) o.cine[k]=1; });
+    }
+    return cleanProg(o);
+  }
+  function readProg(user){
+    try{ return JSON.parse(localStorage.getItem(PROG_KEY+(user ? ':'+user : ''))||'null'); }catch(e){ return null; }
+  }
+  function storeProg(){
+    var o=cleanProg(prog); if(progUser){ o.base=progBase; o.sent=progSent; }
+    try{ localStorage.setItem(PROG_KEY+(progUser ? ':'+progUser : ''), JSON.stringify(o)); return true; }catch(e){ return false; }
+  }
+  function saveProg(){ storeProg(); if(progUser){ setProgState('wait'); clearTimeout(syncTimer); syncTimer=setTimeout(syncProg, 300); } }
+  var prog=cleanProg(readProg());
+  /* le joueur se connecte, se déconnecte ou change de compte */
+  function progSwitch(user){
+    var o=readProg(user), guest;
+    progUser=user; prog=cleanProg(o); progBase=(o && o.base)||null; progSent=(o && o.sent)||null;
+    if(user && !sameProg(guest=readProg(''), null)){
+      prog=mergeProg(prog, guest, null);
+      if(storeProg()) try{ localStorage.removeItem(PROG_KEY); }catch(e){}
+    }
+    setProgState(user ? 'wait' : 'local'); progShown(); syncProg();
+  }
+  var syncTimer=null, syncBusy=false, syncAgain=false, syncAt=0;
+  function syncProg(){
+    clearTimeout(syncTimer);
+    if(!progUser) return;
+    if(syncBusy){ syncAgain=true; return; }
+    var user=progUser; syncBusy=true;
+    CG.account.getData('bots').then(function(d){
+      if(progUser!==user) return;
+      /* l'envoi précédent était bien arrivé, seule la réponse s'était perdue */
+      if(progSent && d && d.r===progSent.r) progBase=progSent.p;
+      var cloud=unpackProg(d), all=mergeProg(cloud, prog, progBase), seen=!sameProg(all, prog);
+      prog=all; progBase=cloud; progSent=null;
+      if(seen) progShown();
+      if(sameProg(all, cloud)){ storeProg(); return; }
+      var sent=progSent={r:Math.random().toString(36).slice(2,10), p:cleanProg(all)};
+      storeProg();
+      return CG.account.setData('bots', packProg(sent.p, sent.r)).then(function(){
+        if(progUser===user && progSent===sent){ progBase=sent.p; progSent=null; storeProg(); }
+      });
+    }).then(function(){ if(progUser===user){ syncAt=Date.now(); setProgState('ok'); } }, function(){
+      if(progUser===user){ setProgState('err'); clearTimeout(syncTimer); syncTimer=setTimeout(syncProg, 30000); }
+    }).then(function(){
+      syncBusy=false;
+      if(syncAgain || progUser!==user){ syncAgain=false; syncProg(); }
+    });
+  }
+  /* de retour sur le jeu après un moment : on a peut-être joué sur un autre appareil */
+  function syncStale(){ if(progUser && !document.hidden && /^#bots/.test(location.hash) && Date.now()-syncAt>30000) syncProg(); }
+  window.addEventListener('hashchange', syncStale);
+  document.addEventListener('visibilitychange', syncStale);
+  window.addEventListener('online', function(){ if(progState==='err') syncProg(); });
+  function progShown(){ chapSel=0; renderChallenges(); if(bs.phase==='lobby' && bs.players.length) renderProgress(); }
+  function setProgState(s){
+    progState=s;
+    var el=$('botsProgWhere'); if(!el) return;
+    el.innerHTML = s==='local' ? '💾 Progression gardée sur cet appareil. <button type="button" class="bots-prog-login">Connecte-toi</button> pour la retrouver partout.' :
+      s==='err' ? '⚠️ Compte injoignable : ta progression est gardée ici et sera envoyée dès que possible.' :
+      s==='ok' ? '☁️ Progression gardée sur ton compte.' : '☁️ Synchronisation avec ton compte…';
+  }
   function levelOf(xp){ return Math.floor(Math.sqrt(xp/60))+1; }
   function xpFor(lvl){ return 60*(lvl-1)*(lvl-1); }
   function unlocked(key){ return !UNLOCK[key] || levelOf(prog.xp)>=UNLOCK[key]; }
@@ -2200,7 +2296,9 @@
     var b=e.target.closest ? e.target.closest('.bots-chal-card') : null; if(!b || b.disabled) return;
     sfxValidate(); startChallenge(b.getAttribute('data-chal'));
   });
-  renderChallenges();
+  $('botsProgWhere').addEventListener('click', function(e){ if(e.target.tagName==='BUTTON') $('accountBtn').click(); });
+  renderChallenges(); setProgState('local');
+  if(CG.account && CG.account.onUser) CG.account.onUser(progSwitch);
   /* ===================== SURVIE : VAGUES DE BOTS ===================== */
   /* types de bots débloqués au fil des vagues */
   var AI_TYPES=['viper','ranger','titan','frelon','bousier','spectre','mortier','drone','phantom'];
@@ -6544,7 +6642,7 @@
     _startMatch:function(){ hostStartMatch(); },
     _solo:function(mode, nb, map, tank){ cleanupOnline(); botsNetRole='host'; botsMySeat=0; bs.mode=mode; bs.chal=null; bs.timer=45; bs.phase='lobby'; bs.bots=nb||1; bs.map=map||'random';
       bs.players=[{name:'Toi', tank:tank||'ranger', team:0, paint:mySkin.paint, acc:mySkin.acc, weapon:mySkin.weapon}]; bs.connected=[true]; bs.clientIds=['solo']; hostStartMatch(); },
-    _simulate: simulateTurn, _drop: dropTank, _carve: carve, _chal:{start:function(id){ startChallenge(id, true); }, list:CHALLENGES}, _cine:{play:function(k, done){ playCine(k, done); }, state:function(){ return cine; }, skip:function(){ cineSkip(true); }}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _traj: trajectoryPoints, _PROJ: PROJ, _wind:function(){ return rollWind(); }, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
+    _simulate: simulateTurn, _drop: dropTank, _carve: carve, _chal:{start:function(id){ startChallenge(id, true); }, list:CHALLENGES}, _cine:{play:function(k, done){ playCine(k, done); }, state:function(){ return cine; }, skip:function(){ cineSkip(true); }}, _rewatch:{start:function(){ startRewatch(); }, end:function(){ endRewatch(); }, last:function(){ return lastTurn; }}, _prog:function(){ return prog; }, _saveProg:saveProg, _traj: trajectoryPoints, _PROJ: PROJ, _wind:function(){ return rollWind(); }, _drawProj: drawProj, _ai:{choose:function(m,t){ return aiChooseAction(m,t); }, spawn:function(){ hostSpawnWave(); }}, _drawTank: drawTank, _view: function(){ return view; }, _host: function(){ return bs; }
   };
   /* réactions et petits messages dans le lobby (common.js) */
   CG.lobbyChat(net, $('botsPlayerList'), 'botsName');

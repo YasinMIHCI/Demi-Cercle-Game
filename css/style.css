@@ -1528,6 +1528,8 @@ html.cine-on, html.cine-on body{overflow:hidden;}
 .bots-chap-tabs .btn{flex:1 1 40%;margin:0;}
 .bots-chap-tabs small{opacity:.8;margin-left:4px;white-space:nowrap;}
 .bots-chap-text{margin:0 0 4px;}
+.bots-prog-where{margin:-6px 0 8px;}
+.bots-prog-login{background:none;border:0;padding:4px 0;margin:-4px 0;font:inherit;color:var(--yellow,#FFE600);text-decoration:underline;cursor:pointer;}
 @media (max-width:1000px) and (orientation:landscape){ .bots-goal{font-size:.72rem;padding:2px 7px 3px;left:2px;top:2px;} }
 @media (max-width:700px) and (orientation:portrait){ .bots-goal{position:static;max-width:none;border-radius:0;background:#111;font-size:.85rem;} }
 .bots-chal-go{margin:4px 0 14px;}

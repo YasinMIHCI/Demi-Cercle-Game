@@ -266,6 +266,13 @@ le **top record** : meilleur score d'une partie (Soirée, Crous ou Prison, Class
 écrit ça, Demi-Cercle) ou plus grand nombre de victoires (Battle Bots, Caméléon, Imposteur,
 Loup). Sans compte, tout fonctionne comme avant.
 
+La **progression de Battle Bots** (étoiles de la campagne, cinématiques vues, XP, stats par
+tank) est liée au compte : on la retrouve sur n'importe quel appareil en se connectant. Elle
+est rangée dans les `user_metadata` du compte Supabase, donc **rien à ajouter dans la base**.
+Chaque appareil en garde une copie pour jouer hors connexion, puis fusionne : meilleures
+étoiles gardées, XP gagnée de chaque côté additionnée. Sans compte, elle reste sur l'appareil
+et rejoint le premier compte qui s'y connecte. Les succès du compte sont aussi récupérés.
+
 Les comptes sont stockés sur [Supabase](https://supabase.com) (offre gratuite) :
 - `supabase/schema.sql` crée les tables, les droits et les fonctions : à coller une fois dans
   le **SQL Editor** du projet puis **Run** (le relancer ne casse rien) ;
