@@ -127,6 +127,8 @@
   /* niveau de l'eau au départ : celui de la carte, sauf si le défi en fixe un autre */
   function waterOf(mapKey, ch){ return ch && ch.water || MAPS[mapKey].waterStart; }
   function chalById(id){ return CHALLENGES.filter(function(c){ return c.id===id; })[0]; }
+  /* force du vent de la carte (0 : jamais de vent) */
+  function windOf(mapKey){ var m=MAPS[mapKey]; return (mapKey==='prison' || mapKey==='moon' || m.indoor) ? 0 : (m.windMul||1); }
   /* bots possibles : le 1 VS 1 n'a que 2 places, les autres modes 6 tanks en tout */
   function maxBots(){
     if(BOT_MODES.indexOf(bs.mode)===-1) return 0;
@@ -460,6 +462,16 @@
          desc:'Orbe lent qui traverse le terrain sans le toucher et n’explose que sur un tank, ou au bout de 2,4 s (24 dégâts).'},
     surv:{key:'dash', name:'Ruée spectrale', ico:'👻', cd:5, aim:true,
           desc:'Le Phantom fonce en ligne droite jusqu’à 500 px en traversant murs, tanks et obus. Il est intangible et immortel pendant tout le tour. Chaque ennemi traversé est maudit : il perd 6 PV au début de chacun des 5 tours suivants.'}
+  };
+  /* fiche du lobby : version courte des compétences les plus longues à expliquer (le texte complet
+     reste affiché en combat, sous les actions) */
+  var SHORT_DESC={
+    boost:'Saut surpuissant, dégâts subis réduits de moitié ce tour. L’atterrissage fait une onde de choc : jusqu’à 20 dégâts autour de toi.',
+    bunker:'Bulle d’énergie pendant ce tour : les obus ennemis explosent contre la paroi, les tiens sortent. Tes alliés à l’intérieur sont à l’abri.',
+    plasma:'3 traits tirés tout droit, sans gravité ni vent (11 dégâts chacun). Courte portée : 420 px.',
+    orb:'Orbe lent qui traverse le terrain et n’explose que sur un tank, ou au bout de 2,4 s.',
+    fly:'Décolle dans la direction visée (420 px au plus) et reste en l’air aussi longtemps que tu veux. Le moindre dégât le fait tomber.',
+    dash:'Fonce jusqu’à 500 px à travers murs, tanks et obus, intouchable pendant ce tour. Chaque ennemi traversé perd 6 PV par tour pendant 5 tours.'
   };
   var TANK_ORDER=['titan','ranger','viper','bousier','frelon','mortier','spectre','drone','phantom'];
   var CUP_DROP=15;                     /* un coup d'au moins 15 PV fait lâcher la Coupe */
@@ -1985,7 +1997,7 @@
     /* vent : change à chaque tour (pas dans la Prison, fermée, ni sur la Lune, sans air) */
     var wnd=rollWind();
     if(m.mevent==='storm'){ if(Math.abs(wnd)<0.6) wnd=(wnd<0?-1:1)*(0.6+Math.random()*0.5); wnd*=1.6; }
-    m.wind = (m.turn<2 || m.map==='prison' || m.map==='moon' || MAPS[m.map].indoor) ? 0 : clamp(Math.round(wnd*(MAPS[m.map].windMul||1)*10)/10, -2.4, 2.4);
+    m.wind = (m.turn<2 || !windOf(m.map)) ? 0 : clamp(Math.round(wnd*windOf(m.map)*10)/10, -2.4, 2.4);
     /* caisses : elles retombent si le sol a été creusé ; parfois une nouvelle tombe du ciel */
     m.crates=(m.crates||[]).filter(function(c){ settleCrate(m, c); return c.y<m.waterY-4; });
     m.mines=(m.mines||[]).filter(function(mn){ return mn.y<m.waterY-2; });
@@ -4008,46 +4020,129 @@
     }
     return TEAM_COLORS[team||0];
   }
+  /* ----- écrans de sélection (tank, carte) -----
+     En haut, une grande fiche (image + infos) ; dessous, la grille de tuiles. La fiche montre le
+     choix en cours, ou la tuile survolée (souris, clavier) sans la choisir. Toutes les fiches sont
+     empilées dans la même case : sa hauteur ne change jamais, les tuiles ne bougent pas sous le doigt. */
+  var peek={tank:null, map:null};
+  function pickTile(kind, key, cls, html, label, pick){
+    var b=document.createElement('button'); b.type='button';
+    b.className='bots-tile '+cls; b.setAttribute('data-'+kind, key); b.setAttribute('aria-label', label);
+    b.innerHTML='<span class="bots-tile-in">'+html+'</span>';
+    var show=kind==='tank' ? showTankSheet : showMapSheet;
+    function look(k){ if(peek[kind]!==k){ peek[kind]=k; show(); } }
+    b.addEventListener('click', function(){ pick(key); });
+    b.addEventListener('pointerenter', function(e){ if(e.pointerType==='mouse') look(key); });
+    b.addEventListener('pointerleave', function(e){ if(e.pointerType==='mouse') look(null); });
+    b.addEventListener('focus', function(){ if(b.matches(':focus-visible')) look(key); });
+    b.addEventListener('blur', function(){ look(null); });
+    return b;
+  }
+  function sheetStat(label, v, n){
+    v=Math.round(clamp(v,0,1)*100);
+    return '<div class="bots-stat"><span>'+label+(n ? ' <b>'+n+'</b>' : '')+'</span><div class="bots-stat-bar" role="img" aria-label="'+label+' : '+v+' %"><i style="width:'+v+'%"></i></div></div>';
+  }
+  /* affiche la fiche voulue ; renvoie true si elle vient de changer */
+  function showSheet(kind, key, chosen, tag){
+    var box=$(kind==='tank' ? 'botsTankInfos' : 'botsMapInfos'), was=box.getAttribute('data-on');
+    Array.prototype.forEach.call(box.children, function(el){ el.classList.toggle('on', el.getAttribute('data-key')===key); });
+    box.setAttribute('data-on', key);
+    var t=$(kind==='tank' ? 'botsTankTag' : 'botsMapTag');
+    t.firstChild.textContent = key===chosen ? tag : 'Aperçu';
+    t.classList.toggle('peek', key!==chosen);
+    Array.prototype.forEach.call($(kind==='tank' ? 'botsTankGrid' : 'botsMapGrid').children, function(b){
+      var k=b.getAttribute('data-'+kind);
+      b.classList.toggle('selected', k===chosen); b.classList.toggle('peek', k===key && key!==chosen);
+      b.setAttribute('aria-pressed', k===chosen ? 'true' : 'false');
+    });
+    return was!==key;
+  }
+
+  function myPaint(){ var me=bs.players[botsMySeat]; return (me && bs.mode==='2v2') ? TEAM_COLORS[me.team||0] : mySkin.paint; }
   function renderTankCards(){
-    var me=bs.players[botsMySeat];
     var grid=$('botsTankGrid');
     if(grid.childElementCount!==TANK_ORDER.length){
-      grid.innerHTML='';
+      grid.innerHTML=''; $('botsTankInfos').innerHTML='';
       TANK_ORDER.forEach(function(key){
-        var s=TANKS[key];
-        var card=document.createElement('div');
-        card.className='bots-tank-card';
-        card.setAttribute('data-tank',key);
-        card.innerHTML='<canvas width="160" height="78"></canvas>'+
-          '<div class="bots-tank-role">'+s.role+'</div><h4>'+s.name+'</h4>'+
-          stat('PV', s.stats.hp, s.hp)+stat('Mobilité', s.stats.speed)+stat('Puissance', s.stats.power)+
-          '<div class="bots-skill">'+s.atk.ico+' <b>'+s.atk.name+'</b> ('+plural(s.atk.cd)+', '+DMG_TXT[s.atk.key]+') — '+s.atk.desc+'</div>'+
-          '<div class="bots-skill">'+s.surv.ico+' <b>'+s.surv.name+'</b> ('+plural(s.surv.cd)+') — '+s.surv.desc+'</div>';
-        card.addEventListener('click',function(){
+        var s=TANKS[key], info=document.createElement('div');
+        info.className='bots-sheet-info'; info.setAttribute('data-key', key);
+        info.innerHTML='<h4>'+s.name+' <small>'+s.role+'</small></h4>'+
+          '<div class="bots-stats">'+sheetStat('PV', s.stats.hp, s.hp)+sheetStat('Mobilité', s.stats.speed)+sheetStat('Puissance', s.stats.power)+'</div>'+
+          skill(s.atk)+skill(s.surv);
+        $('botsTankInfos').appendChild(info);
+        grid.appendChild(pickTile('tank', key, 'bots-tank-card', '<canvas width="200" height="124"></canvas><b>'+s.name+'</b>', s.name+', '+s.role, function(k){
           sfxToggle();
-          if(botsNetRole==='host'){ bs.players[0].tank=key; hostBroadcastLobby(); }
-          else net.send({type:'pick_tank', tank:key});
-        });
-        grid.appendChild(card);
+          if(botsNetRole==='host'){ bs.players[0].tank=k; hostBroadcastLobby(); }
+          else net.send({type:'pick_tank', tank:k});
+        }));
       });
     }
-    var paint=(me && bs.mode==='2v2') ? TEAM_COLORS[me.team||0] : mySkin.paint;
-    var sig=paint+'|'+mySkin.acc;
+    var tall=mySkin.acc!=='none', sig=myPaint()+'|'+mySkin.acc;
     if(grid.getAttribute('data-sig')!==sig){
       grid.setAttribute('data-sig', sig);
-      Array.prototype.forEach.call(grid.querySelectorAll('.bots-tank-card'), function(card){
-        var cv=card.querySelector('canvas'), c=cv.getContext('2d');
-        c.clearRect(0,0,cv.width,cv.height);
-        drawTank(c, {type:card.getAttribute('data-tank'), x:76, y:54, aim:Math.PI/6, alive:true, acc:mySkin.acc}, paint, 2.1);
+      Array.prototype.forEach.call(grid.children, function(b){
+        var cv=b.querySelector('canvas');
+        cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+        /* un accessoire dépasse au-dessus du tank : on recule un peu */
+        drawSticker(cv, b.getAttribute('data-tank'), {x:92, y:tall ? 87 : 80, k:tall ? 2.4 : 2.95, ink:2, rim:2, aim:Math.PI/6});
       });
     }
-    var cards=grid.querySelectorAll('.bots-tank-card');
-    for(var i=0;i<cards.length;i++) cards[i].classList.toggle('selected', !!me && cards[i].getAttribute('data-tank')===me.tank);
-    function plural(n){ return 'recharge '+n+' tour'+(n>1?'s':''); }
-    function stat(label, v, n){
-      return '<div class="bots-stat"><span>'+label+(n?' '+n:'')+'</span><div class="bots-stat-bar"><i style="width:'+Math.round(v*100)+'%"></i></div></div>';
+    showTankSheet();
+    function skill(a){
+      return '<div class="bots-skill"><span class="ico">'+a.ico+'</span><div><div class="bots-skill-head"><b>'+a.name+'</b> <small class="dmg">'+DMG_TXT[a.key]+'</small> <small>recharge '+a.cd+' tour'+(a.cd>1?'s':'')+'</small></div><p>'+(SHORT_DESC[a.key]||a.desc)+'</p></div></div>';
     }
   }
+  function showTankSheet(){
+    var me=bs.players[botsMySeat], mine=me ? me.tank : 'ranger', key=peek.tank||mine;
+    if(showSheet('tank', key, mine, 'Ton tank')) tankStage.t0=performance.now();
+    tankStage.type=key; tankStage.draw();
+  }
+  /* Tank découpé façon autocollant : on le dessine à part, puis on étale sa silhouette tout
+     autour (liseré blanc, puis trait noir) avant de le poser dessus. o : x, y, k (échelle), aim,
+     ink et rim (épaisseur du trait et du liseré), en pixels du canvas. */
+  var stickA=document.createElement('canvas'), stickB=document.createElement('canvas');
+  function drawSticker(cv, type, o){
+    var c=cv.getContext('2d'), w=Math.ceil(64*o.k), h=Math.ceil(56*o.k), ox=w/2, oy=h*0.66;
+    [stickA, stickB].forEach(function(q){ if(q.width!==w || q.height!==h){ q.width=w; q.height=h; } });
+    var a=stickA.getContext('2d'), b=stickB.getContext('2d');
+    a.clearRect(0,0,w,h);
+    drawTank(a, {type:type, seat:0, x:ox, y:oy, aim:o.aim, alive:true, acc:mySkin.acc}, myPaint(), o.k);
+    function ring(col, r){
+      if(!r) return;
+      b.globalCompositeOperation='source-over'; b.clearRect(0,0,w,h); b.drawImage(stickA,0,0);
+      b.globalCompositeOperation='source-in'; b.fillStyle=col; b.fillRect(0,0,w,h);
+      for(var i=0;i<10;i++) c.drawImage(stickB, o.x-ox+Math.cos(i*Math.PI/5)*r, o.y-oy+Math.sin(i*Math.PI/5)*r);
+    }
+    ring('#fff', o.rim && o.ink+o.rim); ring('#000', o.ink);
+    c.drawImage(stickA, o.x-ox, o.y-oy);
+  }
+  /* la grande image du tank : elle vit (rotors, canon, flottement) tant qu'on la voit à l'écran */
+  var tankStage=(function(){
+    var cv=$('botsTankStage'), raf=0, last=0, seen=false;
+    var calm=window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
+    var st={type:'ranger', t0:0, calm:function(){ return calm.matches; }, draw:function(){ paint(performance.now()); }};
+    function paint(now){
+      var r=cv.getBoundingClientRect(), d=Math.min(2, window.devicePixelRatio||1), w=Math.round(r.width*d), h=Math.round(r.height*d);
+      if(!w || !h) return;
+      if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
+      var c=cv.getContext('2d'); c.clearRect(0,0,w,h);
+      var s=TANKS[st.type], tall=mySkin.acc!=='none', k=Math.min(w/66, h/(tall ? 53 : 47))*Math.pow(30/s.w, 0.55), inn=calm.matches || !seen ? 1 : clamp((now-st.t0)/260,0,1);
+      var x=w*0.46-(1-ease(inn))*w*0.3, y=h*(tall ? 0.7 : 0.62), sw=s.w*k*0.62;
+      c.fillStyle='rgba(0,0,0,0.5)'; c.beginPath(); c.ellipse(x, y+s.h*k*0.62, sw, sw*0.13, 0, 0, Math.PI*2); c.fill();
+      drawSticker(cv, st.type, {x:x, y:y, k:k, ink:2.5*d, rim:3*d, aim:Math.PI/6+(calm.matches ? 0 : Math.sin(now/900)*0.09)});
+    }
+    function loop(now){
+      raf=0; if(!seen) return;
+      if(now-last>38){ last=now; paint(now); }
+      raf=requestAnimationFrame(loop);
+    }
+    if(window.ResizeObserver) new ResizeObserver(function(){ st.draw(); }).observe(cv);
+    if(window.IntersectionObserver && !calm.matches) new IntersectionObserver(function(es){
+      seen=es[es.length-1].isIntersecting;
+      if(seen && !raf) raf=requestAnimationFrame(loop);
+    }).observe(cv);
+    return st;
+  })();
   (function(){
     var btns=$('botsTeamPicker').querySelectorAll('button');
     for(var i=0;i<btns.length;i++){
@@ -4103,36 +4198,60 @@
     Array.prototype.forEach.call($('botsWeaponGrid').querySelectorAll('button'), function(b){ b.classList.toggle('selected', b.getAttribute('data-w')===mySkin.weapon); });
     $('botsPaintNote').hidden = bs.mode!=='2v2';
   }
-  /* Cartes : aperçu généré localement (graine fixe), choix par l'hôte. */
+  /* Cartes : aperçu généré localement (graine fixe), choix par l'hôte. Les invités voient son choix
+     et peuvent parcourir les fiches. */
+  var LIQUID={volcano:'Lave', factory:'Acide', sky:'Vide', reef:'Abysses', airship:'Orage'};
   function renderMapGrid(){
     var grid=$('botsMapGrid'), keys=CG.botsMaps.ORDER.concat(['random']);
     if(grid.childElementCount!==keys.length){
-      grid.innerHTML='';
+      grid.innerHTML=''; $('botsMapInfos').innerHTML='';
       keys.forEach(function(key){
-        var card=document.createElement('div');
-        card.className='bots-map-card';
-        card.setAttribute('data-map',key);
-        if(key==='random'){
-          card.innerHTML='<div class="bots-map-random">🎲</div><b>ALÉATOIRE</b><small>Une des cartes, au hasard.</small>';
-        } else {
-          var m=MAPS[key];
-          card.innerHTML='<canvas width="240" height="135"></canvas><b>'+m.ico+' '+m.name+'</b><small>'+m.desc+'</small>';
-          drawMapPreview(card.querySelector('canvas'), key);
-        }
-        card.addEventListener('click',function(){
-          if(botsNetRole!=='host' || bs.phase!=='lobby') return;
-          bs.map=key; sfxToggle(); hostBroadcastLobby();
+        var m=MAPS[key], rnd=!m, info=document.createElement('div');
+        info.className='bots-sheet-info'; info.setAttribute('data-key', key);
+        info.innerHTML= rnd ? '<h4>ALÉATOIRE <small>Surprise</small></h4><p>Une des '+(keys.length-1)+' cartes, tirée au sort au lancement du combat.</p>' :
+          '<h4>'+m.name+' <small>'+(m.indoor || key==='prison' ? 'Intérieur' : 'Plein air')+'</small></h4>'+
+          '<div class="bots-stats">'+sheetStat('Gravité', m.grav||1)+sheetStat('Vent', windOf(key)/1.35, windOf(key) ? '' : 'aucun')+sheetStat(LIQUID[key]||'Eau', (H-m.waterStart)/72)+'</div>'+
+          '<p>'+m.ico+' '+m.desc+'</p>';
+        $('botsMapInfos').appendChild(info);
+        /* sur la tuile, le nom court : VOLCAN, CÉLESTE, GROTTE… */
+        var short= rnd ? 'ALÉATOIRE' : m.name.replace(/^(LA |LES? |L’|CITÉ )/,'').replace(/ DE .*/,'');
+        var tile=pickTile('map', key, 'bots-map-card', (rnd ? '<span class="bots-map-random">🎲</span>' : '<canvas width="240" height="135"></canvas>')+'<b>'+short+'</b>', rnd ? 'Aléatoire' : m.name, function(k){
+          if(bs.phase!=='lobby') return;
+          if(botsNetRole!=='host'){ peek.map=k; showMapSheet(); return; }
+          bs.map=k; sfxToggle(); hostBroadcastLobby();
         });
-        grid.appendChild(card);
+        if(!rnd) tile.querySelector('canvas').getContext('2d').drawImage(mapArt(key),0,0,240,135);
+        grid.appendChild(tile);
       });
     }
-    var cards=grid.querySelectorAll('.bots-map-card');
-    for(var i=0;i<cards.length;i++){
-      cards[i].classList.toggle('selected', cards[i].getAttribute('data-map')===bs.map);
-      cards[i].classList.toggle('readonly', botsNetRole!=='host');
-    }
+    /* l'hôte vient de changer de carte : on la montre */
+    if(grid.getAttribute('data-choice')!==bs.map){ grid.setAttribute('data-choice', bs.map); if(botsNetRole!=='host') peek.map=null; }
+    grid.classList.toggle('readonly', botsNetRole!=='host');
+    showMapSheet();
   }
-  function drawMapPreview(cv, key){
+  function showMapSheet(){
+    var key=peek.map||bs.map;
+    if(!showSheet('map', key, bs.map, botsNetRole==='host' ? 'Carte choisie' : 'Choix de l’hôte')) return;
+    var cv=$('botsMapStage'), c=cv.getContext('2d');
+    if(MAPS[key]) c.drawImage(mapArt(key),0,0,cv.width,cv.height);
+    else {
+      /* aléatoire : les 15 cartes en mosaïque penchée, et le dé */
+      var n=5, cw=cv.width/n, ch=cw*9/16, sk=0.16;
+      c.fillStyle='#000'; c.fillRect(0,0,cv.width,cv.height);
+      c.save(); c.translate(cv.width/2, cv.height/2); c.transform(1,0,-sk,1,0,0); c.scale(1.22,1.22);
+      CG.botsMaps.ORDER.forEach(function(k,i){
+        c.drawImage(mapArt(k), (i%n-n/2)*cw+3, (Math.floor(i/n)-1.5)*(ch+4)+3, cw-5, ch-1);
+      });
+      c.restore();
+      c.fillStyle='rgba(10,0,4,0.5)'; c.fillRect(0,0,cv.width,cv.height);
+      c.font='130px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor='#000'; c.shadowBlur=30;
+      c.fillStyle='#fff'; c.fillText('🎲', cv.width*0.47, cv.height*0.54); c.shadowBlur=0;
+    }
+    if(cv.animate && !tankStage.calm()) cv.animate([{opacity:0.2, transform:'scale(1.06)'},{opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
+  }
+  var mapArts={};
+  function mapArt(key){
+    if(mapArts[key]) return mapArts[key];
     var big=document.createElement('canvas'); big.width=W; big.height=H;
     var bc=big.getContext('2d');
     CG.botsMaps.paintBackground(bc, key, 7);
@@ -4144,7 +4263,10 @@
     bc.drawImage(tc,0,0);
     var th=CG.botsMaps.theme(key), wy=MAPS[key].waterStart;
     bc.fillStyle=th.water; bc.fillRect(0,wy,W,H-wy);
-    cv.getContext('2d').drawImage(big,0,0,cv.width,cv.height);
+    /* on garde une copie réduite : c'est la plus grande taille affichée */
+    var art=mapArts[key]=document.createElement('canvas'); art.width=640; art.height=360;
+    art.getContext('2d').drawImage(big,0,0,640,360);
+    return art;
   }
   /* niveau, XP et stats du tank choisi */
   function renderProgress(){

@@ -531,22 +531,71 @@ footer b{color:#777;}
 /* ---------- BATTLE BOTS ---------- */
 .bots-screen{display:none;animation:fadeIn .35s ease;}
 .bots-screen.active{display:block;}
-.bots-tank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;}
-.bots-tank-card{
-  background:#111;border:3px solid #333;padding:12px;cursor:pointer;
-  transition:transform .12s, border-color .12s;
-}
-.bots-tank-card:hover{transform:translateY(-2px);border-color:#777;}
-.bots-tank-card.selected{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow), 5px 5px 0 #000;}
-.bots-tank-card h4{font-family:var(--font-display);font-size:1.5rem;margin:6px 0 2px;color:var(--yellow);letter-spacing:1px;}
-.bots-tank-card .bots-tank-role{font-size:0.8rem;color:#aaa;text-transform:uppercase;letter-spacing:1px;}
-.bots-tank-card canvas{display:block;margin:0 auto;}
-.bots-stat{display:flex;align-items:center;gap:6px;font-size:0.78rem;color:#ccc;margin-top:4px;}
-.bots-stat span:first-child{width:58px;}
-.bots-stat-bar{flex:1;height:7px;background:#2a2a2a;}
+/* sélection du tank et de la carte : une fiche (image + infos), puis la grille de tuiles */
+.bots-sheet{display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);background:#0b0b0b;border:3px solid var(--red);
+  box-shadow:6px 6px 0 #000;margin:4px 6px 18px 0;}
+.bots-sheet-stage{position:relative;min-height:210px;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 38px) 100%,0 100%);background:#000;}
+.bots-sheet-stage.tank{background:
+    linear-gradient(105deg,transparent 0 22%,rgba(0,0,0,0.42) 22% 34%,transparent 34% 40%,rgba(0,0,0,0.28) 40% 44%,transparent 44%),
+    radial-gradient(rgba(0,0,0,0.3) 1.3px,transparent 1.6px) 0 0/8px 8px,
+    linear-gradient(160deg,#b3000e,#4d0008);}
+.bots-sheet-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;}
+.bots-sheet.map{grid-template-columns:minmax(0,46%) minmax(0,1fr);}
+.bots-sheet.map .bots-sheet-stage{min-height:240px;}
+.bots-sheet.map .bots-sheet-info p{font-size:1.05rem;line-height:1.5;}
+.bots-sheet-tag{position:absolute;left:10px;top:10px;background:#000;color:var(--yellow);border:2px solid var(--yellow);padding:1px 10px;
+  font-family:var(--font-display);font-size:0.95rem;letter-spacing:1px;text-transform:uppercase;transform:skewX(-9deg);}
+.bots-sheet-tag span{display:block;transform:skewX(9deg);}
+.bots-sheet-tag.peek{color:#fff;border-color:#fff;}
+.bots-sheet-infos{display:grid;padding:14px 18px 16px 12px;}
+.bots-sheet-info{grid-area:1/1;min-width:0;visibility:hidden;}
+.bots-sheet-info.on{visibility:visible;animation:botsSheetIn .22s ease-out;}
+@keyframes botsSheetIn{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:none;}}
+.bots-sheet-info h4{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin:0 0 10px;font-family:var(--font-display);font-weight:400;font-size:2.5rem;line-height:1;letter-spacing:1px;color:var(--yellow);}
+.bots-sheet-info h4 small{background:var(--red);color:#fff;font-size:1rem;line-height:1.35;padding:0 10px;transform:skewX(-9deg);text-transform:uppercase;}
+.bots-sheet-info p{margin:2px 0 0;color:#ddd;font-size:0.92rem;line-height:1.4;}
+.bots-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:12px;}
+.bots-stat{font-size:0.88rem;color:#ddd;}
+.bots-stat b{color:#fff;}
+.bots-stat-bar{height:8px;margin-top:4px;background:#2e2e2e;transform:skewX(-20deg);overflow:hidden;}
 .bots-stat-bar i{display:block;height:100%;background:var(--red-bright);}
-.bots-skill{font-size:0.8rem;color:#ddd;margin-top:6px;line-height:1.3;}
-.bots-skill b{color:var(--yellow);}
+.bots-skill{display:flex;gap:10px;margin-top:10px;}
+.bots-skill .ico{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:1.2rem;background:#1d1d1d;border:2px solid #444;}
+.bots-skill > div{min-width:0;}
+.bots-skill-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;}
+.bots-skill b{font-family:var(--font-display);font-weight:400;font-size:1.25rem;letter-spacing:0.5px;line-height:1.2;color:var(--yellow);}
+.bots-skill small{color:#b5b5b5;font-size:0.82rem;}
+.bots-skill .dmg{color:#fff;}
+.bots-skill p{font-size:0.88rem;line-height:1.35;}
+
+.bots-tiles{display:grid;gap:10px 9px;margin:0 6px 18px;}
+.bots-tank-grid{grid-template-columns:repeat(9,minmax(0,1fr));}
+.bots-map-grid{grid-template-columns:repeat(8,minmax(0,1fr));}
+.bots-tile{position:relative;padding:0;background:#1c1c1c;border:2px solid #4a4a4a;color:#fff;cursor:pointer;overflow:hidden;
+  transform:skewX(-6deg);transition:transform .12s,border-color .12s,box-shadow .12s;}
+.bots-tile-in{display:block;margin:0 -9px;transform:skewX(6deg);}
+.bots-tile canvas{display:block;width:100%;height:auto;}
+.bots-tile b{display:block;padding:3px 17px 2px 9px;background:#000;font-family:var(--font-display);font-weight:400;font-size:1.02rem;line-height:1.25;letter-spacing:0.5px;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bots-tank-card{background:repeating-linear-gradient(135deg,#1a1a1a 0 9px,#232323 9px 18px);}
+.bots-map-random{display:grid;place-items:center;aspect-ratio:16/9;font-size:1.9rem;line-height:1;background:repeating-linear-gradient(135deg,#1a0006 0 10px,#38000d 10px 20px);}
+.bots-tile.peek{border-color:#fff;}
+@media (hover:hover){ .bots-tile:hover{border-color:#fff;transform:skewX(-6deg) translateY(-3px);} }
+.bots-tile.selected{border-color:var(--yellow);box-shadow:4px 4px 0 var(--red-bright);}
+.bots-tile.selected b{background:var(--yellow);color:#000;}
+.bots-tank-card.selected{background:repeating-linear-gradient(135deg,#4a4300 0 9px,#5c5300 9px 18px);}
+.bots-tiles.readonly .bots-tile{cursor:help;}
+@media (max-width:900px){ .bots-map-card b{font-size:0.88rem;letter-spacing:0;padding:3px 13px 2px 6px;} }
+@media (max-width:700px){
+  .bots-sheet,.bots-sheet.map{grid-template-columns:minmax(0,1fr);}
+  .bots-sheet .bots-sheet-stage,.bots-sheet.map .bots-sheet-stage{min-height:0;height:164px;clip-path:polygon(0 0,100% 0,100% calc(100% - 24px),0 100%);}
+  .bots-sheet-infos{padding:8px 14px 14px;}
+  .bots-sheet-info h4{font-size:2.1rem;}
+  .bots-sheet.map .bots-sheet-info p{font-size:0.95rem;line-height:1.4;}
+  .bots-tank-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .bots-map-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .bots-map-card b{font-size:clamp(0.72rem,3.75vw,0.88rem);}
+}
 
 .bots-hud{margin:6px 0 8px;}
 .bots-timer{position:relative;height:26px;background:#1a1a1a;border:3px solid #000;box-shadow:0 0 0 2px var(--red);}
@@ -579,14 +628,6 @@ footer b{color:#777;}
 .bots-hud{display:flex;gap:10px;align-items:center;}
 .bots-hud .bots-timer{flex:1;}
 .bots-zoom-btn{margin:0;padding:4px 10px;font-size:0.78rem;white-space:nowrap;}
-.bots-map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;}
-.bots-map-card{background:#111;border:3px solid #333;padding:0 0 8px;text-align:center;cursor:pointer;color:#fff;font-family:var(--font-body);}
-.bots-map-card canvas{display:block;width:100%;height:auto;border-bottom:2px solid #000;}
-.bots-map-card b{display:block;font-family:var(--font-display);font-size:1.2rem;letter-spacing:1px;color:var(--yellow);margin-top:6px;}
-.bots-map-card small{display:block;color:#aaa;font-size:0.72rem;padding:0 6px;line-height:1.25;}
-.bots-map-card.selected{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow);}
-.bots-map-card.readonly{cursor:default;}
-.bots-map-card .bots-map-random{height:84px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:repeating-linear-gradient(135deg,#1a0006 0 12px,#2a0010 12px 24px);border-bottom:2px solid #000;}
 
 /* ---------- LE LOUP DES MOTS ---------- */
 .loup-screen{display:none;animation:fadeIn .35s ease;}
@@ -1094,12 +1135,13 @@ details.fold > summary:focus-visible{outline:3px solid var(--yellow);outline-off
 
 /* --- retour visuel au toucher : tout ce qui se clique s'enfonce un peu --- */
 .cham-vote-btn,.bots-action-btn,.acc-tab,.lobby-chat-q,.loup-chip,.loup-word-choices button,.loup-mayor-btns button,
-.qae-color,.qae-emoji,.bots-tank-card,.bots-map-card,.bots-weapon-card,.bots-swatch,.party-game,.modal-close,.cham-color-dot,
+.qae-color,.qae-emoji,.bots-tile,.bots-weapon-card,.bots-swatch,.party-game,.modal-close,.cham-color-dot,
 button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 .cham-vote-btn:not(:disabled):active,.bots-action-btn:not(:disabled):active,.acc-tab:active,.lobby-chat-q:active,.loup-chip:active,
 .loup-word-choices button:active,.loup-mayor-btns button:not(:disabled):active,.bots-weapon-card:active,.bots-swatch:active,
-.bots-map-card:not(.readonly):active,.bots-tank-card:active,.party-game:active,.modal-close:active,.hub-chip:active,
+.party-game:active,.modal-close:active,.hub-chip:active,
 .cham-color-dot:active,.qae-color:active,button.cls-slot:not(:disabled):active{transform:scale(0.94);transition:transform .04s;}
+.bots-tile:active{transform:skewX(-6deg) scale(0.94);transition:transform .04s;}
 
 /* --- cibles tactiles d'au moins 40 px sur écran tactile --- */
 @media (pointer:coarse){
@@ -1320,10 +1362,10 @@ button.cls-slot{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .fxm-who{font-size:.85rem;color:#ccc;}
 
 /* ===== BATTLE BOTS : progression, objets verrouillés, XP ===== */
-.bots-progress{border:1px solid #333;border-radius:10px;padding:8px 10px;margin:6px 0 10px;display:flex;flex-direction:column;gap:4px;}
+.bots-progress{border:2px solid #333;background:#0d0d0d;padding:8px 12px;margin:0 6px 18px 0;display:flex;flex-direction:column;gap:4px;}
 .bots-prog-head{display:flex;justify-content:space-between;font-family:var(--font-display);letter-spacing:1px;}
 .bots-prog-head b{color:var(--yellow);}
-.bots-prog-bar{height:8px;background:#222;border-radius:4px;overflow:hidden;}
+.bots-prog-bar{height:8px;margin:0 2px;background:#2e2e2e;transform:skewX(-20deg);overflow:hidden;}
 .bots-prog-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9d2f,#FFE600);}
 .bots-progress small{color:#bbb;}
 .bots-swatch.locked{opacity:.35;position:relative;}
@@ -1656,7 +1698,7 @@ input::placeholder{color:#8f8f8f;}
 
 /* --- « réduire les animations » demandé dans les réglages de l'appareil --- */
 @media (prefers-reduced-motion:reduce){
-  .screen,[class$="-screen"],.hub-banner-stripe,.reveal-banner,.pass-icon,.live-tag,.shake,.bots-cine,.cham-turn-banner.mine{animation:none !important;}
+  .screen,[class$="-screen"],.hub-banner-stripe,.reveal-banner,.pass-icon,.live-tag,.shake,.bots-cine,.bots-sheet-info,.cham-turn-banner.mine{animation:none !important;}
   .btn,.game-card,.hub-icon-btn{transition:none;}
 }
 
