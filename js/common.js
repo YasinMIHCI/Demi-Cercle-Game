@@ -382,7 +382,7 @@
     demicercle:['demicercle'], cameleon:['cameleon'], imposteur:['imposteur'], loup:['loup'], garou:['garou'],
     classement:['classement'], quiaecrit:['quiaecrit'], emoji:['emoji'], chaine:['chaine'], esprits:['esprits'],
     fauxmot:['fauxmot'], bac:['bac'], bombe:['bombe'], dernier:['dernier'],
-    enchere:['enchere-photos','enchere'], crousprison:['crousprison-photos','crousprison'], bots:['bots-maps','bots']
+    enchere:['enchere-photos','enchere'], crousprison:['crousprison-photos','crousprison'], bots:['bots-maps','bots-fx','bots']
   };
   var VERSION=(function(){
     var el=document.querySelector('script[src*="js/common.js"]'), m=el && /[?&]v=(\d+)/.exec(el.getAttribute('src'));

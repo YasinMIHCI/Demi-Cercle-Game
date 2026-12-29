@@ -622,6 +622,8 @@ footer b{color:#777;}
 .bots-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;}
 .bots-roster-item{background:#111;border:2px solid #333;padding:6px 8px;font-size:0.82rem;}
 .bots-roster-item.dead{opacity:0.35;}
+@media (prefers-reduced-motion:no-preference){ .bots-roster-item.hit{animation:botsHit .32s;} }
+@keyframes botsHit{0%{background:#7a0010;border-color:var(--red-bright);transform:translateX(-5px);}25%{transform:translateX(5px);}50%{transform:translateX(-3px);}75%{transform:translateX(2px);}}
 .bots-roster-item .hp{height:6px;background:#2a2a2a;margin-top:4px;}
 .bots-roster-item .hp i{display:block;height:100%;}
 .bots-roster-item .st{float:right;}

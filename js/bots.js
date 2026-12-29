@@ -648,14 +648,15 @@
         if(owner!==undefined && owner!==t.seat) kills[owner]=(kills[owner]||0)+1;
       }
     }
-    function explode(x, y, r, wr, dmg, owner, cr, cwr){
+    function blast(pr, cr, cwr){ explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner, cr, cwr, pr.kind); }
+    function explode(x, y, r, wr, dmg, owner, cr, cwr, k){
       var bm=state.boomMul||1;
       r*=bm; wr*=bm;
       /* cr / cwr : creusement plus large que la zone de dégâts (boule de démolition) */
       cr=(cr||0)*bm; cwr=(cwr||0)*bm;
       var kr=Math.max(r, cr), kwr=Math.max(wr, cwr);
       carve(g, x, y, kr, kwr);
-      ev({type:'boom', x:Math.round(x), y:Math.round(y), r:kr, wr:kwr, o:owner});
+      ev({type:'boom', x:Math.round(x), y:Math.round(y), r:kr, wr:kwr, o:owner, k:k});      /* k : l'arme (effets à l'écran) */
       /* les mines prises dans le souffle sautent au tick suivant (réaction en chaîne) */
       mines.forEach(function(mn){ if(!mn.trig && Math.hypot(mn.x-x, mn.y-y)<r+6) mn.trig=true; });
       tanks.forEach(function(t){
@@ -764,7 +765,7 @@
           var acc=1700*(1-d/170)/Math.sqrt(tankSpec(t).mass);
           t.vx+=dx/d*acc*DT; t.vy+=dy/d*acc*DT-GRAV*0.6*DT; t.grounded=false;
         });
-        if(--h.ticks<=0){ holes.splice(i,1); explode(h.x, h.y, 44, 14, 28, h.owner); }
+        if(--h.ticks<=0){ holes.splice(i,1); explode(h.x, h.y, 44, 14, 28, h.owner, 0, 0, 'hole'); }
       }
     }
     function quake(x, y, owner){
@@ -1263,16 +1264,16 @@
         if(pr.grav>0) pr.vx+=WIND*d;                  /* le vent ne dévie que les obus soumis à la gravité */
         pr.x+=pr.vx*d; pr.y+=pr.vy*d;
         pr.age+=d;
-        if(domes.length && domeBlocks(pr)){ pr.dead=true; explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
+        if(domes.length && domeBlocks(pr)){ pr.dead=true; blast(pr); return; }
         /* une foreuse qui descend sous le niveau de l'eau en creusant explose là */
-        if(pr.kind==='drill' && pr.dtick!==undefined && pr.y>waterY){ pr.dead=true; explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
+        if(pr.kind==='drill' && pr.dtick!==undefined && pr.y>waterY){ pr.dead=true; blast(pr); return; }
         if(pr.util){
           var uIn=pr.y>=0 && pr.x>=0 && pr.x<W && solidPx(g,pr.x,pr.y), uTank=projHitsTank(pr);
           if(uIn || uTank){ pr.dead=true; if(pr.util==='pearl') pearlLand(pr, uTank); else hookLand(pr, uTank); return; }
         }
         if(pr.x<-40||pr.x>W+40||pr.y>waterY||(pr.grav===0 && pr.age>2)){ pr.dead=true; if(pr.y>waterY && pr.x>=0 && pr.x<W) ev({type:'splash', x:Math.round(pr.x), y:Math.round(waterY)}); return; }
         if(pr.life && pr.age>pr.life && pr.fizz){ pr.dead=true; return; }
-        if(pr.life && pr.age>pr.life){ pr.dead=true; if(pr.kind==='roller') explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner, 46, 16); else explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner); return; }
+        if(pr.life && pr.age>pr.life){ pr.dead=true; if(pr.kind==='roller') blast(pr, 46, 16); else blast(pr); return; }
         var inGround=pr.y>=0 && solidPx(g,pr.x,pr.y) && pr.x>=0 && pr.x<W, onTank=projHitsTank(pr);
         /* orbe spectral : traverse le terrain sans le toucher */
         if(inGround && !onTank && pr.phase) continue;
@@ -1309,8 +1310,8 @@
         }
         if(inGround || onTank){
           pr.dead=true;
-          if(pr.kind==='roller') explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner, 46, 16);
-          else explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner);
+          if(pr.kind==='roller') blast(pr, 46, 16);
+          else blast(pr);
           if(pr.fx==='quake') quake(pr.x, pr.y, pr.owner);
           if(pr.fx==='cryo') freeze(pr.x, pr.y, pr.r);
           if(pr.fire){
@@ -3945,7 +3946,7 @@
         if(msg.phase==='lobby' && wasPhase!=='lobby') gotoScreen('lobby');
         break;
       case 'match_start':
-        endRewatch(); lastTurn=null;
+        endRewatch(); lastTurn=null; clearFx();
         view.wave=0;
         view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode; view.fogOn = msg.mode==='traque' || !!(msg.chal && msg.chal.fog);
         view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.mines=msg.mines||[]; view.holes=[]; view.strike=null; view.tevent=null; view.hill=msg.hill||null; view.koth={}; view.chal=null; view.goals=msg.goals||null;
@@ -4221,21 +4222,27 @@
     function hit(e){
       var t=findViewTank(e.seat);
       if(e.type==='boom' || e.type==='drill'){
-        var r=e.r||9; carve(view.grid, e.x, e.y, r, e.wr===undefined ? r : e.wr); repaint(e.x-r-20, e.y-r-20, e.x+r+20, e.y+r+24);
+        var r=e.r||9; if(e.type==='boom') addExplosion(e.x, e.y, r);      /* avant de repeindre : les éclats prennent la couleur du sol */
+        carve(view.grid, e.x, e.y, r, e.wr===undefined ? r : e.wr); repaint(e.x-r-20, e.y-r-20, e.x+r+20, e.y+r+24);
         if(e.type==='drill') addSparks(e.x, e.y, '#c89b6d', 3);
-        else { addExplosion(e.x, e.y, r); if(r>=40) addShake(r/12, 380); }
-      } else if(e.type==='build'){
+        else {
+          if(r>=40) addShake(r/12, 380);
+          view.lastBoom={x:e.x, y:e.y, at:performance.now()};
+          if(e.k==='mega' || e.k==='hole') impact(e.k, e.x, e.y);
+        }
+      }
+      else if(e.type==='proj'){ if(FIRE_SND[e.k]) fireFx(e); } else if(e.type==='build'){
         e.cells.forEach(function(i){ view.grid[i]=DIRT; });
         view.builds.push(e.b); repaint(0,0,W,H);
       }
-      else if(e.type==='dmg'){ t.hp=Math.max(0,t.hp-e.n); dmgText(t, e.n); }
+      else if(e.type==='dmg'){ t.hp=Math.max(0,t.hp-e.n); dmgText(t, e.n); hurtFx(t, e.n); }
       else if(e.type==='freeze'){ t.frozen=true; addText(t.x, t.y-44, '❄️ GELÉ', '#9ae6ff'); addSparks(t.x, t.y-6, '#dff8ff', 12); }
       else if(e.type==='bounce' || e.type==='hook') addSparks(e.x, e.y, '#ffffff', 6);
       else if(e.type==='tele'){ addSparks(e.x0, e.y0, '#b388ff', 14); addSparks(e.x, e.y, '#00e5ff', 14); }
       else if(e.type==='mineset') view.mines.push({id:e.id, x:e.x, y:e.y});
       else if(e.type==='minegone') view.mines=view.mines.filter(function(m){ return m.id!==e.id; });
       else if(e.type==='hole') view.holes.push({x:e.x, y:e.y, life:e.n/TPS, max:e.n/TPS});
-      else if(e.type==='quake'){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:e.r||260, quake:true}); addShake(6, 700); }
+      else if(e.type==='quake'){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:e.r||260, quake:true}); addShake(6, 700); impact('quake', e.x, e.y); }
     }
     /* retour au début de la scène */
     function reset(){
@@ -4244,18 +4251,18 @@
         tc=document.createElement('canvas'); tc.width=W; tc.height=H; img=tc.getContext('2d').createImageData(W,H);
       }
       D=DEMOS[d.wk]; T={list:run(d.wk, d.type), i:-1, wait:0.55, clock:0};
-      dv={grid:grid(D), tanks:tanks(D, d.wk, d.type), projs:[], trails:{}, particles:[], texts:[], builds:[], mines:[], holes:[], map:'shibuya', mode:'chal'};
+      dv={grid:grid(D), tanks:tanks(D, d.wk, d.type), projs:[], trails:{}, particles:[], texts:[], builds:[], mines:[], holes:[], map:'shibuya', mode:'chal', tex:img};
       tc.getContext('2d').clearRect(0,0,W,H); repaint(0,0,W,H);
     }
     /* avance de dt secondes : une pause, le tour, une pause, le tour suivant… et on recommence */
     function step(dt){
       T.clock+=dt*1000;
-      if(T.play){ if(playStep(T.play, T.clock, 0.8)){ T.play=null; view.projs=[]; T.wait=T.i<T.list.length-1 ? 0.35 : 1; } return; }
+      if(T.play){ if(playStep(T.play, T.clock, 0.8)){ view.play=T.play=null; view.projs=[]; T.wait=T.i<T.list.length-1 ? 0.35 : 1; } return; }
       T.wait-=dt; if(T.wait>0) return;
       if(++T.i>=T.list.length) return true;
       var turn=T.list[T.i];
       if(turn.aim!==null) view.tanks[turn.seat].aim=turn.aim;
-      T.play={msg:turn, start:T.clock, evIdx:0, kinds:projKinds(turn), apply:hit}; view.trails={};
+      view.play=T.play={msg:turn, start:T.clock, evIdx:0, kinds:projKinds(turn), apply:hit}; view.trails={};
     }
     function draw(cv, w, h, now, dt){
       var k=w/D.w, y0=DEMO_G+(D.deep||34)-h/k, sh=view.shake && view.shake.until>now ? view.shake.amp*(view.shake.until-now)/view.shake.ms : 0;
@@ -4270,7 +4277,11 @@
       if(foe){ ctx.fillStyle='#000'; ctx.fillRect(foe.x-21, foe.y-31, 42, 7); ctx.fillStyle='#ff2a2a'; ctx.fillRect(foe.x-20, foe.y-30, 40*foe.hp/TANKS[foe.type].hp, 5); }
       drawBuilds(); drawMines(now); drawHoles(dt, now);
       view.projs.forEach(function(p){ drawProj(ctx, p, view.trails[p.id]||[], now); });
-      drawParticles(dt);
+      drawParticles(fxDt(dt));
+      ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+      drawImpacts(performance.now(), w, h, w/780, function(x, y){ return {x:(x-DEMO_X0)*k, y:(y-y0)*k}; });
+      ctx.restore();
+      drawTexts(dt);
     }
     var demoPaint='', last=0;
     var st=liveStage('botsWeaponStage', 15, function(cv, w, h, dens, now){
@@ -4283,7 +4294,7 @@
     /* sans animation : on s'arrête sur le projectile en vol (ou sur le résultat, s'il n'y en a pas) */
     function still(){
       var ev=T.list[0].events.filter(function(e){ return /^(boom|tele|hook|mineset)$/.test(e.type); })[0], end=ev ? ev.t/TPS/0.8*0.7 : 9;
-      borrow(null, function(){ T.wait=0; step(0); for(var t=0;t<end && T.play;t+=0.02) step(0.02); view.particles=[]; view.texts=[]; });
+      borrow(null, function(){ T.wait=0; step(0); for(var t=0;t<end && T.play;t+=0.02) step(0.02); view.particles=[]; view.texts=[]; view.bams=[]; });
     }
     return {show:function(wk, type){
       if(key===wk+'|'+type){ st.draw(); return; }
@@ -4621,7 +4632,8 @@
     view.tanks.forEach(function(t){
       var s=TANKS[t.type], col=tankColor(t);
       var st = !t.alive ? '💀' : t.frozen ? '❄️' : (!isConnected(t.seat) ? '📡' : (view.phase==='aiming' ? (lockedSeats.indexOf(t.seat)!==-1?'✅':'⏳') : ''));
-      html+='<div class="bots-roster-item'+(t.alive?'':' dead')+'"><span class="st">'+st+'</span>'+
+      var hf=view.tfx && view.tfx[t.seat];
+      html+='<div class="bots-roster-item'+(t.alive?'':' dead')+(hf && performance.now()-hf.hitAt<250 ? ' hit' : '')+'"><span class="st">'+st+'</span>'+
         '<b style="color:'+col+'">'+escapeHtml(t.name)+'</b>'+(t.seat===botsMySeat?' (toi)':'')+(view.hill ? ' · 👑 '+((view.koth||{})[t.seat]||0)+'/'+KOTH_WIN : '')+'<br><span class="imp-tag" style="margin:0">'+s.name+' · '+(+t.hp||0)+' / '+maxHp(t)+' PV</span>'+(t.heart ? ' '+heartRow(t) : '')+
         '<div class="hp"><i style="width:'+Math.round((+t.hp||0)/maxHp(t)*100)+'%;background:'+col+'"></i></div></div>';
     });
@@ -4649,8 +4661,9 @@
      vue d'ensemble pendant l'action. Le bouton force l'une ou l'autre. ----- */
   var canvas=$('botsCanvas'), ctx=canvas.getContext('2d');
   var cam={zoom:1, cx:W/2, cy:H/2, mode:'auto'};
+  function smallScreen(){ return canvas.getBoundingClientRect().width<700; }
   function camTarget(){
-    var small=canvas.getBoundingClientRect().width<700;
+    var small=smallScreen();
     var close = cam.mode==='close' || (cam.mode==='auto' && small && view.phase==='aiming');
     var t=myTank();
     if(!t || !t.alive) t=view.tanks.filter(function(x){ return x.alive; })[0];
@@ -4665,9 +4678,12 @@
     var hw=W/2/cam.zoom, hh=H/2/cam.zoom;
     cam.cx=clamp(cam.cx,hw,W-hw); cam.cy=clamp(cam.cy,hh,H-hh);
   }
-  function applyCamera(){ ctx.setTransform(cam.zoom,0,0,cam.zoom, W/2-cam.cx*cam.zoom, H/2-cam.cy*cam.zoom); }
+  function applyCamera(){
+    ctx.setTransform(cam.zoom,0,0,cam.zoom, W/2-cam.cx*cam.zoom, H/2-cam.cy*cam.zoom);
+    var z=punchZoom(), p=view.punch; if(p){ ctx.translate(p.x,p.y); ctx.scale(z,z); ctx.translate(-p.x,-p.y); }
+  }
   $('botsZoomBtn').addEventListener('click',function(){
-    var small=canvas.getBoundingClientRect().width<700;
+    var small=smallScreen();
     var zoomedNow=cam.zoom>1.5;
     cam.mode = zoomedNow ? 'overview' : 'close';
     if(cam.mode==='overview' && !small) cam.mode='auto';
@@ -4774,6 +4790,7 @@
     var msg=r.msg, frames=msg.frames;
     /* temps cumulé : un K.O. passe au ralenti (×0,35) pendant un peu moins d'une seconde */
     if(r.last===undefined){ r.last=r.start; r.tick=0; }
+    if(r.holdMs>0){ r.holdMs-=Math.max(0, now-r.last); r.last=now; return false; }      /* arrêt sur image (hitStop) */
     var slow=(r.slowUntil && now<r.slowUntil) ? 0.35 : 1;
     r.tick+=Math.max(0, now-r.last)/1000*TPS*speed*slow; r.last=now;
     var tick=r.tick;
@@ -4785,7 +4802,7 @@
     var last=frames[frames.length-1];
     if(tick>=last.t){
       while(r.evIdx<msg.events.length){ (r.apply||applyEvent)(msg.events[r.evIdx]); r.evIdx++; }
-      return true;
+      return !(r.holdMs>0);      /* K.O. sur la dernière image : on la tient aussi */
     }
     var i=0;
     while(i<frames.length-1 && frames[i+1].t<=tick) i++;
@@ -4823,7 +4840,7 @@
     view.mines=JSON.parse(JSON.stringify(lastTurn.mines||[])); view.holes=[];
     view.goals=JSON.parse(JSON.stringify(lastTurn.goals||null));
     view.domes=[]; view.dashSeats={};
-    view.trails={}; view.projs=[]; view.texts=[];
+    view.trails={}; view.projs=[]; view.texts=[]; clearFx();
     aim.dragging=false;
     markAllDirty();
     if(fromEnd) gotoScreen('battle');
@@ -5322,7 +5339,11 @@
     if(e.type==='boom'){
       carve(view.grid, e.x, e.y, e.r, e.wr);
       markDirty(e.x-e.r-20, e.y-e.r-20, e.x+e.r+20, e.y+e.r+24);
-      if(!quiet){ addExplosion(e.x, e.y, e.r); bBoom(e.r); if(e.cat) addShake(22, 1400); else if(e.r>=40) addShake(Math.min(10, e.r/8), 380); }
+      if(!quiet){
+        addExplosion(e.x, e.y, e.r); bBoom(e.r); if(e.cat) addShake(22, 1400); else if(e.r>=40) addShake(Math.min(10, e.r/8), 380);
+        view.lastBoom={x:e.x, y:e.y, at:performance.now()};
+        if(e.cat) impact('cat', e.x, H*0.5); else if(e.k==='mega' || e.k==='hole') impact(e.k, e.x, e.y);
+      }
     } else if(e.type==='unwall'){
       e.cells.forEach(function(i){
         view.grid[i]=EMPTY;
@@ -5341,7 +5362,8 @@
     } else if(e.type==='dmg'){
       t=findViewTank(e.seat);
       if(t){
-        t.hp=Math.max(0,t.hp-e.n); if(t.heart && e.n===t.heart) addText(t.x, t.y-34, '💔', '#ff2a2a', 30); else dmgText(t, e.n);
+        t.hp=Math.max(0,t.hp-e.n); if(t.heart && e.n===t.heart) addText(t.x, t.y-34, '💔', '#ff2a2a', 30); else if(!tankFx(t.seat).sunk) dmgText(t, e.n);      /* à l'eau : « PLOUF ! » suffit */
+        if(!quiet) hurtFx(t, e.n);
         if(!quiet && e.seat===botsMySeat){ CG.buzz && CG.buzz(e.n>=30 ? [90,40,90] : [50]); addShake(Math.min(8, 2+e.n/8), 260); }
       }
       renderRoster();
@@ -5353,10 +5375,15 @@
       t=findViewTank(e.seat);
       if(t && t.boss && !quiet && e.by===botsMySeat && CG.achieve) CG.achieve('bots_boss');
       if(t){
-        t.alive=false; addExplosion(t.x, t.y, 34); addText(t.x, t.y-46, 'K.O. !', '#FFE600', 36);
+        t.alive=false; tankFx(t.seat).sunk=false; addExplosion(t.x, t.y, 34);
+        /* dernier adversaire : ralenti plus long et zoom sur lui */
+        var last=lastStanding();
+        if(quiet || !impact('ko', t.x, t.y-10, last)) addText(t.x, t.y-76, 'K.O. !', '#FFE600', 36);
         if(!quiet){
           bSnd('ko'); addShake(10, 600);
-          var rp=view.replay||view.rewatch; if(rp) rp.slowUntil=performance.now()+900;
+          if(last) addPunch(t.x, t.y, 0.45, 1500, 1000);
+          view.slowFx=performance.now()+(last && !calm.matches ? 1400 : 900);
+          var rp=view.replay||view.rewatch; if(rp) rp.slowUntil=view.slowFx;
           if(e.seat===botsMySeat && CG.buzz) CG.buzz([140,60,220]);
         }
       }
@@ -5376,7 +5403,10 @@
         addSparks(t.x, t.y-10, '#FFE600', 16); bSnd('crate');
       }
     } else if(e.type==='proj'){
-      if(!quiet && FIRE_SND[e.k]) bSnd(FIRE_SND[e.k]);
+      if(!quiet && FIRE_SND[e.k]){ bSnd(FIRE_SND[e.k]); fireFx(e); }
+    } else if(e.type==='drown'){
+      t=findViewTank(e.seat);
+      if(t && !quiet){ addSparks(t.x, view.waterY, CG.botsMaps.theme(view.map).wave, 18); impact('splash', t.x, view.waterY); tankFx(t.seat).sunk=true; }
     } else if(e.type==='zap'){
       if(!quiet){ (view.bolts=view.bolts||[]).push({pts:e.pts, life:0.55}); bSnd('zap'); }
     } else if(e.type==='tele'){
@@ -5426,7 +5456,7 @@
     } else if(e.type==='shock'){
       if(!quiet){ view.particles.push({x:e.x, y:e.y, life:0.45, max:0.45, ring:true, r:80, quake:true}); addShake(6, 300); bSnd('quake'); }
     } else if(e.type==='quake'){
-      if(!quiet){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:260, quake:true}); addShake(12, 700); bSnd('quake'); CG.buzz && CG.buzz([60,40,60,40,60]); }
+      if(!quiet){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:260, quake:true}); addShake(12, 700); bSnd('quake'); impact('quake', e.x, e.y); CG.buzz && CG.buzz([60,40,60,40,60]); }
     } else if(e.type==='freeze'){
       t=findViewTank(e.seat);
       if(t){ t.frozen=true; if(!quiet){ addText(t.x, t.y-40, '❄️ GELÉ', '#9ae6ff'); addSparks(t.x, t.y-6, '#dff8ff', 12); bSnd('freeze'); } }
@@ -5463,10 +5493,11 @@
   function keepVisual(tanks){
     tanks.forEach(function(t){
       var old=findViewTank(t.seat);
-      if(old){ t._tilt=old._tilt; t._px=old._px; t._hpShown=old._hpShown; }
+      if(old){ t._tilt=old._tilt; t._px=old._px; t._py=old._py; t._hpShown=old._hpShown; }
     });
     return tanks;
   }
+  function clearFx(){ view.bams=[]; view.tfx={}; view.punch=null; view.flash=null; view.lastBoom=null; view.slowFx=0; }
   function findViewTank(seat){ return view.tanks.filter(function(x){ return x.seat===seat; })[0]; }
   function finishReplay(msg){
     view.replay=null; view.projs=[]; view.strike=null; view.tevent=null; view.domes=[]; view.dashSeats={};
@@ -5480,12 +5511,34 @@
     setTurnStatus('Préparation du tour suivant...');
   }
   function addExplosion(x,y,r){
-    view.particles.push({ring:true, x:x, y:y, r:r, life:0.45, max:0.45});
-    for(var i=0;i<14;i++){
-      var a=Math.random()*Math.PI*2, sp=60+Math.random()*180;
-      view.particles.push({x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-60, life:0.5+Math.random()*0.4, max:0.9,
+    var P=view.particles, i, a, sp, room=P.length<220;
+    /* fumée (dessous), puis éclats arrachés au terrain, de sa couleur */
+    if(room && r>=20) for(i=0;i<Math.min(10, r/8);i++) addSmoke(x+(Math.random()-0.5)*r*0.9, y+(Math.random()-0.5)*r*0.6, r*0.16+3);
+    P.push({ring:true, x:x, y:y, r:r, life:0.45, max:0.45});
+    if(r>=45) P.push({burst:true, x:x, y:y, r:Math.min(130, r*0.95), seed:Math.round(x+y), life:0.26, max:0.26});
+    for(i=0;i<14;i++){
+      a=Math.random()*Math.PI*2; sp=60+Math.random()*180;
+      P.push({x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-60, life:0.5+Math.random()*0.4, max:0.9,
         c:Math.random()<0.5?'#FFE600':'#FF0033', s:2+Math.random()*3});
     }
+    if(room) for(i=0;i<Math.min(16, r/5);i++){
+      var cx, cy, col=null;
+      for(var tr=0;tr<5 && !col;tr++){ cx=x+(Math.random()-0.5)*r*1.5; cy=y+(Math.random()-0.35)*r*1.5; col=dirtColor(cx, cy); }
+      if(!col) continue;      /* explosion en plein ciel */
+      a=-Math.PI*(0.1+Math.random()*0.8); sp=(110+Math.random()*190)*clamp(r/45, 0.7, 1.5);
+      var life=0.8+Math.random()*0.7;
+      P.push({chunk:true, x:cx, y:Math.min(cy, y), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:col, s:2.4+Math.random()*Math.min(6, r/11), rot:Math.random()*6, vr:(Math.random()-0.5)*18, life:life, max:life});
+    }
+  }
+  function addSmoke(x, y, r){
+    var life=0.7+Math.random()*0.7;
+    view.particles.push({smoke:true, x:x, y:y, vx:(Math.random()-0.5)*26, vy:-18-Math.random()*30, r:r, c:Math.random()<0.5 ? '#26242a' : '#4a464f', life:life, max:life});
+  }
+  /* couleur du terrain à cet endroit (null : du vide). L'image n'est repeinte qu'après l'explosion. */
+  function dirtColor(x, y){
+    if(x<0 || x>=W || y<0 || y>=H) return null;
+    var d=(view.tex||terrainImg).data, o=((y|0)*W+(x|0))*4;
+    return d[o+3]>200 ? 'rgb('+d[o]+','+d[o+1]+','+d[o+2]+')' : null;
   }
   function addText(x,y,txt,c,size){ view.texts.push({x:x, y:y, txt:txt, c:c, life:1.3, size:size}); }
   /* secousse de l'écran (grosses explosions, K.O.) */
@@ -5493,11 +5546,140 @@
     var now=performance.now();
     if(!view.shake || view.shake.until<now || view.shake.amp<amp) view.shake={amp:amp, until:now+ms, ms:ms};
   }
-  /* chiffre de dégâts : plus gros et plus rouge quand ça fait mal */
+  /* chiffre de dégâts : plus gros et plus rouge quand ça fait mal. Des coups rapprochés sur le même
+     tank s'additionnent dans un seul chiffre qui grossit. */
   function dmgText(t, n){
-    var size=16+Math.min(22, n/2), col = n>=40 ? '#ff2a2a' : n>=20 ? '#ff7a1a' : '#ffd34d';
-    addText(t.x+(Math.random()-0.5)*16, t.y-30, (n>=40?'💥 ':'')+'-'+n, col, size);
+    var tx=view.texts.filter(function(o){ return o.seat===t.seat && o.life>0.6; })[0];
+    if(!tx){ addText(t.x+(Math.random()-0.5)*16, t.y-30); tx=view.texts[view.texts.length-1]; tx.seat=t.seat; tx.n=0; }
+    tx.n+=n; n=tx.n;
+    tx.life=1.3; tx.pop=true; tx.size=18+Math.min(24, n/2); tx.c=n>=40 ? '#ff2a2a' : n>=20 ? '#ff7a1a' : '#ffd34d';
+    tx.txt='-'+n;
   }
+
+  /* ----- les gros coups : onomatopée, arrêt sur image, lignes de concentration, zoom -----
+     Seulement pour ce qui compte vraiment, et un seul mot à la fois : un mot plus important (rank)
+     remplace celui en cours, les autres sont ignorés. w : largeur du mot, stop : arrêt sur image
+     (ms), zoom : coup de zoom, flash : éclair blanc et lignes. Dessin : js/bots-fx.js. */
+  var IMPACTS={
+    hit:   {txt:['BAM!','PAF!'],         pal:'fire',  w:200, rank:1, stop:80,  zoom:0.07, flash:0.3},     /* 40 dégâts ou plus d'un seul coup */
+    mega:  {txt:['KABOOM!','BRAOUM!'],   pal:'boom',  w:350, rank:2, stop:110, zoom:0.12, flash:0.55},
+    hole:  {txt:['KRUNCH!'],             pal:'hole',  w:300, rank:2, stop:90,  zoom:0.08, flash:0.3},
+    quake: {txt:['CRACK!'],              pal:'fire',  w:290, rank:2, stop:70,  zoom:0.05, flash:0.3},
+    splash:{txt:['PLOUF!'],              pal:'water', w:230, rank:2.5, stop:0,   zoom:0,    flash:0},       /* tombé à l'eau */
+    ko:    {txt:['K.O.!'],               pal:'ko',    w:220, rank:3, stop:120, zoom:0.08, flash:0.35},
+    cat:   {txt:['BADABOUM!'],           pal:'boom',  w:560, rank:4, stop:140, zoom:0.08, flash:0.55}
+  };
+  /* le bruit de la chute dépend de ce qu'il y a au fond de la carte */
+  var SPLASH={volcano:['PSCHHH!','burn'], factory:['PSCHHH!','burn'], sky:['FIOUU!','wind'], airship:['FIOUU!','wind']};
+  function impact(kind, x, y, big){
+    var d=IMPACTS[kind], now=performance.now(), B=view.bams=view.bams||[], cur=B[B.length-1], busy=cur && now<cur.end-200;
+    if(busy && d.rank<=cur.rank) return false;
+    var alt=kind==='splash' && SPLASH[view.map], t0=busy ? Math.max(now, cur.t0+420) : now;
+    if(busy) cur.end=Math.min(cur.end, t0+90);
+    B.push({txt:alt ? alt[0] : d.txt[Math.round(x+y)%d.txt.length], pal:alt ? alt[1] : d.pal, size:d.w*(big ? 1.5 : 1), wx:x, wy:y, rank:d.rank, t0:t0, end:t0+(big ? 1500 : 1000)});
+    hitStop(d.stop);
+    if(d.zoom) addPunch(x, y, d.zoom, 420, 90);
+    if(d.flash && !calm.matches && !(view.flash && now-view.flash.t0<450)) view.flash={x:x, y:y, a:d.flash, t0:now};      /* jamais deux éclairs coup sur coup */
+    return true;
+  }
+  /* la lecture se fige un instant ; 320 ms au plus par tour, pour rester calé sur les autres joueurs */
+  function hitStop(ms){
+    var r=view.replay||view.rewatch||view.play; if(!r || calm.matches) return;
+    ms=Math.min(ms, 320-(r.held||0)); if(ms<=0) return;
+    r.held=(r.held||0)+ms; r.holdMs=(r.holdMs||0)+ms;
+  }
+  /* coup de zoom vers un point : z en plus, tenu jusqu'à hold ms, fini à ms */
+  function addPunch(x, y, z, ms, hold){
+    var p=view.punch, now=performance.now(); if(calm.matches || (p && now<p.t0+p.ms && p.z>z)) return;
+    view.punch={x:clamp(x,0,W), y:clamp(y,0,H), z:z, ms:ms, hold:hold, t0:now};
+  }
+  function punchZoom(){
+    var p=view.punch; if(!p) return 1;
+    var t=performance.now()-p.t0, up=p.hold>300 ? 240 : 70, k=t<up ? t/up : t<p.hold ? 1 : 1-(t-p.hold)/(p.ms-p.hold);
+    if(k<=0){ view.punch=null; return 1; }
+    return 1+p.z*k*k*(3-2*k);
+  }
+  /* un point du monde → un point de l'écran (caméra et coup de zoom compris) */
+  function toScreen(x, y){
+    var z=punchZoom(), p=view.punch;
+    if(p){ x=p.x+(x-p.x)*z; y=p.y+(y-p.y)*z; }
+    return {x:(x-cam.cx)*cam.zoom+W/2, y:(y-cam.cy)*cam.zoom+H/2};
+  }
+  /* plus qu'une équipe debout (ceux qui reviennent au combat comptent comme debout) */
+  function lastStanding(){
+    var left={}; view.tanks.forEach(function(t){ if((t.alive || t.back) && !t.civil) left[t.team]=1; });
+    return Object.keys(left).length<=1;
+  }
+  /* pendant un arrêt sur image ou un ralenti, les particules suivent */
+  function fxDt(dt){
+    var r=view.replay||view.rewatch||view.play;
+    return r && r.holdMs>0 ? dt*0.06 : view.slowFx>performance.now() ? dt*0.45 : dt;
+  }
+  /* éclair, lignes et mots, en pixels de l'écran (w × h). at : monde → écran */
+  function drawImpacts(now, w, h, scale, at){
+    var f=view.flash, F=CG.botsFx;
+    if(f){
+      var t=now-f.t0, q=at(f.x, f.y);
+      if(t>300) view.flash=null;
+      else {
+        F.drawLines(ctx, q.x, q.y, w, h, clamp(t/300, 0, 1));
+        if(t<110){ ctx.fillStyle='rgba(255,255,255,'+f.a*(1-clamp(t/110, 0, 1))+')'; ctx.fillRect(0,0,w,h); }
+      }
+    }
+    if(view.bams) view.bams=view.bams.filter(function(b){
+      var q=at(b.wx, b.wy-62);      /* au-dessus du chiffre de dégâts */
+      b.w=Math.min(b.size*scale, w*0.7);
+      var hh=F.wordHeight(b.txt, b.pal, b.w)/2;
+      b.x=clamp(q.x, b.w/2+4, w-b.w/2-4); b.y=clamp(q.y-hh*0.7, hh+4, h-hh-4);
+      return F.drawWord(ctx, b, now, calm.matches);
+    });
+  }
+
+  /* ----- réactions des tanks : recul au tir, tremblement quand on est touché, tassement à l'atterrissage -----
+     Rangées à part des tanks, qui viennent de l'hôte. */
+  function tankFx(seat){ view.tfx=view.tfx||{}; return view.tfx[seat]||(view.tfx[seat]={}); }
+  function fireFx(e){
+    var t=findViewTank(e.o), now=performance.now(); if(!t || /^(air|meteor|thunder)$/.test(e.k)) return;
+    var f=tankFx(t.seat), s=TANKS[t.type], v=aimVec(t.aim), big=/^(heavy|mega)$/.test(e.k); if(now-f.kickAt<90) return;
+    f.kickAt=now; f.kick=big ? 7 : 4;
+    if(tankVisible(t)) view.particles.push({flame:true, x:t.x+v.x*(s.w/2+8), y:t.y-s.h/2+v.y*(s.w/2+8), r:big ? 17 : 10, seed:Math.round(now)%97, life:0.11, max:0.11});
+  }
+  function hurtFx(t, n){
+    var f=tankFx(t.seat), b=view.lastBoom, now=performance.now();
+    f.hitAt=now; f.hit=clamp(n/7, 2, 6);
+    if(n>=40 && !t.heart && b && now-b.at<50) impact('hit', t.x, t.y-10);
+  }
+  /* décalage et déformation du tank t en ce moment (null : rien) */
+  function tankPose(t){
+    var f=view.tfx && t.seat!==undefined && view.tfx[t.seat]; if(!f || calm.matches || findViewTank(t.seat)!==t) return null;
+    var now=performance.now(), o={dx:0, dy:0, sx:1, sy:1, hot:0}, a=now-f.kickAt, k;
+    if(a>=0 && a<220){ k=f.kick*(a<40 ? a/40 : 1-(a-40)/180); o.dx-=Math.cos(t.aim)*k; o.dy+=Math.sin(t.aim)*k*0.35; }
+    a=now-f.hitAt; if(a>=0 && a<320){ k=1-a/320; o.dx+=Math.sin(a/11)*f.hit*k; o.hot=k; }
+    a=now-f.sqAt; if(a>=0 && a<450){ k=Math.exp(-a/110)*Math.cos(a/38)*f.sq; o.sy-=k; o.sx+=k*0.7; }
+    return o;
+  }
+  /* un tank mal en point fume ; une épave aussi */
+  function smokeTanks(dt){
+    if(view.particles.length>200) return;
+    view.tanks.forEach(function(t){
+      var rate=!t.alive ? 2 : !t.heart && t.hp/maxHp(t)<0.3 ? 5 : 0;
+      if(rate && Math.random()<rate*dt && tankVisible(t)) addSmoke(t.x+(Math.random()-0.5)*12, t.y-TANKS[t.type].h/2, 3+Math.random()*2);
+    });
+  }
+  /* bord rouge qui bat comme un cœur quand il ne me reste presque plus de PV */
+  var dangerCv=null;
+  function drawDanger(now){
+    var t=myTank(); if(!t || !t.alive || view.phase==='ended' || (t.heart ? t.hp>t.heart : t.hp/maxHp(t)>0.25)) return;
+    if(!dangerCv){
+      dangerCv=document.createElement('canvas'); dangerCv.width=W/4; dangerCv.height=H/4;
+      var c=dangerCv.getContext('2d'); c.scale(W/4, H/4);
+      var g=c.createRadialGradient(0.5,0.5,0.42,0.5,0.5,0.74); g.addColorStop(0,'rgba(230,0,18,0)'); g.addColorStop(1,'rgba(230,0,18,0.9)');
+      c.fillStyle=g; c.fillRect(0,0,1,1);
+    }
+    var b=(now%1100)/1100, beat=calm.matches ? 0.4 : Math.max(Math.exp(-b*9), b>0.25 ? Math.exp(-(b-0.25)*9)*0.7 : 0);
+    ctx.globalAlpha=0.25+0.4*beat; ctx.drawImage(dangerCv, 0, 0, W, H); ctx.globalAlpha=1;
+  }
+
   /* petites étincelles : forage et rebonds */
   function addSparks(x,y,c,n){
     for(var i=0;i<n;i++) view.particles.push({x:x, y:y, vx:(Math.random()-0.5)*140, vy:-40-Math.random()*90, life:0.35, max:0.35, c:c, s:2});
@@ -5648,9 +5830,14 @@
     c.save();
     if(!t.alive) c.globalAlpha=0.35;
     else if(t.type==='phantom') c.globalAlpha *= view.dashSeats && t.seat!==undefined && view.dashSeats[t.seat] ? 0.4 : 0.88;
-    c.translate(t.x, t.y);
+    var pose=tankPose(t);
+    c.translate(t.x+(pose ? pose.dx : 0), t.y+(pose ? pose.dy : 0));
     c.scale(k,k);
     c.rotate(tilt);
+    if(pose){
+      c.translate(0,h/2); c.scale(pose.sx, pose.sy); c.translate(0,-h/2);
+      if(pose.hot){ c.shadowColor='#FF8A3C'; c.shadowBlur=10+18*pose.hot; }
+    }
     if(t.type==='gen'){ drawGen(c, w, h, color, t); c.restore(); return; }
     /* canon : dans le repère incliné mais pas retourné, il vise dans la direction réelle */
     var b=BARREL[t.type], bx=b.x*w*dir, by=b.y*h, a=t.aim+tilt, bl=b.len*w;
@@ -6628,17 +6815,38 @@
         var vx=(t._px!==undefined && dt>0) ? (t.x-t._px)/dt : 0;
         target=clamp(vx*0.0011, -0.45, 0.45);
       }
+      /* retombée au sol : le tank se tasse et soulève de la poussière */
+      var vy=(t._py!==undefined && dt>0) ? (t.y-t._py)/dt : 0;
+      if(t.alive && t._vy>170 && vy<60 && (l>=0 || r>=0) && (view.replay||view.rewatch)){
+        var fx=tankFx(t.seat); fx.sqAt=performance.now(); fx.sq=clamp(t._vy/1100, 0.14, 0.32);
+        if(tankVisible(t)) addSparks(t.x, t.y+s.h/2, '#d8c8a8', 6);
+      }
+      t._py=t.y; t._vy=vy;
       t._px=t.x;
       t._tilt=(t._tilt||0)+(clamp(target,-0.7,0.7)-(t._tilt||0))*Math.min(1,dt*10);
     });
   }
   var lastFrame=performance.now();
-  /* particules et textes qui montent (dégâts, K.O.…) */
+  /* particules : étincelles, éclats, fumée, souffles */
   function drawParticles(dt){
     view.particles=view.particles.filter(function(p){
       p.life-=dt;
       if(p.life<=0) return false;
-      if(p.ring && p.quake){
+      if(p.smoke){
+        var ks=p.life/p.max; p.x+=p.vx*dt; p.y+=p.vy*dt;
+        ctx.globalAlpha=0.5*Math.min(1, ks*1.6); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*(2.1-1.2*ks), 0, Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+      } else if(p.chunk){
+        p.vy+=540*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+        if(p.vy>0 && solidPx(view.grid, p.x, p.y+1)){ p.vy*=-0.32; p.vx*=0.55; p.vr*=0.4; p.y-=2; }
+        ctx.save(); ctx.globalAlpha=Math.min(1, p.life*4); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle=p.c; ctx.strokeStyle='#0a0a0a'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(-p.s,-p.s*0.5); ctx.lineTo(p.s*0.2,-p.s); ctx.lineTo(p.s,p.s*0.1); ctx.lineTo(p.s*0.1,p.s*0.8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      } else if(p.burst){
+        var kb=1-p.life/p.max, rb=p.r*(0.45+0.65*Math.sqrt(kb)); ctx.globalAlpha=Math.min(1, (1-kb)*2.5);
+        CG.botsFx.star(ctx, p.x, p.y, rb, 11, p.seed, '#FFB000', '#0a0a0a'); CG.botsFx.star(ctx, p.x, p.y, rb*0.6, 9, p.seed+3, '#FFF7C8'); ctx.globalAlpha=1;
+      } else if(p.flame){
+        CG.botsFx.star(ctx, p.x, p.y, p.r*(0.7+0.5*(1-p.life/p.max)), 6, p.seed, '#FFF3A0', '#FF7A00');
+      } else if(p.ring && p.quake){
         var kq=1-p.life/p.max;
         ctx.strokeStyle='rgba(190,140,80,'+(1-kq)+')'; ctx.lineWidth=6;
         ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r*kq,p.r*kq*0.25,0,0,Math.PI*2); ctx.stroke();
@@ -6656,11 +6864,16 @@
       }
       return true;
     });
+  }
+  /* textes qui montent ; les chiffres de dégâts (pop) claquent en apparaissant */
+  function drawTexts(dt){
     view.texts=view.texts.filter(function(tx){
       tx.life-=dt; tx.y-=28*dt;
       if(tx.life<=0) return false;
+      var age=1.3-tx.life, z=!tx.pop || calm.matches ? 1 : age<0.07 ? 0.6+age*13 : age<0.2 ? 1.5-(age-0.07)*3.85 : 1;
       ctx.globalAlpha=Math.min(1,tx.life);
-      ctx.font='bold '+(tx.big?44:(tx.size||20))+'px "Bebas Neue", Oswald, sans-serif'; ctx.textAlign='center';
+      ctx.font='bold '+Math.round((tx.size||20)*z)+'px "Bebas Neue", Oswald, sans-serif'; ctx.textAlign='center';
+      if(tx.pop){ ctx.strokeStyle='#000'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeText(tx.txt, tx.x, tx.y); }
       ctx.fillStyle='#000'; ctx.fillText(tx.txt, tx.x+2, tx.y+2);
       ctx.fillStyle=tx.c; ctx.fillText(tx.txt, tx.x, tx.y);
       ctx.globalAlpha=1;
@@ -6710,7 +6923,13 @@
     drawFlag(now);
     drawGoals(now);
     drawBolts(dt);
-    drawParticles(dt);
+    smokeTanks(dt);
+    drawParticles(fxDt(dt));
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+    drawDanger(now);
+    drawImpacts(performance.now(), W, H, smallScreen() ? 1.35 : 1, toScreen);      /* au téléphone, le mot doit rester lisible */
+    ctx.restore();
+    drawTexts(dt);
     drawSay(now);
     drawAbilityPreview(now);
     drawAimArrow();
