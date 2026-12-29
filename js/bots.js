@@ -258,22 +258,24 @@
   function unlocked(key){ return !UNLOCK[key] || levelOf(prog.xp)>=UNLOCK[key]; }
   var SKIN_KEY='bots_skin_v1';
 
-  /* Armes spéciales : une par joueur, choisie dans le lobby (5e action). */
+  /* Armes spéciales : une par joueur, choisie dans le lobby (5e action).
+     dmg, top et r ne servent qu'à la fiche du lobby (dégâts au mieux, rayon de l'effet en px) : les
+     vraies valeurs sont dans simulateTurn. */
   var WEAPONS={
-    drill:{name:'Foreuse', ico:'🌀', cd:2, desc:'Traverse la terre et la pierre un instant, puis explose (30 dégâts).'},
-    bounce:{name:'Rebondisseuse', ico:'🏀', cd:2, desc:'Rebondit 3 fois sur le terrain avant d’exploser (28 dégâts) — ou au contact d’un tank.'},
-    sniper:{name:'Fusil de précision', ico:'🎯', cd:1, desc:'Balle en ligne droite, sans gravité (24 dégâts). La puissance ne compte pas.'},
-    airstrike:{name:'Frappe aérienne', ico:'✈️', cd:4, desc:'3 obus tombent autour du point visé (18 dégâts chacun), depuis le ciel… ou le plafond à l’intérieur.'},
-    napalm:{name:'Napalm', ico:'🔥', cd:3, desc:'Petit obus qui répand 6 gouttes de feu autour de l’impact (14 + 9 dégâts par goutte).'},
-    shotgun:{name:'Chevrotine', ico:'💨', cd:2, desc:'5 plombs en éventail, courte portée (10 dégâts chacun). Terrible à bout portant.'},
-    mega:{name:'Méga-bombe', ico:'💣', cd:5, desc:'Obus lent et lourd : énorme cratère (40 dégâts) qui fait sauter terre et pierre.'},
-    laser:{name:'Laser', ico:'🔴', cd:3, desc:'Rayon tout droit qui traverse le terrain sur sa route (24 dégâts au tank touché).'},
-    mines:{name:'Mines', ico:'🧨', cd:3, desc:'Lance 3 mines qui restent au sol jusqu’à ce qu’un tank passe dessus (22 dégâts chacune). Elles sautent aussi dans une explosion.'},
-    hole:{name:'Trou noir', ico:'🕳️', cd:4, desc:'À l’impact, aspire les tanks proches pendant 1 seconde, puis implose (28 dégâts).'},
-    quake:{name:'Séisme', ico:'🌋', cd:4, desc:'Onde de choc : 16 dégâts à tous les tanks posés au sol à moins de 260 px de l’impact, qui sont projetés en l’air.'},
-    cryo:{name:'Cryo', ico:'❄️', cd:3, desc:'Obus glacé (18 dégâts) : les tanks touchés sont gelés et ratent leur prochain tour.'},
+    drill:{name:'Foreuse', ico:'🌀', cd:2, dmg:'30', top:30, r:26, desc:'Traverse la terre et la pierre un instant, puis explose (30 dégâts).'},
+    bounce:{name:'Rebondisseuse', ico:'🏀', cd:2, short:'Rebond', dmg:'28', top:28, r:30, desc:'Rebondit 3 fois sur le terrain avant d’exploser (28 dégâts) — ou au contact d’un tank.'},
+    sniper:{name:'Fusil de précision', ico:'🎯', cd:1, short:'Fusil', dmg:'24', top:24, r:14, desc:'Balle en ligne droite, sans gravité (24 dégâts). La puissance ne compte pas.'},
+    airstrike:{name:'Frappe aérienne', ico:'✈️', cd:4, short:'Frappe', dmg:'3 × 18', top:54, r:26, desc:'3 obus tombent autour du point visé (18 dégâts chacun), depuis le ciel… ou le plafond à l’intérieur.'},
+    napalm:{name:'Napalm', ico:'🔥', cd:3, dmg:'14 + 6 × 9', top:68, r:22, desc:'Petit obus qui répand 6 gouttes de feu autour de l’impact (14 + 9 dégâts par goutte).'},
+    shotgun:{name:'Chevrotine', ico:'💨', cd:2, dmg:'5 × 10', top:50, r:14, desc:'5 plombs en éventail, courte portée (10 dégâts chacun). Terrible à bout portant.'},
+    mega:{name:'Méga-bombe', ico:'💣', cd:5, short:'Méga', dmg:'40', top:40, r:80, desc:'Obus lent et lourd : énorme cratère (40 dégâts) qui fait sauter terre et pierre.'},
+    laser:{name:'Laser', ico:'🔴', cd:3, dmg:'24', top:24, r:16, desc:'Rayon tout droit qui traverse le terrain sur sa route (24 dégâts au tank touché).'},
+    mines:{name:'Mines', ico:'🧨', cd:3, dmg:'3 × 22', top:66, r:26, desc:'Lance 3 mines qui restent au sol jusqu’à ce qu’un tank passe dessus (22 dégâts chacune). Elles sautent aussi dans une explosion.'},
+    hole:{name:'Trou noir', ico:'🕳️', cd:4, dmg:'28', top:28, r:44, desc:'À l’impact, aspire les tanks proches pendant 1 seconde, puis implose (28 dégâts).'},
+    quake:{name:'Séisme', ico:'🌋', cd:4, dmg:'12 + 16', top:28, r:260, desc:'Onde de choc : 16 dégâts à tous les tanks posés au sol à moins de 260 px de l’impact, qui sont projetés en l’air.'},
+    cryo:{name:'Cryo', ico:'❄️', cd:3, dmg:'18', top:18, r:30, desc:'Obus glacé (18 dégâts) : les tanks touchés sont gelés et ratent leur prochain tour.'},
     /* gadgets utilitaires : pas de dégâts, mais de quoi bouger et construire */
-    pearl:{name:'Perle de téléportation', ico:'🟣', cd:3, util:true, desc:'Gadget : lance une perle (en cloche, comme un obus). Là où elle touche le terrain ou un tank, tu te téléportes. Perdue si elle tombe à l’eau ou sort de la carte.'},
+    pearl:{name:'Perle de téléportation', ico:'🟣', cd:3, short:'Perle', util:true, desc:'Gadget : lance une perle (en cloche, comme un obus). Là où elle touche le terrain ou un tank, tu te téléportes. Perdue si elle tombe à l’eau ou sort de la carte.'},
     hook:{name:'Grappin', ico:'🪝', cd:2, util:true, desc:'Gadget : crochet tiré tout droit (400 px, sans gravité). Sur le terrain, il te tracte jusqu’au point d’accroche (et te hisse sur le rebord). Sur un tank ennemi, c’est lui qui est tiré vers toi.'},
     ladder:{name:'Échelle', ico:'🪜', cd:3, util:true, desc:'Gadget : une échelle se dresse sous ton tank et te hisse à la verticale. La puissance règle la hauteur (50 à 240 px). Elle reste en place (on peut la détruire).'},
     bridge:{name:'Pont', ico:'🌉', cd:3, util:true, desc:'Gadget : pose un pont de planches depuis tes roues, dans la direction visée (pente de 30° au plus : ça fait aussi une rampe). La puissance règle la longueur (60 à 280 px).'}
@@ -4020,16 +4022,17 @@
     }
     return TEAM_COLORS[team||0];
   }
-  /* ----- écrans de sélection (tank, carte) -----
+  /* ----- écrans de sélection (tank, arme, carte) -----
      En haut, une grande fiche (image + infos) ; dessous, la grille de tuiles. La fiche montre le
      choix en cours, ou la tuile survolée (souris, clavier) sans la choisir. Toutes les fiches sont
      empilées dans la même case : sa hauteur ne change jamais, les tuiles ne bougent pas sous le doigt. */
-  var peek={tank:null, map:null};
+  var peek={tank:null, weapon:null, map:null};
+  function sheetEl(kind, part){ return $('bots'+kind.charAt(0).toUpperCase()+kind.slice(1)+part); }   /* botsTankInfos, botsMapGrid… */
   function pickTile(kind, key, cls, html, label, pick){
     var b=document.createElement('button'); b.type='button';
     b.className='bots-tile '+cls; b.setAttribute('data-'+kind, key); b.setAttribute('aria-label', label);
     b.innerHTML='<span class="bots-tile-in">'+html+'</span>';
-    var show=kind==='tank' ? showTankSheet : showMapSheet;
+    var show={tank:showTankSheet, weapon:showWeaponSheet, map:showMapSheet}[kind];
     function look(k){ if(peek[kind]!==k){ peek[kind]=k; show(); } }
     b.addEventListener('click', function(){ pick(key); });
     b.addEventListener('pointerenter', function(e){ if(e.pointerType==='mouse') look(key); });
@@ -4038,19 +4041,19 @@
     b.addEventListener('blur', function(){ look(null); });
     return b;
   }
-  function sheetStat(label, v, n){
+  function sheetStat(label, v, n, cls){
     v=Math.round(clamp(v,0,1)*100);
-    return '<div class="bots-stat"><span>'+label+(n ? ' <b>'+n+'</b>' : '')+'</span><div class="bots-stat-bar" role="img" aria-label="'+label+' : '+v+' %"><i style="width:'+v+'%"></i></div></div>';
+    return '<div class="bots-stat'+(cls ? ' '+cls : '')+'"><span>'+label+(n ? ' <b>'+n+'</b>' : '')+'</span><div class="bots-stat-bar" role="img" aria-label="'+label+' : '+v+' %"><i style="width:'+v+'%"></i></div></div>';
   }
   /* affiche la fiche voulue ; renvoie true si elle vient de changer */
   function showSheet(kind, key, chosen, tag){
-    var box=$(kind==='tank' ? 'botsTankInfos' : 'botsMapInfos'), was=box.getAttribute('data-on');
+    var box=sheetEl(kind,'Infos'), was=box.getAttribute('data-on');
     Array.prototype.forEach.call(box.children, function(el){ el.classList.toggle('on', el.getAttribute('data-key')===key); });
     box.setAttribute('data-on', key);
-    var t=$(kind==='tank' ? 'botsTankTag' : 'botsMapTag');
+    var t=sheetEl(kind,'Tag');
     t.firstChild.textContent = key===chosen ? tag : 'Aperçu';
     t.classList.toggle('peek', key!==chosen);
-    Array.prototype.forEach.call($(kind==='tank' ? 'botsTankGrid' : 'botsMapGrid').children, function(b){
+    Array.prototype.forEach.call(sheetEl(kind,'Grid').children, function(b){
       var k=b.getAttribute('data-'+kind);
       b.classList.toggle('selected', k===chosen); b.classList.toggle('peek', k===key && key!==chosen);
       b.setAttribute('aria-pressed', k===chosen ? 'true' : 'false');
@@ -4116,33 +4119,202 @@
     ring('#fff', o.rim && o.ink+o.rim); ring('#000', o.ink);
     c.drawImage(stickA, o.x-ox, o.y-oy);
   }
-  /* la grande image du tank : elle vit (rotors, canon, flottement) tant qu'on la voit à l'écran */
-  var tankStage=(function(){
-    var cv=$('botsTankStage'), raf=0, last=0, seen=false;
-    var calm=window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
-    var st={type:'ranger', t0:0, calm:function(){ return calm.matches; }, draw:function(){ paint(performance.now()); }};
-    function paint(now){
+  /* image animée d'une fiche : redessinée seulement tant qu'on la voit à l'écran (une seule fois si
+     l'appareil demande moins d'animations). paint(canvas, largeur, hauteur, densité, maintenant) */
+  var calm=window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
+  function liveStage(id, every, paint){
+    var cv=$(id), raf=0, last=0, st={seen:false, draw:function(){ frame(performance.now()); }};
+    function frame(now){
       var r=cv.getBoundingClientRect(), d=Math.min(2, window.devicePixelRatio||1), w=Math.round(r.width*d), h=Math.round(r.height*d);
       if(!w || !h) return;
       if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
-      var c=cv.getContext('2d'); c.clearRect(0,0,w,h);
-      var s=TANKS[st.type], tall=mySkin.acc!=='none', k=Math.min(w/66, h/(tall ? 53 : 47))*Math.pow(30/s.w, 0.55), inn=calm.matches || !seen ? 1 : clamp((now-st.t0)/260,0,1);
-      var x=w*0.46-(1-ease(inn))*w*0.3, y=h*(tall ? 0.7 : 0.62), sw=s.w*k*0.62;
-      c.fillStyle='rgba(0,0,0,0.5)'; c.beginPath(); c.ellipse(x, y+s.h*k*0.62, sw, sw*0.13, 0, 0, Math.PI*2); c.fill();
-      drawSticker(cv, st.type, {x:x, y:y, k:k, ink:2.5*d, rim:3*d, aim:Math.PI/6+(calm.matches ? 0 : Math.sin(now/900)*0.09)});
+      paint(cv, w, h, d, now);
     }
     function loop(now){
-      raf=0; if(!seen) return;
-      if(now-last>38){ last=now; paint(now); }
+      raf=0; if(!st.seen) return;
+      if(now-last>every){ last=now; frame(now); }
       raf=requestAnimationFrame(loop);
     }
     if(window.ResizeObserver) new ResizeObserver(function(){ st.draw(); }).observe(cv);
     if(window.IntersectionObserver && !calm.matches) new IntersectionObserver(function(es){
-      seen=es[es.length-1].isIntersecting;
-      if(seen && !raf) raf=requestAnimationFrame(loop);
+      st.seen=es[es.length-1].isIntersecting;
+      if(st.seen && !raf) raf=requestAnimationFrame(loop);
     }).observe(cv);
     return st;
+  }
+  /* le tank en grand : canon, rotors et flottement */
+  var tankStage=liveStage('botsTankStage', 38, function(cv, w, h, d, now){
+    var c=cv.getContext('2d'); c.clearRect(0,0,w,h);
+    var s=TANKS[tankStage.type], tall=mySkin.acc!=='none', still=calm.matches || !tankStage.seen;
+    var k=Math.min(w/66, h/(tall ? 53 : 47))*Math.pow(30/s.w, 0.55), inn=still ? 1 : clamp((now-tankStage.t0)/260,0,1);
+    var x=w*0.46-(1-ease(inn))*w*0.3, y=h*(tall ? 0.7 : 0.62), sw=s.w*k*0.62;
+    c.fillStyle='rgba(0,0,0,0.5)'; c.beginPath(); c.ellipse(x, y+s.h*k*0.62, sw, sw*0.13, 0, 0, Math.PI*2); c.fill();
+    drawSticker(cv, tankStage.type, {x:x, y:y, k:k, ink:2.5*d, rim:3*d, aim:Math.PI/6+(calm.matches ? 0 : Math.sin(now/900)*0.09)});
+  });
+  tankStage.type='ranger'; tankStage.t0=0;
+
+  /* ----- démonstration des armes -----
+     La fiche d'une arme joue en boucle un vrai tour, calculé par simulateTurn sur un petit terrain :
+     ton tank tire, la cible encaisse. Une scène : w (largeur montrée), a et p (angle en degrés et
+     puissance du tir), foe (abscisse de la cible), land (reliefs [x0, x1, hauteur, arrondi]), deep
+     (profondeur montrée sous le sol), then (tours suivants : [qui, action]). Le bout du canon est
+     toujours au même endroit : le tir tombe juste quel que soit le tank. */
+  var DEMO_G=400, DEMO_X=120, DEMO_X0=70;
+  var DEMOS={
+    drill:{w:330, a:14, p:0.8, foe:330, land:[[195,295,64,1]]},
+    bounce:{w:330, a:36, p:0.35, foe:330},
+    sniper:{w:340, a:-1.5, p:1, foe:350},
+    airstrike:{w:330, a:0, p:0.45, foe:320, land:[[205,245,70]]},
+    napalm:{w:330, a:55, p:0.57, foe:315},
+    shotgun:{w:290, a:2, p:1, foe:225},
+    mega:{w:360, a:45, p:0.7, foe:330, deep:80},
+    laser:{w:330, a:-1.5, p:1, foe:330, land:[[195,290,56,1]]},
+    mines:{w:330, a:60, p:0.46, foe:340, then:[[1,{kind:'move', a:Math.PI, p:0.8}]]},
+    hole:{w:330, a:45, p:0.56, foe:340},
+    quake:{w:330, a:35, p:0.6, foe:330},
+    cryo:{w:330, a:45, p:0.5, foe:315},
+    pearl:{w:330, a:61, p:0.61, land:[[255,480,72]]},
+    hook:{w:330, a:18, p:1, land:[[250,480,88]]},
+    ladder:{w:400, a:90, p:0.2, foe:320, land:[[190,225,60]], then:[[0,{kind:'shot', a:0, p:0.5}]]},
+    bridge:{w:330, a:0, p:0.5, land:[[165,275,-120]], deep:60, then:[[0,{kind:'move', a:0, p:1}]]}
+  };
+  var demo=(function(){
+    var dv=null, d=null, key='', T=null, D=null, bg=null, tc=null, img=null, runs={};
+    /* les dessins et effets du combat travaillent sur « view » et « ctx » : on leur prête ceux de la démo */
+    function borrow(cv, fn){
+      var v=view, c=ctx; view=dv; if(cv) ctx=cv.getContext('2d');
+      try{ return fn(); } finally{ dv=view; view=v; ctx=c; }
+    }
+    function grid(sc){
+      var g=newGrid();
+      for(var cx=0;cx<GW;cx++){
+        var x=cx*CELL+2, top=DEMO_G;
+        (sc.land||[]).forEach(function(l){ if(x>l[0] && x<l[1]) top=DEMO_G-(l[3] ? l[2]*Math.sqrt(Math.sin((x-l[0])/(l[1]-l[0])*Math.PI)) : l[2]); });
+        for(var cy=Math.round(top/CELL);cy<GH;cy++) g[cy*GW+cx]=cy>GH-5 ? STONE : DIRT;
+      }
+      return g;
+    }
+    function tanks(sc, wk, type){
+      var a=sc.a*Math.PI/180, s=TANKS[type], out=[{seat:0, team:0, type:type, x:Math.round(DEMO_X-Math.cos(a)*(s.w/2+4)), aim:a, weapon:wk}];
+      if(sc.foe) out.push({seat:1, team:1, type:'ranger', x:sc.foe, aim:Math.PI*0.86, weapon:'drill'});
+      out.forEach(function(t){ t.hp=TANKS[t.type].hp; t.alive=true; t.grounded=true; t.vx=0; t.vy=0; t.cds={atk:0,surv:0,spec:0}; t.y=DEMO_G-TANKS[t.type].h/2; });
+      return out;
+    }
+    /* les tours de la scène, calculés une fois pour chaque couple arme / tank */
+    function run(wk, type){
+      var id=wk+'|'+type; if(runs[id]) return runs[id];
+      var sc=DEMOS[wk], st={grid:grid(sc), tanks:tanks(sc, wk, type), waterY:H+40, grav:1, wind:0, mines:[], mineId:0, crates:[], builds:[]};
+      return runs[id]=[[0,{kind:'spec', a:sc.a*Math.PI/180, p:sc.p}]].concat(sc.then||[]).map(function(q){
+        var acts={}; acts[q[0]]=q[1];
+        var res=simulateTurn(st, acts);
+        /* un tank projeté peut rouler longtemps hors du cadre : on coupe un peu après le dernier effet */
+        var end=res.events.reduce(function(m, e){ return Math.max(m, e.t); }, 0)+60;
+        return {seat:q[0], aim:q[1].kind==='move' ? null : q[1].a, frames:res.frames.filter(function(f){ return f.t<=end; }), events:res.events};
+      });
+    }
+    function repaint(x0,y0,x1,y1){
+      x0=Math.max(DEMO_X0-10, Math.floor(x0)); y0=Math.max(200, Math.floor(y0)); x1=Math.min(DEMO_X0+D.w+10, Math.ceil(x1)); y1=Math.min(H, Math.ceil(y1));
+      if(x1<=x0 || y1<=y0) return;
+      CG.botsMaps.paintTerrain(img, dv.grid, 'shibuya', x0, y0, x1, y1);
+      tc.getContext('2d').putImageData(img, 0, 0, x0, y0, x1-x0, y1-y0);
+    }
+    function hit(e){
+      var t=findViewTank(e.seat);
+      if(e.type==='boom' || e.type==='drill'){
+        var r=e.r||9; carve(view.grid, e.x, e.y, r, e.wr===undefined ? r : e.wr); repaint(e.x-r-20, e.y-r-20, e.x+r+20, e.y+r+24);
+        if(e.type==='drill') addSparks(e.x, e.y, '#c89b6d', 3);
+        else { addExplosion(e.x, e.y, r); if(r>=40) addShake(r/12, 380); }
+      } else if(e.type==='build'){
+        e.cells.forEach(function(i){ view.grid[i]=DIRT; });
+        view.builds.push(e.b); repaint(0,0,W,H);
+      }
+      else if(e.type==='dmg'){ t.hp=Math.max(0,t.hp-e.n); dmgText(t, e.n); }
+      else if(e.type==='freeze'){ t.frozen=true; addText(t.x, t.y-44, '❄️ GELÉ', '#9ae6ff'); addSparks(t.x, t.y-6, '#dff8ff', 12); }
+      else if(e.type==='bounce' || e.type==='hook') addSparks(e.x, e.y, '#ffffff', 6);
+      else if(e.type==='tele'){ addSparks(e.x0, e.y0, '#b388ff', 14); addSparks(e.x, e.y, '#00e5ff', 14); }
+      else if(e.type==='mineset') view.mines.push({id:e.id, x:e.x, y:e.y});
+      else if(e.type==='minegone') view.mines=view.mines.filter(function(m){ return m.id!==e.id; });
+      else if(e.type==='hole') view.holes.push({x:e.x, y:e.y, life:e.n/TPS, max:e.n/TPS});
+      else if(e.type==='quake'){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:e.r||260, quake:true}); addShake(6, 700); }
+    }
+    /* retour au début de la scène */
+    function reset(){
+      if(!bg){
+        bg=document.createElement('canvas'); bg.width=W; bg.height=H; CG.botsMaps.paintBackground(bg.getContext('2d'), 'shibuya', 7);
+        tc=document.createElement('canvas'); tc.width=W; tc.height=H; img=tc.getContext('2d').createImageData(W,H);
+      }
+      D=DEMOS[d.wk]; T={list:run(d.wk, d.type), i:-1, wait:0.55, clock:0};
+      dv={grid:grid(D), tanks:tanks(D, d.wk, d.type), projs:[], trails:{}, particles:[], texts:[], builds:[], mines:[], holes:[], map:'shibuya', mode:'chal'};
+      tc.getContext('2d').clearRect(0,0,W,H); repaint(0,0,W,H);
+    }
+    /* avance de dt secondes : une pause, le tour, une pause, le tour suivant… et on recommence */
+    function step(dt){
+      T.clock+=dt*1000;
+      if(T.play){ if(playStep(T.play, T.clock, 0.8)){ T.play=null; view.projs=[]; T.wait=T.i<T.list.length-1 ? 0.35 : 1; } return; }
+      T.wait-=dt; if(T.wait>0) return;
+      if(++T.i>=T.list.length) return true;
+      var turn=T.list[T.i];
+      if(turn.aim!==null) view.tanks[turn.seat].aim=turn.aim;
+      T.play={msg:turn, start:T.clock, evIdx:0, kinds:projKinds(turn), apply:hit}; view.trails={};
+    }
+    function draw(cv, w, h, now, dt){
+      var k=w/D.w, y0=DEMO_G+(D.deep||34)-h/k, sh=view.shake && view.shake.until>now ? view.shake.amp*(view.shake.until-now)/view.shake.ms : 0;
+      ctx.setTransform(1,0,0,1,0,0);
+      var bk=Math.max(w/W, h/H)*1.15; ctx.drawImage(bg, w-W*bk*0.98, h-H*bk, W*bk, H*bk);
+      ctx.setTransform(k,0,0,k,(-DEMO_X0+(Math.random()-0.5)*2*sh)*k,(-y0+(Math.random()-0.5)*2*sh)*k);
+      ctx.drawImage(tc,0,0);
+      ctx.save(); ctx.shadowColor='rgba(255,255,255,0.75)'; ctx.shadowBlur=8;
+      view.tanks.forEach(function(t){ t.acc=t.seat ? 'none' : mySkin.acc; drawTank(ctx, t, t.seat ? AI_COLOR : demoPaint, 1); });
+      ctx.restore();
+      var foe=view.tanks[1];
+      if(foe){ ctx.fillStyle='#000'; ctx.fillRect(foe.x-21, foe.y-31, 42, 7); ctx.fillStyle='#ff2a2a'; ctx.fillRect(foe.x-20, foe.y-30, 40*foe.hp/TANKS[foe.type].hp, 5); }
+      drawBuilds(); drawMines(now); drawHoles(dt, now);
+      view.projs.forEach(function(p){ drawProj(ctx, p, view.trails[p.id]||[], now); });
+      drawParticles(dt);
+    }
+    var demoPaint='', last=0;
+    var st=liveStage('botsWeaponStage', 15, function(cv, w, h, dens, now){
+      if(!d) return;
+      var dt=clamp((now-last)/1000, 0, 0.05), live=st.seen && !calm.matches; last=now; demoPaint=myPaint();
+      if(!live) dt=0;
+      if(live && borrow(null, function(){ return step(dt); })) reset();
+      borrow(cv, function(){ draw(cv, w, h, now, dt); });
+    });
+    /* sans animation : on s'arrête sur le projectile en vol (ou sur le résultat, s'il n'y en a pas) */
+    function still(){
+      var ev=T.list[0].events.filter(function(e){ return /^(boom|tele|hook|mineset)$/.test(e.type); })[0], end=ev ? ev.t/TPS/0.8*0.7 : 9;
+      borrow(null, function(){ T.wait=0; step(0); for(var t=0;t<end && T.play;t+=0.02) step(0.02); view.particles=[]; view.texts=[]; });
+    }
+    return {show:function(wk, type){
+      if(key===wk+'|'+type){ st.draw(); return; }
+      key=wk+'|'+type; d={wk:wk, type:type}; reset(); if(calm.matches) still(); st.draw();
+    }};
   })();
+  function renderWeapons(){
+    var grid=$('botsWeaponGrid');
+    if(grid.childElementCount!==WEAPON_ORDER.length){
+      grid.innerHTML=''; $('botsWeaponInfos').innerHTML='';
+      WEAPON_ORDER.forEach(function(k){
+        var w=WEAPONS[k], info=document.createElement('div');
+        info.className='bots-sheet-info'; info.setAttribute('data-key', k);
+        info.innerHTML='<h4>'+w.name+' <small>'+(WEAPON_TAG[k] || (w.util ? 'Gadget' : 'En cloche'))+'</small></h4>'+
+          '<div class="bots-stats">'+sheetStat('Dégâts', (w.top||0)/68, w.dmg||'aucun')+
+          (w.util ? sheetStat('Portée', WEAPON_REACH[k]/740, WEAPON_REACH[k]+' px') : sheetStat('Rayon', w.r/80, w.r+' px'))+
+          sheetStat('Recharge', w.cd/5, w.cd+' tour'+(w.cd>1?'s':''), 'wait')+'</div>'+
+          '<p>'+w.desc.replace(/^Gadget : (.)/, function(m, c){ return c.toUpperCase(); })+'</p>';
+        $('botsWeaponInfos').appendChild(info);
+        grid.appendChild(pickTile('weapon', k, 'bots-weapon-card', '<span class="ico">'+w.ico+'</span><b>'+(w.short||w.name)+'</b>', w.name, function(){ mySkin.weapon=k; sfxToggle(); sendSkin(); }));
+      });
+    }
+    showWeaponSheet();
+  }
+  /* étiquette de la fiche (sinon « En cloche ») et portée des gadgets, en px (perle : à 45°, sur terrain plat) */
+  var WEAPON_TAG={sniper:'Tir droit', laser:'Tir droit', airstrike:'Du ciel', shotgun:'Courte portée'}, WEAPON_REACH={pearl:740, hook:400, ladder:240, bridge:280};
+  function showWeaponSheet(){
+    var me=bs.players[botsMySeat], key=peek.weapon||mySkin.weapon;
+    showSheet('weapon', key, mySkin.weapon, 'Ton arme');
+    demo.show(key, me ? me.tank : 'ranger');
+  }
   (function(){
     var btns=$('botsTeamPicker').querySelectorAll('button');
     for(var i=0;i<btns.length;i++){
@@ -4177,12 +4349,6 @@
         b.addEventListener('click', function(){ if(!unlocked(k)){ shake(b); return; } mySkin.acc=k; sfxToggle(); sendSkin(); });
         $('botsAccPicker').appendChild(b);
       });
-      WEAPON_ORDER.forEach(function(k){
-        var w=WEAPONS[k], b=document.createElement('button'); b.type='button'; b.className='bots-weapon-card'; b.setAttribute('data-w', k);
-        b.innerHTML='<span class="ico">'+w.ico+'</span><b>'+w.name+'</b><small>💥 '+DMG_TXT[k]+' · recharge '+w.cd+' tour'+(w.cd>1?'s':'')+'</small><small>'+w.desc+'</small>';
-        b.addEventListener('click', function(){ mySkin.weapon=k; sfxToggle(); sendSkin(); });
-        $('botsWeaponGrid').appendChild(b);
-      });
     }
     Array.prototype.forEach.call(pp.querySelectorAll('.bots-swatch'), function(b){
       var c=b.getAttribute('data-c'), ok=unlocked(c);
@@ -4195,7 +4361,7 @@
       b.querySelector('span').textContent = ok ? ACCS[k] : '🔒 '+ACCS[k]+' (niv. '+UNLOCK[k]+')';
     });
     renderProgress();
-    Array.prototype.forEach.call($('botsWeaponGrid').querySelectorAll('button'), function(b){ b.classList.toggle('selected', b.getAttribute('data-w')===mySkin.weapon); });
+    renderWeapons();
     $('botsPaintNote').hidden = bs.mode!=='2v2';
   }
   /* Cartes : aperçu généré localement (graine fixe), choix par l'hôte. Les invités voient son choix
@@ -4247,7 +4413,7 @@
       c.font='130px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor='#000'; c.shadowBlur=30;
       c.fillStyle='#fff'; c.fillText('🎲', cv.width*0.47, cv.height*0.54); c.shadowBlur=0;
     }
-    if(cv.animate && !tankStage.calm()) cv.animate([{opacity:0.2, transform:'scale(1.06)'},{opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
+    if(cv.animate && !calm.matches) cv.animate([{opacity:0.2, transform:'scale(1.06)'},{opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
   }
   var mapArts={};
   function mapArt(key){
@@ -4613,12 +4779,12 @@
     var tick=r.tick;
     /* événements arrivés à ce moment */
     while(r.evIdx<msg.events.length && msg.events[r.evIdx].t<=tick){
-      applyEvent(msg.events[r.evIdx]);
+      (r.apply||applyEvent)(msg.events[r.evIdx]);
       r.evIdx++;
     }
     var last=frames[frames.length-1];
     if(tick>=last.t){
-      while(r.evIdx<msg.events.length){ applyEvent(msg.events[r.evIdx]); r.evIdx++; }
+      while(r.evIdx<msg.events.length){ (r.apply||applyEvent)(msg.events[r.evIdx]); r.evIdx++; }
       return true;
     }
     var i=0;
@@ -6467,6 +6633,40 @@
     });
   }
   var lastFrame=performance.now();
+  /* particules et textes qui montent (dégâts, K.O.…) */
+  function drawParticles(dt){
+    view.particles=view.particles.filter(function(p){
+      p.life-=dt;
+      if(p.life<=0) return false;
+      if(p.ring && p.quake){
+        var kq=1-p.life/p.max;
+        ctx.strokeStyle='rgba(190,140,80,'+(1-kq)+')'; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r*kq,p.r*kq*0.25,0,0,Math.PI*2); ctx.stroke();
+      } else if(p.ring){
+        var k=1-p.life/p.max;
+        ctx.strokeStyle='rgba(255,230,0,'+(1-k)+')'; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*(0.4+k*0.8),0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle='rgba(255,0,51,'+(0.5*(1-k))+')';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*(0.3+k*0.6),0,Math.PI*2); ctx.fill();
+      } else {
+        p.vy+=300*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+        ctx.globalAlpha=Math.max(0,p.life/p.max);
+        ctx.fillStyle=p.c; ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);
+        ctx.globalAlpha=1;
+      }
+      return true;
+    });
+    view.texts=view.texts.filter(function(tx){
+      tx.life-=dt; tx.y-=28*dt;
+      if(tx.life<=0) return false;
+      ctx.globalAlpha=Math.min(1,tx.life);
+      ctx.font='bold '+(tx.big?44:(tx.size||20))+'px "Bebas Neue", Oswald, sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle='#000'; ctx.fillText(tx.txt, tx.x+2, tx.y+2);
+      ctx.fillStyle=tx.c; ctx.fillText(tx.txt, tx.x, tx.y);
+      ctx.globalAlpha=1;
+      return true;
+    });
+  }
   function render(now){
     requestAnimationFrame(render);
     if(!$('bots-screen-battle').classList.contains('active') || !view.grid) return;
@@ -6510,38 +6710,7 @@
     drawFlag(now);
     drawGoals(now);
     drawBolts(dt);
-    /* particules */
-    view.particles=view.particles.filter(function(p){
-      p.life-=dt;
-      if(p.life<=0) return false;
-      if(p.ring && p.quake){
-        var kq=1-p.life/p.max;
-        ctx.strokeStyle='rgba(190,140,80,'+(1-kq)+')'; ctx.lineWidth=6;
-        ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r*kq,p.r*kq*0.25,0,0,Math.PI*2); ctx.stroke();
-      } else if(p.ring){
-        var k=1-p.life/p.max;
-        ctx.strokeStyle='rgba(255,230,0,'+(1-k)+')'; ctx.lineWidth=4;
-        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*(0.4+k*0.8),0,Math.PI*2); ctx.stroke();
-        ctx.fillStyle='rgba(255,0,51,'+(0.5*(1-k))+')';
-        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*(0.3+k*0.6),0,Math.PI*2); ctx.fill();
-      } else {
-        p.vy+=300*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
-        ctx.globalAlpha=Math.max(0,p.life/p.max);
-        ctx.fillStyle=p.c; ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);
-        ctx.globalAlpha=1;
-      }
-      return true;
-    });
-    view.texts=view.texts.filter(function(tx){
-      tx.life-=dt; tx.y-=28*dt;
-      if(tx.life<=0) return false;
-      ctx.globalAlpha=Math.min(1,tx.life);
-      ctx.font='bold '+(tx.big?44:(tx.size||20))+'px "Bebas Neue", Oswald, sans-serif'; ctx.textAlign='center';
-      ctx.fillStyle='#000'; ctx.fillText(tx.txt, tx.x+2, tx.y+2);
-      ctx.fillStyle=tx.c; ctx.fillText(tx.txt, tx.x, tx.y);
-      ctx.globalAlpha=1;
-      return true;
-    });
+    drawParticles(dt);
     drawSay(now);
     drawAbilityPreview(now);
     drawAimArrow();

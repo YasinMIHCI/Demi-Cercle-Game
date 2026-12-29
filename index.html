@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=83">
+<link rel="stylesheet" href="css/style.css?v=84">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=83"></script>
-<script src="js/intro.js?v=83"></script>
+<script src="js/audio.js?v=84"></script>
+<script src="js/intro.js?v=84"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2358,7 +2358,11 @@
         <div class="format-toggle bots-acc" id="botsAccPicker"></div>
 
         <h3 class="rules-subhead">ARME SPÉCIALE</h3>
-        <div class="bots-weapon-grid" id="botsWeaponGrid"></div>
+        <div class="bots-sheet wide">
+          <div class="bots-sheet-stage"><canvas id="botsWeaponStage" aria-hidden="true"></canvas><span class="bots-sheet-tag" id="botsWeaponTag"><span>Ton arme</span></span></div>
+          <div class="bots-sheet-infos" id="botsWeaponInfos"></div>
+        </div>
+        <div class="bots-tiles bots-weapon-grid" id="botsWeaponGrid" role="group" aria-label="Armes spéciales"></div>
 
         <div id="botsTeamPicker" style="display:none;">
           <h3 class="rules-subhead">CHOISIS TON ÉQUIPE</h3>
@@ -2369,7 +2373,7 @@
         </div>
 
         <h3 class="rules-subhead">CARTE</h3>
-        <div class="bots-sheet map">
+        <div class="bots-sheet wide">
           <div class="bots-sheet-stage"><canvas id="botsMapStage" width="640" height="360" aria-hidden="true"></canvas><span class="bots-sheet-tag" id="botsMapTag"><span>Carte choisie</span></span></div>
           <div class="bots-sheet-infos" id="botsMapInfos"></div>
         </div>
@@ -3424,33 +3428,33 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=83"></script>
-<script src="js/net.js?v=83"></script>
+<script src="js/common.js?v=84"></script>
+<script src="js/net.js?v=84"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=83" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=83" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=83" as="script">
-<link rel="prefetch" href="js/loup.js?v=83" as="script">
-<link rel="prefetch" href="js/garou.js?v=83" as="script">
-<link rel="prefetch" href="js/classement.js?v=83" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=83" as="script">
-<link rel="prefetch" href="js/emoji.js?v=83" as="script">
-<link rel="prefetch" href="js/chaine.js?v=83" as="script">
-<link rel="prefetch" href="js/esprits.js?v=83" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=83" as="script">
-<link rel="prefetch" href="js/bac.js?v=83" as="script">
-<link rel="prefetch" href="js/bombe.js?v=83" as="script">
-<link rel="prefetch" href="js/dernier.js?v=83" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=83" as="script">
-<link rel="prefetch" href="js/enchere.js?v=83" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=83" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=83" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=83" as="script">
-<link rel="prefetch" href="js/bots.js?v=83" as="script">
-<script src="js/pwa.js?v=83"></script>
-<script src="js/party.js?v=83"></script>
-<script src="js/account.js?v=83"></script>
-<script src="js/join.js?v=83"></script>
-<script src="js/hub.js?v=83"></script>
+<link rel="prefetch" href="js/demicercle.js?v=84" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=84" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=84" as="script">
+<link rel="prefetch" href="js/loup.js?v=84" as="script">
+<link rel="prefetch" href="js/garou.js?v=84" as="script">
+<link rel="prefetch" href="js/classement.js?v=84" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=84" as="script">
+<link rel="prefetch" href="js/emoji.js?v=84" as="script">
+<link rel="prefetch" href="js/chaine.js?v=84" as="script">
+<link rel="prefetch" href="js/esprits.js?v=84" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=84" as="script">
+<link rel="prefetch" href="js/bac.js?v=84" as="script">
+<link rel="prefetch" href="js/bombe.js?v=84" as="script">
+<link rel="prefetch" href="js/dernier.js?v=84" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=84" as="script">
+<link rel="prefetch" href="js/enchere.js?v=84" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=84" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=84" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=84" as="script">
+<link rel="prefetch" href="js/bots.js?v=84" as="script">
+<script src="js/pwa.js?v=84"></script>
+<script src="js/party.js?v=84"></script>
+<script src="js/account.js?v=84"></script>
+<script src="js/join.js?v=84"></script>
+<script src="js/hub.js?v=84"></script>
 </body>
 </html>

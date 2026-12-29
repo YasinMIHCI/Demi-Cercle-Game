@@ -201,9 +201,10 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   aérienne, napalm, chevrotine, méga-bombe, laser, **mines** (restent au sol d'un tour à
   l'autre), **trou noir** (aspire puis implose), **séisme** (onde de choc qui soulève les
   tanks au sol) et **cryo** (gèle : le tank touché rate son tour suivant).
-- **Écran de sélection** du tank et de la carte : une grande fiche (image, jauges, compétences) et,
-  dessous, la grille des tuiles. Survoler une tuile montre sa fiche sans la choisir ; les invités peuvent
-  parcourir les cartes, l'hôte choisit.
+- **Écran de sélection** du tank, de l'arme spéciale et de la carte : une grande fiche (image, jauges,
+  description) et, dessous, la grille des tuiles. Survoler une tuile montre sa fiche sans la choisir ; les
+  invités peuvent parcourir les cartes, l'hôte choisit. La fiche d'une arme joue en boucle une
+  **démonstration** : un vrai tour calculé par le moteur du jeu, avec ton tank (scènes : `DEMOS` dans `js/bots.js`).
 - À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
   lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
 - **15 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
