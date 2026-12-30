@@ -253,6 +253,11 @@
     },
     gongBig:function(K){ SOUNDS.gong(K, 116, 2.6, 1.1); K.tone({d:0.7, v:0.4, f:100, f2:30}); },
     /* BA-DA-BOUM, puis le chat miaule : une voix (dents de scie) passée dans deux résonances « mi-a-ou » */
+    nova:function(K){
+      SOUNDS.boom(K, 0, 0.95); SOUNDS.boom(K, 0.12, 0.7); SOUNDS.boom(K, 0.5, 0.45);
+      K.tone({d:2.3, v:0.5, f:74, f2:21, g:0.9}); K.tone({t:0.06, d:1.6, v:0.12, f:620, f2:48, w:'sawtooth'});
+      K.hiss({t:0.1, d:2.4, v:0.34, f:900, f2:50, a:0.08}); K.hiss({t:0.9, d:1.8, v:0.12, k:'highpass', f:3200, a:0.5});
+    },
     cat:function(K){
       SOUNDS.boom(K, 0, 0.55); SOUNDS.boom(K, 0.19, 0.6); SOUNDS.boom(K, 0.42, 0.95);
       var c=K.ctx, t=K.at+1.15, d=0.85, n=c.createOscillator(), g=c.createGain();

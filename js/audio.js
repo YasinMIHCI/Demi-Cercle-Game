@@ -20,6 +20,7 @@
    - lounge : hub et menus (jazz feutré, piano électrique, vibraphone, balais) ;
    - heist  : jeux de soirée (funk, basse slap, clavinet, cuivres) ;
    - riot   : Battle Bots (rock-fusion nerveux, guitare saturée, arpèges).
+   Thèmes de boss (dossier audio/, chargés seulement au moment du combat) : voir FILES.
    Chargé avant tous les autres scripts : expose window.CGAudio. */
 (function(){
   'use strict';
@@ -308,25 +309,60 @@
   })();
   A.TRACKS=TRACKS;
 
+  /* --- thèmes enregistrés : le fichier démarre au début, puis tourne entre « a » et « b » (en secondes).
+     Rien n'est téléchargé tant qu'un combat n'en a pas besoin, ni quand la musique est coupée ; un seul
+     morceau en mémoire à la fois. Fichier absent ou pas de réseau : on joue la piste « alt ». --- */
+  var FILES=A.FILES={
+    aizo:{src:'audio/aizo.m4a', a:66.9864, b:130.1443, vol:1, alt:'riot'},
+    swordland:{src:'audio/swordland.m4a', a:0.55, b:88.66, vol:1, alt:'riot'},
+    epic:{src:'audio/epic.m4a', a:23.1615, b:139.8772, vol:1, alt:'riot'}
+  };
+  var loaded={};                                       /* nom → {state:'wait'|'ok'|'ko', buf, pos} */
+  function decode(data){
+    /* décodé à 32 kHz : un tiers de mémoire en moins, sans différence audible sur ces morceaux */
+    var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext, c=ctx;
+    try{ if(OC) c=new OC(2, 1, 32000); }catch(e){ c=ctx; }
+    return new Promise(function(ok, ko){ var p=c.decodeAudioData(data, ok, ko); if(p && p.catch) p.catch(ko); });
+  }
+  function load(name){
+    var L=loaded[name]; if(L) return L;
+    Object.keys(loaded).forEach(function(k){ if(!cur || cur.name!==k) delete loaded[k]; });
+    L=loaded[name]={state:'wait', buf:null, pos:0};
+    fetch(FILES[name].src).then(function(r){ if(!r.ok) throw new Error('absent'); return r.arrayBuffer(); }).then(decode)
+      .then(function(b){ L.buf=b; L.state='ok'; apply(); }, function(){ L.state='ko'; apply(); });
+    return L;
+  }
+
   /* séquenceur : programme les notes un peu en avance (pas d'à-coups) */
   var cur=null, timer=null, wanted=null, allowMusic=false;
   function stopCurrent(fade){
     if(!cur) return;
     var g=cur.gain, t=ctx.currentTime;
+    if(cur.src){                                       /* on retient l'endroit : la pause (onglet caché, 🔇) ne relance pas le morceau */
+      var f=FILES[cur.name], p=cur.from+Math.max(0, t-cur.t0); if(p>f.b) p=f.a+(p-f.a)%(f.b-f.a);
+      if(loaded[cur.name]) loaded[cur.name].pos=p;
+      try{ cur.src.stop(t+(fade||0.8)+0.1); }catch(e){}
+    }
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t+(fade||0.8));
     setTimeout(function(){ try{ g.disconnect(); }catch(e){} }, (fade||0.8)*1000+300);
     cur=null;
   }
   function startTrack(name){
-    var tr=TRACKS[name]; if(!tr) return;
+    var f=FILES[name], tr=TRACKS[name]; if(!f && !tr) return;
     stopCurrent(0.9);
     var g=ctx.createGain(); g.connect(musicBus);
     g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime+1.2);
+    if(f){
+      var L=loaded[name], s=ctx.createBufferSource(); s.buffer=L.buf; s.loop=true; s.loopStart=f.a; s.loopEnd=f.b; s.connect(g);
+      g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(f.vol, ctx.currentTime+(L.pos ? 0.8 : 0.15));
+      s.start(ctx.currentTime+0.05, L.pos); cur={name:name, gain:g, src:s, from:L.pos, t0:ctx.currentTime+0.05};
+      return;
+    }
     cur={name:name, tr:tr, gain:g, bar:0, step:0, next:ctx.currentTime+0.12};
     if(!timer) timer=setInterval(tick, 25);
   }
   function tick(){
-    if(!cur){ clearInterval(timer); timer=null; return; }
+    if(!cur || !cur.tr){ clearInterval(timer); timer=null; return; }
     var sd=60/cur.tr.bpm/4;
     /* onglet en arrière-plan : on se recale au lieu de rattraper le retard d'un coup */
     if(cur.next<ctx.currentTime-0.2) cur.next=ctx.currentTime+0.05;
@@ -340,10 +376,17 @@
   function apply(){
     /* musique coupée (ou tout le son) : le séquenceur s'arrête au lieu de jouer en silence */
     if(!allowMusic || !A.unlocked || !wanted || !musicOn || muted || document.hidden){ if(cur) stopCurrent(0.5); return; }
-    if(!cur || cur.name!==wanted) startTrack(wanted);
+    var n=wanted;
+    if(FILES[n]){ var L=load(n); if(L.state==='wait') return; if(L.state==='ko') n=FILES[n].alt; }   /* pendant le chargement, la musique d'avant continue */
+    if(!cur || cur.name!==n) startTrack(n);
   }
   /* le jeu indique quelle musique il veut ; elle démarre dès que le son est débloqué */
-  A.play=function(name){ wanted=name||null; apply(); };
+  A.play=function(name){
+    var L=loaded[name]; if(L && name!==wanted){ if(L.state==='ko') delete loaded[name]; else L.pos=0; }      /* nouveau combat : depuis le début */
+    wanted=name||null; apply();
+  };
+  /* prépare un thème à l'avance (pendant la cinématique) */
+  A.preload=function(name){ if(FILES[name] && musicOn && !muted) load(name); };
   A.current=function(){ return cur ? cur.name : null; };
   /* pas de musique de fond pendant l'intro : elle est autorisée ensuite */
   A.allowMusic=function(v){ allowMusic=v!==false; apply(); };

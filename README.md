@@ -36,6 +36,10 @@ Tout le son passe par `js/audio.js` (un seul contexte audio pour le site) :
 - **OST originales**, composées pour le site dans un esprit acid-jazz et jouées
   par un petit séquenceur : *lounge* (hub et menus), *heist* (jeux de soirée), *riot*
   (Battle Bots). La musique change toute seule selon l'écran, avec un fondu.
+- **Thèmes de boss** du chapitre 3 de Battle Bots (champ `music` dans `CHALLENGES`, liste `FILES` dans `js/audio.js`) :
+  `audio/aizo.m4a` (niveau 3), `audio/swordland.m4a` (niveau 6), `audio/epic.m4a` (niveau 7). Le fichier n'est chargé
+  qu'au moment du combat, joue son début puis tourne en boucle entre deux points calés. S'il manque, *riot* le
+  remplace. Ces morceaux ne sont pas composés pour le site : leurs droits appartiennent à leurs auteurs.
 - Dans les **⚙️ Réglages** du hub : 🔊 Son (tout) et 🎵 Musique (seulement la musique), volumes et vibrations, mémorisés.
 - Les navigateurs gardent une page muette tant qu'on n'a rien touché : le son démarre au
   premier geste (pendant l'intro, toucher l'écran active le son sans la passer). Sur
@@ -255,7 +259,10 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   qu'en touchant trois interrupteurs. Le niveau 7, **OXYDE-Ω**, se joue à deux contre un avec le Baron.
 - **Attaques de boss** (`js/bots-boss.js` pour le dessin, `bossPlan` et `runCata` dans `js/bots.js`) : pluie de
   missiles, charge en champ de force, marée de métal, souffle ardent, onde du Baron, puis fracture, trou noir et
-  oméga. Chacune est annoncée un tour avant, avec sa zone, et n'est gardée que si le joueur peut l'éviter.
+  oméga. Chacune est annoncée avec sa zone, et n'est gardée que si le joueur peut l'éviter (`bossFair` : trois issues,
+  deux contre les dragons, une seule quand ils enragent). OXYDE-Ω (`big`) a des attaques plus grosses et un **ultime**
+  (`ult` : toutes les 3 attaques, 2 à la fin) : il l'annonce, s'envole, puis s'écrase au tour suivant sur le joueur
+  (75 % du terrain, plus des météorites au hasard) ou au centre (le plateau casse en deux, une onde à sauter).
 - **Cinématiques** entre les niveaux de la campagne (l'histoire du Baron Boulon et de la
   Coupe des Tanks), jouées en plein écran dans le décor du niveau. « Suivant » (ou toucher,
   Espace, Entrée, →) passe à la réplique suivante, ⏸ (ou P) met en pause, « Passer » (ou Échap)
