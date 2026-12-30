@@ -2395,7 +2395,7 @@
   }
   /* n points d'impact au hasard, un peu écartés : [x, sol, côté d'où elle arrive] */
   function comets(g, n, x0, x1){
-    var o=[]; for(var i=0;i<n*12 && o.length<n;i++){ var x=Math.round(x0+Math.random()*(x1-x0)); if(o.every(function(q){ return Math.abs(q[0]-x)>52; })) o.push([x, Math.min(chalFloor(g, x, 30), 430), Math.random()<0.5 ? 1 : -1]); }
+    var o=[]; for(var i=0;i<n*12 && o.length<n;i++){ var x=Math.round(x0+Math.random()*(x1-x0)), y=chalFloor(g, x, 30); if(y<430 && o.every(function(q){ return Math.abs(q[0]-x)>52; })) o.push([x, y, Math.random()<0.5 ? 1 : -1]); }   /* jamais dans le vide */
     return o;
   }
   function bossRegen(m){
