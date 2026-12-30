@@ -381,6 +381,7 @@
     ['bots_boss','👹','Tueur de géant','Battle Bots : donner le coup de grâce à un Méga-Titan.'],
     ['bots_stars','🌟','Trois étoiles partout','Battle Bots : 3 étoiles à tous les défis du chapitre 1.'],
     ['bots_stars2','🎩','Baron dégonflé','Battle Bots : 3 étoiles à tous les défis du chapitre 2.'],
+    ['bots_stars3','🐉','Dompteur de dragon','Battle Bots : 3 étoiles à tous les défis du chapitre 3.'],
     ['party_win','🎉','Roi de la soirée','Gagner une Soirée All in.'],
     ['emo_win','🤔','Décodeur d’emojis','Emoji Quiz : gagner une partie.'],
     ['adj_win','🔨','Commissaire-priseur','Adjugé, vendu ! : gagner une partie.'],

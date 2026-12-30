@@ -224,21 +224,23 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   reçoit un titre (« Le Démolisseur », « Tombé tout seul »…). On peut l'enregistrer ou l'envoyer.
 - À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
   lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
-- **15 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
+- **19 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
   téléporteurs entre étages), Les Docks, La Banquise, Le Volcan,
   La Lune (gravité réduite), Le Désert, **L'Usine** (passerelles d'acier, monte-charges, cuve d'acide au centre),
   **La Jungle** (canopée praticable, rivière, temple) et la **Cité céleste** (îles
   flottantes au-dessus du vide, vent plus fort), **Le Canyon** (mesas, pont de planches,
   corniches), la **Grotte de cristal** (plafond bas, portails, pas de vent), **Le Récif**
   (coraux, épave, gravité réduite), **La Forteresse** (donjon, remparts, douves à pont-levis,
-  tranchées, miradors ; niveau 14 du chapitre 2) et **Le Dirigeable** (le vaisseau du Baron : pont,
-  cale, vigie, ballons d'escorte ; niveau 15 du chapitre 2). Les petits débris de mur isolés disparaissent après une explosion.
+  tranchées, miradors ; niveau 14 du chapitre 2), **Le Dirigeable** (le vaisseau du Baron : pont,
+  cale, vigie, ballons d'escorte ; niveau 15 du chapitre 2), et les quatre du chapitre 3 : **Le Colisée**,
+  **La Casse**, le **Haut fourneau** (cathédrale-forge au-dessus du métal en fusion) et **Destination finale**.
+  Les deux dernières restent secrètes (`lock` dans `js/bots-maps.js`) tant que les niveaux 6 et 7 ne sont pas gagnés. Les petits débris de mur isolés disparaissent après une explosion.
 - Vent par paliers, frappes aériennes annoncées, caisses de bonus (PV, tir double,
   recharge, bouclier, gadget bonus à usage unique… ou piégées), eau qui monte à partir du tour 15.
 - **Départs au hasard** en ligne et en Survie : positions tirées à chaque partie sur les sols sûrs de
   la carte, avec une distance minimale entre les tanks ; en 2 vs 2, l'ordre des équipes change aussi.
 - **Survie** : un boss, le **Méga-Titan**, arrive toutes les 5 vagues.
-- **Campagne solo en 2 chapitres de 15 défis**. Chapitre 1, « La Coupe des Tanks », à difficulté progressive (cibles fixes et mobiles, vent de face,
+- **Campagne solo en 3 chapitres** (15, 15 et 7 défis). Chapitre 1, « La Coupe des Tanks », à difficulté progressive (cibles fixes et mobiles, vent de face,
   duel, course au drapeau, survie, roi de la colline, marée montante, escorte, brouillard, Cryo imposé,
   deux doubles sur les îles flottantes, Méga-Titan, siège, et le Commando final de 4 bots qui jouent en équipe).
   Chapitre 2, « La Revanche du Baron » (ouvert une fois le Commando battu) : **aucune limite de
@@ -246,6 +248,14 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   terrain (10 obus en tout, morceaux à ramasser, civils à épargner, tank qui change à chaque tour,
   fuite d'huile, Coupe à voler, génératrice à protéger, balises, boucliers enchaînés, zone qui
   rétrécit, vagues sans pause, jumeaux qui se réparent, cinq cœurs, Général et ses gardes, le Baron).
+  Chapitre 3, « L'Éclipse d'OXYDE » (ouvert une fois le Baron battu, difficulté accrue) : bombe qui passe de tank
+  en tank, règle tirée à la roulette à chaque tour, finale contre le Baron dans le Colisée. Le Baron est alors trahi
+  par son ingénieur, et trois niveaux de plus apparaissent dans la liste (`hide`, `after` dans `CHALLENGES` ;
+  animations : `revealShow`) : la broyeuse, l'aimant, puis **OXYDE**, un dragon mécanique dont l'armure ne s'ouvre
+  qu'en touchant trois interrupteurs. Le niveau 7, **OXYDE-Ω**, se joue à deux contre un avec le Baron.
+- **Attaques de boss** (`js/bots-boss.js` pour le dessin, `bossPlan` et `runCata` dans `js/bots.js`) : pluie de
+  missiles, charge en champ de force, marée de métal, souffle ardent, onde du Baron, puis fracture, trou noir et
+  oméga. Chacune est annoncée un tour avant, avec sa zone, et n'est gardée que si le joueur peut l'éviter.
 - **Cinématiques** entre les niveaux de la campagne (l'histoire du Baron Boulon et de la
   Coupe des Tanks), jouées en plein écran dans le décor du niveau. « Suivant » (ou toucher,
   Espace, Entrée, →) passe à la réplique suivante, ⏸ (ou P) met en pause, « Passer » (ou Échap)
@@ -352,6 +362,7 @@ img/cop/          Crous ou Prison ? : les photos
 js/bots-maps.js   Battle Bots : génération des cartes, décors, rendu lissé du terrain
 js/bots-fx.js     Battle Bots : onomatopées de BD et leurs bruits, lignes de concentration, étoiles d'impact
 js/bots-comic.js  Battle Bots : écran VS et page de BD de la fin du combat
+js/bots-boss.js   Battle Bots : dragons du chapitre 3, attaques de boss, bombe, interrupteurs, broyeuse, aimant
 js/bots.js        Battle Bots : physique, simulation, réseau, visée, rendu
 js/pwa.js         app installable : service worker, bouton « Installer l'app »
 sw.js             service worker (cache hors ligne)

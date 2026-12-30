@@ -24,12 +24,15 @@
     drone:['45 PV, zéro peur.','Vu d’ici, t’es minuscule.','Attrape-moi si tu peux.'],
     phantom:['Les murs ? Quels murs ?','Je te hante déjà.','Bouh.'],
     boss:['DES MIETTES.','ÉCRASER.','TOUT PETITS TANKS.'],
+    oxyde:['TOUT ROUILLE. SAUF MOI.','TES BOULONS M’APPARTIENNENT.','INSPIRE. MOI, J’EXPIRE.'],
+    omega:['TROIS TÊTES. UN SEUL REPAS.','JE SUIS LA MISE À JOUR.','PLUS DE TERRAIN. PLUS DE TOI.'],
     gen:['Bzzzzzz.','…','Danger : haute tension.']
   };
   /* le titre de la page, selon la carte */
   var TITLES={shibuya:'NUIT ROUGE À SHIBUYA', prison:'LA GRANDE ÉVASION', docks:'COUP DE TABAC AUX DOCKS', ice:'COUP DE FROID', volcano:'ÇA CHAUFFE !', moon:'ON A MARCHÉ SUR MON TANK',
     desert:'MIRAGES ET CARNAGES', factory:'ACCIDENT DU TRAVAIL', jungle:'LA LOI DE LA JUNGLE', sky:'CHUTES LIBRES', canyon:'RÈGLEMENT DE COMPTES', cave:'ÉCLATS DE CRISTAL',
-    reef:'20 000 OBUS SOUS LES MERS', fort:'LE SIÈGE', airship:'ZONE DE TURBULENCES'};
+    reef:'20 000 OBUS SOUS LES MERS', fort:'LE SIÈGE', airship:'ZONE DE TURBULENCES',
+    stadium:'LE GRAND SOIR DU COLISÉE', scrap:'BONS POUR LA CASSE', forge:'LE DRAGON DU HAUT FOURNEAU', final:'DESTINATION FINALE'};
   /* ce que dit la victime (ou le tireur maladroit) */
   var SAY={
     hit:['Aïe.','C’était pas prévu.','Ma peinture !','Qui a éteint la lumière ?','Même pas m… AÏE !','Ça, c’est petit.'],
@@ -149,6 +152,7 @@
       T.slice(0,4).forEach(function(a, j){
         var fx=m===1 ? 0.5 : m===2 ? [0.3,0.68][j] : m===3 ? [0.5,0.24,0.76][j] : [0.27,0.7,0.3,0.74][j], fy=m===1 ? (duo ? 0.56 : 0.5) : m===2 ? [0.4,0.62][j] : m===3 ? [0.36,0.64,0.64][j] : [0.32,0.34,0.64,0.66][j];
         var s=kit.spec(a.t), k=u*(m>2 ? 0.62 : m===2 ? 0.8 : 1)*Math.pow(30/s.w, 0.6), x=area.x+area.w*fx, y=area.y+area.h*fy;
+        if(s.tall){ k=Math.min(area.h*0.56/(s.h+s.tall), area.w*0.95/(s.w*1.5)); x=area.x+area.w*0.54; y=area.y+area.h*0.8-s.h*k/2; }   /* dragon : le cou et les ailes doivent tenir sous la bulle */
         q.fillStyle='rgba(0,0,0,0.45)'; q.beginPath(); q.ellipse(x, y+s.h*k*0.62, s.w*k*0.66, s.w*k*0.1, 0, 0, Math.PI*2); q.fill();
         kit.stick(q, Object.assign({}, a.t, {aim:side.flip ? Math.PI*0.86 : Math.PI*0.14}), a.col, {x:x, y:y, k:k, ink:Math.max(1.5, w/330), rim:Math.max(1.5, w/330)});
       });

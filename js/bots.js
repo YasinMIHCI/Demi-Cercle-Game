@@ -15,7 +15,7 @@
 
   /* ===================== CONSTANTES ===================== */
   var W=960, H=540, CELL=4, GW=W/CELL, GH=H/CELL;
-  var EMPTY=0, DIRT=1, STONE=2, LEAF=6;     /* LEAF : feuillage / nuage (Jungle, Cité céleste), tendre comme la terre */
+  var EMPTY=0, DIRT=1, STONE=2, LEAF=6, CORE=7;     /* LEAF : feuillage / nuage, tendre comme la terre ; CORE : acier noir, indestructible */
   var GRAVITY=520, TPS=60, DT=1/TPS;
   var FRAME_EVERY=3;               /* un échantillon toutes les 3 frames (20 /s) */
   var MAX_TICKS=TPS*12;
@@ -110,20 +110,61 @@
      enemies:[{type:'ranger', lv:6, vip:true, hp:90, dx:720, name:'GÉNÉRAL RIVET', tint:'#d4af37', acc:'crown'},{type:'titan', lv:5, back:3, hp:110, dx:192, name:'GARDE-1'},{type:'mortier', lv:5, back:3, hp:90, dx:286, name:'GARDE-2'},{type:'viper', lv:4, back:3, hp:70, dx:454, name:'GARDE-3'}], foeDmg:0.2, cond:'Seul le Général compte. Ses gardes reviennent 3 tours après leur destruction : inutile de les nettoyer.', desc:'Le cerveau du Baron s’abrite au fond de sa forteresse, derrière 3 gardes qui reviennent sans fin. Trouve un passage et détruis-le.'},
     {id:'b15', ch:2, name:'Le Baron Boulon', ico:'🎩', map:'airship', seed:3515, tank:'ranger', weapon:'mega', goal:'vip', start:218, php:220, starBy:'hp', stars:[45,20,1], callAt:0.5,
      enemies:[{type:'boss', lv:5, vip:true, hp:160, dx:640, name:'BARON BOULON', tint:'#7a0f1a', acc:'tophat', weapon:'napalm'},{type:'gen', dummy:true, gen:true, hp:40, dx:112, name:'GÉNÉRATRICE-1'},{type:'gen', dummy:true, gen:true, hp:40, dx:261, name:'GÉNÉRATRICE-2'},{type:'gen', dummy:true, gen:true, hp:40, dx:485, name:'GÉNÉRATRICE-3'},{type:'viper', lv:5, dx:336}],
-     waves:[[{type:'spectre', lv:5},{type:'frelon', lv:5}]], foeDmg:0.3, crates:true, cond:'Son bouclier tient tant qu’une des 3 génératrices fonctionne. À la moitié de ses PV, il appelle des renforts.', desc:'Le Baron en personne, à bord de son dirigeable. Détruis ses 3 génératrices (l’une est dans la cale) pour faire tomber son bouclier, puis finis-le.'}
+     waves:[[{type:'spectre', lv:5},{type:'frelon', lv:5}]], foeDmg:0.3, crates:true, cond:'Son bouclier tient tant qu’une des 3 génératrices fonctionne. À la moitié de ses PV, il appelle des renforts.', desc:'Le Baron en personne, à bord de son dirigeable. Détruis ses 3 génératrices (l’une est dans la cale) pour faire tomber son bouclier, puis finis-le.'},
+
+    /* ---------- CHAPITRE 3 : L'ÉCLIPSE D'OXYDE ----------
+       Toujours sans limite de tours. Options en plus de celles du chapitre 2 :
+       bomb (patate chaude : tours avant l'explosion, dégâts), roulette (une règle par tour, voir ROULETTE), crowd (ovation du public),
+       crush (la broyeuse avance de step px par tour, un peu plus à chaque fois), exit (abscisse du drapeau), magnet (l'aimant, un tour sur deux),
+       en.at (point de départ précis), boss (cataclysmes : voir bossTurn), switches (interrupteurs qui ouvrent l'armure, coins du terrain),
+       lava (une chute coûte tant de PV au lieu de la partie), hide (le niveau n'apparaît qu'une fois l'étape reveal passée). */
+    {id:'c1', ch:3, name:'La patate chaude', ico:'💣', map:'volcano', seed:4101, tank:'ranger', weapon:'bounce', goal:'destroy', start:250, water:518, php:200, starBy:'hp', stars:[50,25,1], bomb:{left:3, dmg:70},
+     enemies:[{type:'viper', lv:5, hp:85},{type:'bousier', lv:5, hp:100},{type:'ranger', lv:5, hp:90}], foeDmg:0.45, crates:true, cond:'Une bombe passe de tank en tank : touche un ennemi pour la lui refiler. Elle saute au bout de 3 tours, et une autre arrive aussitôt.', desc:'Qualifications de la nouvelle Coupe. 3 bots d’élite, et une bombe allumée que personne ne veut garder.'},
+    {id:'c2', ch:3, name:'La roulette du chaos', ico:'🎰', map:'desert', seed:4202, tank:'viper', weapon:'mega', goal:'destroy', php:190, starBy:'hp', stars:[50,25,1], roulette:true,
+     enemies:[{type:'titan', lv:5, hp:95},{type:'spectre', lv:5, hp:65},{type:'mortier', lv:5, hp:65}], foeDmg:0.27, crates:true, cond:'À chaque tour, la roulette change une règle : gravité, vent, météores, explosions… La suivante est annoncée : prépare-toi.', desc:'Demi-finale. Le public a voté pour une roulette géante : la règle du jeu change à chaque tour, pour tout le monde.'},
+    {id:'c3', ch:3, after:'r1', name:'La finale', ico:'🏟️', map:'stadium', seed:4303, tank:'phantom', weapon:'cryo', goal:'vip', start:150, php:250, starBy:'hp', stars:[50,25,1], crowd:true,
+     enemies:[{type:'boss', lv:6, vip:true, hp:265, dx:560, name:'BARON BOULON', tint:'#7a0f1a', acc:'tophat', weapon:'napalm'}],
+     boss:{moves:['bolts','wave'], first:2, every:2, p2:0.5, dmg:{bolts:18, wave:20}}, foeDmg:0.5, crates:true, cond:'Le public choisit son camp : celui qui frappe le plus fort gagne une ovation. À +3, il t’aide ; à −3, il te bombarde de tomates. Le Baron annonce ses grosses attaques : esquive-les.', desc:'La finale de la Coupe, un contre un, à la loyale : toi contre le Baron Boulon, devant tout le Colisée.'},
+    {id:'c4', ch:3, name:'La broyeuse', ico:'⚙️', map:'scrap', seed:4404, tank:'titan', weapon:'quake', goal:'reach', start:230, exit:916, php:170, starBy:'hp', stars:[50,25,1], hide:'r1', lava:40, crush:{x:-60, step:46, more:2},
+     enemies:[{type:'bousier', lv:5, hp:110, dx:250},{type:'ranger', lv:5, hp:85, dx:470},{type:'titan', lv:5, hp:120, dx:640}], foeDmg:0.42, crates:true, cond:'Un mur de mâchoires avance à chaque tour et avale tout. Un obus dans son moteur rouge le bloque un tour. Atteins le drapeau.', desc:'OXYDE t’a jeté dans la broyeuse de la Casse. Traverse avant d’être changé en cube.'},
+    {id:'c5', ch:3, name:'L’aimant', ico:'🧲', map:'scrap', seed:4517, tank:'bousier', weapon:'drill', goal:'destroy', php:190, starBy:'hp', stars:[50,25,1], hide:'r1', magnet:{x:480, y:176, r:300},
+     enemies:[{type:'ranger', lv:6, hp:80, at:[688,72], fixed:true, name:'LE GRUTIER', tint:'#d8a020', acc:'cap', weapon:'airstrike'},{type:'viper', lv:5, hp:85},{type:'titan', lv:5, hp:120},{type:'frelon', lv:5, hp:85}], foeDmg:0.4, crates:true, cond:'Un tour sur deux, l’aimant de la grue soulève tout ce qui est dans son cercle, obus compris, au-dessus de la fosse. Ta carapace t’ancre au sol.', desc:'La sortie passe sous la grue d’OXYDE. Son grutier s’amuse avec un aimant géant… et une fosse juste dessous.'},
+    {id:'c6', ch:3, after:'r2', look:'oxyde', name:'OXYDE', ico:'🐉', map:'forge', seed:4606, tank:'ranger', weapon:'mega', goal:'vip', start:66, php:240, starBy:'hp', stars:[45,20,1], hide:'r1', lava:35,
+     enemies:[{type:'oxyde', lv:5, vip:true, hp:240, at:[480,340], name:'OXYDE', tint:'#a8420a', weapon:'napalm'}],
+     switches:[[[36,92],[924,92],[926,404]],[[36,92],[924,92],[34,404]]],
+     boss:{moves:['rain','charge','tide','beams'], first:2, every:2, p2:0.5, armor:0.1, hot:1.5, open:4, regen:true, call:[{type:'drone', lv:3, hp:35, name:'BRAISE-1', tint:'#ff8a1e'},{type:'drone', lv:3, hp:35, name:'BRAISE-2', tint:'#ff8a1e'}], dmg:{rain:34, charge:44, tide:38, beams:36}},
+     foeDmg:0.5, crates:true, cond:'Son armure arrête 90 % des dégâts. Tire sur les 3 interrupteurs, dans les coins du terrain, pour l’ouvrir pendant 4 tours (chacun te rend 15 PV). Ses cataclysmes sont annoncés un tour à l’avance : lis la consigne et bouge.', desc:'Au cœur du Haut fourneau, le dragon mécanique OXYDE t’attend sur son trône. Le métal en fusion ne te tuera pas d’un coup… mais il fait très mal.'},
+    {id:'c7', ch:3, look:'omega', name:'OXYDE-Ω', ico:'🌌', map:'final', seed:4707, tank:'ranger', weapon:'mega', goal:'vip', start:236, php:260, starBy:'hp', stars:[40,20,1], hide:'r2', lava:40,
+     enemies:[{type:'omega', lv:6, vip:true, hp:850, at:[756,300], name:'OXYDE-Ω', tint:'#7a22b8', weapon:'laser'},{type:'boss', lv:5, ally:true, back:4, hp:200, at:[330,320], name:'BARON BOULON', tint:'#7a0f1a', acc:'tophat', weapon:'napalm'}],
+     boss:{moves:['omega','crack','rain','charge','wave','hole','beams'], first:2, every:2, p2:0.6, p3:0.3, armor:0.3, hot:1.35, pulse:true, legs:2, regen:true, dmg:{rain:36, charge:46, beams:40, omega:70, wave:34, hole:46}},
+     foeDmg:0.55, crates:true, cond:'Il attaque TOUT le terrain. Après chaque cataclysme, son cœur est à nu pendant un tour : c’est là qu’il faut frapper. Le dôme du Baron est ton seul abri contre le Rayon Oméga. Tomber dans le vide coûte 40 PV.', desc:'Destination finale. OXYDE a muté : trois têtes, un cœur instable, et plus aucune limite. Le Baron se bat à tes côtés.'}
   ];
   /* les chapitres de la campagne : le 2 s'ouvre quand le dernier défi du 1 est réussi */
   var CHAPTERS=[
     {n:1, name:'La Coupe des Tanks', end:'end', text:'15 défis avec leur histoire, du tir d’entraînement au Commando. Les étoiles dépendent surtout du nombre de tours.'},
-    {n:2, name:'La Revanche du Baron', end:'end2', text:'15 défis, et plus aucune limite de tours : chaque niveau a sa propre condition. Lis-la bien, tout se joue là.'}
+    {n:2, name:'La Revanche du Baron', end:'end2', text:'15 défis, et plus aucune limite de tours : chaque niveau a sa propre condition. Lis-la bien, tout se joue là.'},
+    {n:3, name:'L’Éclipse d’OXYDE', end:'end3', text:'La nouvelle Coupe des Tanks commence, et la difficulté monte d’un cran. Chaque niveau a son propre mécanisme.',
+     more:[{k:'r1', text:'OXYDE a trahi le Baron et volé la Coupe. Traverse la Casse, puis monte jusqu’à sa forge.'}, {k:'r2', text:'Quelque chose est ressorti du métal. Et il n’y a plus de terrains où se cacher.'}]}
   ];
+  /* règles de « La roulette du chaos » (js : chaosTurn) */
+  var ROULETTE={
+    low:   {ico:'🪶', name:'GRAVITÉ LUNAIRE', tip:'tout vole plus haut et plus loin'},
+    boom:  {ico:'💥', name:'GROSSES EXPLOSIONS', tip:'rayon +50 %'},
+    storm: {ico:'🌪️', name:'TEMPÊTE', tip:'le vent emporte les obus'},
+    quick: {ico:'🔋', name:'TOUT EST RECHARGÉ', tip:'attaques et armes prêtes, pour tous'},
+    heavy: {ico:'🏋️', name:'GRAVITÉ DOUBLE', tip:'tire bien plus fort'},
+    meteor:{ico:'☄️', name:'PLUIE DE MÉTÉORES', tip:'évite les colonnes rouges'},
+    vamp:  {ico:'🧛', name:'VAMPIRISME', tip:'les dégâts réparent le tireur'}
+  };
+  var ROUL_ORDER=['low','boom','storm','quick','heavy','meteor','vamp'];
   function chapterOf(c){ return c.ch||1; }
   function chapterList(n){ return CHALLENGES.filter(function(c){ return chapterOf(c)===n; }); }
   /* numéro du défi dans son chapitre (1 à 15) */
   function chalNum(c){ return chapterList(chapterOf(c)).indexOf(c)+1; }
   /* ordre des cinématiques de la campagne (les scènes sont plus bas, avec leur moteur) */
   var CINE_ORDER=['k1','k2','k3','k4','k5','k6','k7','k8','k9','k10','k11','k12','k13','k14','k15','end',
-    'b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12','b13','b14','b15','end2'];
+    'b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12','b13','b14','b15','end2',
+    'c1','c2','c3','r1','c4','c5','c6','r2','c7','end3'];
   /* niveau de l'eau au départ : celui de la carte, sauf si le défi en fixe un autre */
   function waterOf(mapKey, ch){ return ch && ch.water || MAPS[mapKey].waterStart; }
   function chalById(id){ return CHALLENGES.filter(function(c){ return c.id===id; })[0]; }
@@ -471,6 +512,20 @@
     atk:{key:'none', name:'—', ico:'🔋', cd:0, aim:false, desc:''},
     surv:{key:'none', name:'—', ico:'🔋', cd:0, aim:false, desc:''}
   };
+  /* chapitre 3 : OXYDE, le dragon mécanique, puis sa mutation (dessin : js/bots-boss.js). Il ne saute pas : il charge.
+     still : il ne se déplace pas tout seul ; tall : ce qui dépasse au-dessus de sa boîte ; mz : hauteur de la gueule */
+  TANKS.oxyde={
+    name:'OXYDE', role:'Boss', hp:300, w:64, h:40, jump:0, mass:6, boss:true, still:true, tall:36, mz:14,
+    stats:{hp:1, speed:0, power:1},
+    atk:{key:'heavy', name:'Boule de feu', ico:'🔥', cd:2, aim:true, desc:'Énorme boule de feu.'},
+    surv:{key:'none', name:'—', ico:'🐉', cd:0, aim:false, desc:''}
+  };
+  TANKS.omega={
+    name:'OXYDE-Ω', role:'Boss', hp:420, w:88, h:55, jump:0, mass:9, boss:true, still:true, tall:52, mz:20,
+    stats:{hp:1, speed:0, power:1},
+    atk:{key:'heavy', name:'Boule de plasma', ico:'🟣', cd:1, aim:true, desc:'Énorme boule de plasma.'},
+    surv:{key:'none', name:'—', ico:'🐉', cd:0, aim:false, desc:''}
+  };
   /* deux nouveaux : le Drone qui vole (très fragile) et le Phantom qui traverse tout */
   TANKS.drone={
     name:'DRONE', role:'Volant', hp:45, w:26, h:14, jump:390, mass:0.6,
@@ -532,7 +587,7 @@
         var d2=(px-x)*(px-x)+(py-y)*(py-y);
         var i=cy*GW+cx;
         if((g[i]===DIRT || g[i]===LEAF) && d2<=r*r) g[i]=EMPTY;
-        else if(g[i]>=STONE && d2<=wr*wr) g[i]=EMPTY;
+        else if(g[i]>=STONE && g[i]!==CORE && d2<=wr*wr) g[i]=EMPTY;
       }
     }
     cleanCrumbs(g, cx0-3, cy0-3, cx1+3, cy1+3);
@@ -612,6 +667,12 @@
 
   /* Simule un tour complet. state = {grid, tanks, waterY}, actions[seat] = {kind,a,p}.
      Modifie state et renvoie {frames, events, stats}. */
+  var CRUSH_EYE=214;                                      /* hauteur du moteur de la broyeuse */
+  /* tout ce qui est derrière les mâchoires a été broyé */
+  function eatColumns(g, q){
+    var c0=q.dir>0 ? 0 : Math.floor(q.x/CELL), c1=q.dir>0 ? Math.min(GW-1, Math.floor(q.x/CELL)) : GW-1;
+    for(var cx=Math.max(0,c0);cx<=c1;cx++) for(var cy=0;cy<GH;cy++) g[cy*GW+cx]=EMPTY;
+  }
   function simulateTurn(state, actions){
     /* gadget bonus (caisse) : utilisé une fois, comme une arme spéciale sans recharge */
     actions=Object.assign({}, actions);
@@ -639,11 +700,11 @@
     }
     function muzzle(t, a){
       var s=tankSpec(t), v=aimVec(a);
-      return {x:t.x+v.x*(s.w/2+4), y:t.y-s.h/2+v.y*(s.w/2+4)};
+      return {x:t.x+v.x*(s.w/2+4), y:t.y-s.h/2-(s.mz||0)+v.y*(s.w/2+4)};
     }
     /* force : la noyade, la fuite d'huile, la zone toxique (ni bouclier, ni cœurs, ni réduction) */
     function damageTank(t, amount, owner, force){
-      if(!t.alive || amount<=0 || (t.ghost && !force)) return;      /* Phantom en ruée : immortel ce tour */
+      if(!t.alive || amount<=0 || ((t.ghost || t.rush) && !force)) return;      /* Phantom en ruée : immortel ce tour */
       var from=(owner!==undefined && owner!==t.seat) ? tanks.filter(function(o){ return o.seat===owner; })[0] : null;
       if(!force){
         if(t.civil && (!from || from.ai)) return;                   /* un civil : seuls les tirs du joueur le blessent */
@@ -654,12 +715,19 @@
       if(t.hover){ t.hover=false; t.soft=true; t.grounded=false; t.fly=null; ev({type:'downed', seat:t.seat}); }
       /* défis : les bots d'un commando tapent moins fort qu'un joueur (ils sont plusieurs) */
       if(from && from.dmgMul) amount=Math.max(1, Math.round(amount*from.dmgMul));
+      /* armure d'un boss : presque rien ne passe ; cœur à nu : ça fait plus mal */
+      if(t.armor!==undefined && !force){
+        amount=Math.max(1, Math.round(amount*t.armor));
+        if(t.armor<0.5 && !(tick-t.clang<24)){ t.clang=tick; ev({type:'clang', seat:t.seat}); }
+      }
       if(t.shielded && !force) amount=Math.round(amount*(t.shieldF||0.5));
       if(t.heart && !force){ amount=t.heart; t.hitT=true; }
       amount=Math.min(amount, t.hp);
       t.hp-=amount;
       if(t.carry && (amount>=CUP_DROP || t.hp<=0)) dropCup(t);
       ev({type:'dmg', seat:t.seat, n:amount, by:owner});
+      /* patate chaude : celui qui la porte la refile à l'ennemi qu'il touche (une fois par tour) */
+      if(bomb && from && !bomb.moved && from.seat===bomb.seat && from.team!==t.team && t.hp>0){ bomb.seat=t.seat; bomb.moved=true; ev({type:'bombpass', from:from.seat, seat:t.seat}); }
       if(owner!==undefined && owner!==t.seat){ dmgDealt[owner]=(dmgDealt[owner]||0)+amount; }
       /* événement « Vampirisme » : l'attaquant récupère 25 % des dégâts */
       if(from && from.alive && (state.vamp || from.leech)){
@@ -673,17 +741,20 @@
     }
     function blast(pr, cr, cwr){ explode(pr.x, pr.y, pr.r, pr.wr, pr.dmg, pr.owner, cr, cwr, pr.kind); }
     function explode(x, y, r, wr, dmg, owner, cr, cwr, k){
+      /* attaques d'un boss : elles ne touchent pas son camp, et creusent peu */
+      var mine=/^(missile|bolt|void)$/.test(k||'') ? seatTank(owner) : null;
       var bm=state.boomMul||1;
       r*=bm; wr*=bm;
       /* cr / cwr : creusement plus large que la zone de dégâts (boule de démolition) */
       cr=(cr||0)*bm; cwr=(cwr||0)*bm;
-      var kr=Math.max(r, cr), kwr=Math.max(wr, cwr);
+      var kr=mine && k!=='void' ? r*0.42 : Math.max(r, cr), kwr=Math.max(wr, cwr);
       carve(g, x, y, kr, kwr);
+      hitThings(x, y, r, owner);
       ev({type:'boom', x:Math.round(x), y:Math.round(y), r:kr, wr:kwr, o:owner, k:k});      /* k : l'arme (effets à l'écran) */
       /* les mines prises dans le souffle sautent au tick suivant (réaction en chaîne) */
       mines.forEach(function(mn){ if(!mn.trig && Math.hypot(mn.x-x, mn.y-y)<r+6) mn.trig=true; });
       tanks.forEach(function(t){
-        if(!t.alive || t.ghost) return;
+        if(!t.alive || t.ghost || (mine && t.team===mine.team)) return;
         var s=tankSpec(t);
         var dx=t.x-x, dy=t.y-y, dist=Math.sqrt(dx*dx+dy*dy);
         var d=Math.max(0, dist-Math.max(s.w,s.h)*0.45);
@@ -783,12 +854,12 @@
         var h=holes[i];
         tanks.forEach(function(t){
           if(!t.alive || t.anchored) return;
-          var dx=h.x-t.x, dy=h.y-t.y, d=Math.hypot(dx,dy);
-          if(d>170 || d<6) return;
-          var acc=1700*(1-d/170)/Math.sqrt(tankSpec(t).mass);
+          var dx=h.x-t.x, dy=h.y-t.y, d=Math.hypot(dx,dy), hr=h.R||170;
+          if(d>hr || d<6) return;
+          var acc=(h.acc||1700)*(1-d/hr)/Math.sqrt(tankSpec(t).mass);
           t.vx+=dx/d*acc*DT; t.vy+=dy/d*acc*DT-GRAV*0.6*DT; t.grounded=false;
         });
-        if(--h.ticks<=0){ holes.splice(i,1); explode(h.x, h.y, 44, 14, 28, h.owner, 0, 0, 'hole'); }
+        if(--h.ticks<=0){ holes.splice(i,1); if(h.R) explode(h.x, h.y, h.br, 14, h.dmg, h.owner, 0, 0, 'void'); else explode(h.x, h.y, 44, 14, 28, h.owner, 0, 0, 'hole'); }
       }
     }
     function quake(x, y, owner){
@@ -802,9 +873,10 @@
         t.vy=-300/Math.sqrt(s.mass); t.vx+=(t.x>=x?1:-1)*70; t.grounded=false; t.bumped=true; t.bounces=0;
       });
     }
+    function s0(t){ return !!tankSpec(t).still; }                    /* un dragon ne gèle pas */
     function freeze(x, y, r){
       tanks.forEach(function(t){
-        if(!t.alive) return;
+        if(!t.alive || s0(t)) return;
         var s=tankSpec(t);
         if(Math.hypot(t.x-x, t.y-y)<r+Math.max(s.w,s.h)*0.45){ t.frozen=true; ev({type:'freeze', seat:t.seat}); }
       });
@@ -916,9 +988,128 @@
         }
       });
     }
+    /* ===== chapitre 3 : cataclysmes des boss, interrupteurs, broyeuse, aimant, patate chaude =====
+       state.cata est décidé au début du tour (bossPlan) et annoncé : k (voir MOVES dans js/bots-boss.js), seat, dmg… */
+    function seatTank(s){ for(var i=0;i<tanks.length;i++) if(tanks[i].seat===s) return tanks[i]; return null; }
+    var ct=state.cata, bossT=ct ? seatTank(ct.seat) : null, sws=state.switches||[], bomb=state.bomb||null, crush=state.crush||null;
+    var mag=state.magnet && state.magnet.on ? state.magnet : null, waves=[];
+    if(!bossT || !bossT.alive) ct=null;
+    function raw(n){ return Math.max(1, Math.round(n/((bossT && bossT.dmgMul)||1))); }      /* dégâts annoncés, sans la réduction des tirs du boss */
+    function foe3(t){ return t.alive && t!==bossT && t.team!==bossT.team; }
+    /* une explosion ou un obus du joueur touche un interrupteur, ou le moteur de la broyeuse */
+    function hitThings(x, y, r, owner){       /* chaque interrupteur touché répare un peu le tireur */
+      if(!sws.length && !crush) return;
+      var o=owner===undefined ? null : seatTank(owner); if(!o || o.team!==0) return;
+      sws.forEach(function(q, i){ if(!q.on && Math.hypot(q.x-x, q.y-y)<r+22) swOn(q, i, o); });
+      if(crush && !crush.stun && !crush.safe && Math.hypot(crush.x-crush.dir*22-x, CRUSH_EYE-y)<r+18){ crush.stun=2; ev({type:'stun', x:Math.round(crush.x-crush.dir*22), y:CRUSH_EYE}); }
+    }
+    function swOn(q, i, o){
+      q.on=true; ev({type:'switch', i:i, on:true});
+      if(o && o.alive){ var hp=Math.min(15, maxHp(o)-o.hp); if(hp>0){ o.hp+=hp; ev({type:'heal', seat:o.seat, n:hp}); } }
+      if(!sws.every(function(o){ return o.on; })) return;
+      tanks.forEach(function(t){ if(t.alive && t.openMul){ t.armor=t.openMul; ev({type:'armor', seat:t.seat, on:false}); } });
+      state.opened=true;
+    }
+    /* on retire des cases (rayon, fracture) : l'acier noir résiste, sauf à la fracture */
+    function dropCells(cells){ if(!cells.length) return; cells.forEach(function(i){ g[i]=EMPTY; }); ev({type:'unwall', cells:cells}); }
+    function toss(t, vx, vy){ if(t.anchored) return; var q=Math.sqrt(tankSpec(t).mass); t.vx+=vx/q; t.vy=-vy/q; t.grounded=false; t.bumped=true; t.bounces=0; t.drive=null; t.hover=false; }
+    if(ct){
+      ev({type:'cata', k:ct.k, seat:ct.seat});
+      if(ct.k==='rain' || ct.k==='bolts') ct.xs.forEach(function(x, i){ spawns.push({tick:24+((i*7)%ct.xs.length), shell:ct.k==='rain' ? 'missile' : 'bolt', x:x, tank:bossT}); });
+      else if(ct.k==='tide'){ spawns.push({tick:30, cata:'tidein', tank:bossT}); spawns.push({tick:70, cata:'tide', tank:bossT}); }
+      else spawns.push({tick:{charge:30, beams:58, omega:72, crack:58, wave:34, hole:22}[ct.k], cata:ct.k, tank:bossT});
+    }
+    if(state.regenNow){ spawns.push({tick:3, cata:'regen', tank:{alive:true}}); }
+    function runCata(k){
+      if(k==='regen'){
+        var rg=state.regenNow; state.regenNow=null;
+        rg.cells.forEach(function(i, j){ g[i]=rg.vals[j]; }); ev({type:'fill', cells:rg.cells, vals:rg.vals});
+        tanks.forEach(function(t){ var s=tankSpec(t); if(!t.alive) return; for(var u=0;u<90 && boxHits(g,t.x,t.y,s.w,s.h);u++) t.y-=1; });
+      } else if(k==='charge'){
+        bossT.rush={legs:ct.legs, i:0, hit:{}, hw:ct.hw, dmg:raw(ct.dmg), home:ct.home}; ev({type:'charge', seat:bossT.seat, on:true});
+      } else if(k==='tidein') ev({type:'tide', y:ct.y});
+      else if(k==='tide') tanks.forEach(function(t){
+        var s=tankSpec(t); if(!foe3(t) || t.y+s.h/2<ct.y+5) return;
+        damageTank(t, raw(ct.dmg), bossT.seat); ev({type:'burn', seat:t.seat}); toss(t, 0, 300);
+      });
+      else if(k==='beams') ct.ls.forEach(function(l){
+        var L=Math.hypot(l[2]-l[0], l[3]-l[1])||1, ux=(l[2]-l[0])/L, uy=(l[3]-l[1])/L, cells=[], cx0=Math.floor((Math.min(l[0],l[2])-ct.hw)/CELL), cx1=Math.floor((Math.max(l[0],l[2])+ct.hw)/CELL), cy0=Math.floor((Math.min(l[1],l[3])-ct.hw)/CELL), cy1=Math.floor((Math.max(l[1],l[3])+ct.hw)/CELL);
+        for(var cy=Math.max(0,cy0);cy<=Math.min(GH-1,cy1);cy++) for(var cx=Math.max(0,cx0);cx<=Math.min(GW-1,cx1);cx++){
+          var i=cy*GW+cx; if(g[i]===EMPTY || g[i]===CORE) continue;
+          var px=cx*CELL+2-l[0], py=cy*CELL+2-l[1], al=px*ux+py*uy; if(al>0 && al<L && Math.abs(px*uy-py*ux)<ct.hw*0.8) cells.push(i);
+        }
+        dropCells(cells); ev({type:'beam', x0:l[0], y0:l[1], x1:l[2], y1:l[3], hw:ct.hw});
+        tanks.forEach(function(t){
+          if(!foe3(t) || t.burnt===tick) return;
+          var s=tankSpec(t), px=t.x-l[0], py=t.y-l[1], al=clamp(px*ux+py*uy, 0, L); if(Math.hypot(px-ux*al, py-uy*al)>ct.hw+s.h*0.5) return;
+          t.burnt=tick; damageTank(t, raw(ct.dmg), bossT.seat); toss(t, ux*120, 150);
+        });
+      });
+      else if(k==='omega'){
+        ev({type:'omega', x:ct.x, y:ct.y, r:ct.r});
+        tanks.forEach(function(t){ if(!foe3(t) || Math.hypot(t.x-ct.x, t.y-ct.y)<ct.r+4) return; damageTank(t, raw(ct.dmg), bossT.seat); toss(t, t.x<bossT.x ? -90 : 90, 170); });
+      } else if(k==='crack'){
+        var cs=[]; ct.segs.forEach(function(q){ for(var cx=Math.floor(q[0]/CELL);cx<Math.floor(q[1]/CELL);cx++) for(var cy=Math.floor(330/CELL);cy<GH;cy++) if(g[cy*GW+cx]!==EMPTY) cs.push(cy*GW+cx); });
+        dropCells(cs); ev({type:'tremor'}); state.cracked=true;
+      } else if(k==='wave'){ waves.push({x:bossT.x, d:30, hit:{}}); ev({type:'wave', x:Math.round(bossT.x), y:Math.round(bossT.y+tankSpec(bossT).h/2)}); }
+      else if(k==='hole'){ holes.push({x:ct.x, y:ct.y, ticks:74, owner:bossT.seat, R:ct.r, acc:ct.acc, br:ct.br, dmg:raw(ct.dmg)}); ev({type:'hole', x:ct.x, y:ct.y, n:74, big:true}); }
+    }
+    /* onde au ras du sol : elle passe sous ceux qui sont en l'air */
+    function stepWaves(){
+      waves.forEach(function(w){
+        w.d+=1000*DT;
+        tanks.forEach(function(t){
+          if(!foe3(t) || w.hit[t.seat] || Math.abs(t.x-w.x)>w.d) return;
+          w.hit[t.seat]=true; var s=tankSpec(t); if(!boxHits(g, t.x, t.y+4, s.w, s.h)) return;
+          damageTank(t, raw(ct.dmg), bossT.seat); toss(t, t.x>=w.x ? 110 : -110, 290);
+        });
+      });
+      waves=waves.filter(function(w){ return w.d<W; });
+    }
+    /* charge : en ligne droite dans son champ de force, à travers tout sauf l'acier noir */
+    function stepRush(t){
+      var q=t.rush, l=q.legs[q.i], L=Math.hypot(l[2]-l[0], l[3]-l[1])||1; q.d=(q.d||0)+1050*DT; var f=Math.min(1, q.d/L);
+      t.x=l[0]+(l[2]-l[0])*f; t.y=l[1]+(l[3]-l[1])*f; t.aim=l[2]>=l[0] ? 0.1 : Math.PI-0.1;
+      if(tick%2===0){ carve(g, t.x, t.y, q.hw+4, q.hw+4); ev({type:'drill', x:Math.round(t.x), y:Math.round(t.y), r:q.hw+4, wr:q.hw+4}); }
+      hitThings(t.x, t.y, 0, undefined);
+      tanks.forEach(function(o){
+        var s=tankSpec(o); if(!foe3(o) || q.hit[o.seat+'/'+q.i] || Math.hypot(o.x-t.x, o.y-t.y)>q.hw+s.w*0.36) return;
+        q.hit[o.seat+'/'+q.i]=true; damageTank(o, q.dmg, t.seat); toss(o, l[2]>=l[0] ? 230 : -230, 300);
+      });
+      if(f<1) return;
+      q.i++; q.d=0; if(q.i<q.legs.length) return;
+      /* retour à son poste */
+      var x0=Math.round(t.x), y0=Math.round(t.y); dropTank(g, t, q.home[0], q.home[1]); t.rush=null; t.vx=t.vy=0; t.grounded=true; t.aim=t.x<W/2 ? 0.3 : Math.PI-0.3;
+      ev({type:'charge', seat:t.seat, on:false}); ev({type:'tele', seat:t.seat, x0:x0, y0:y0, x:Math.round(t.x), y:Math.round(t.y)});
+    }
+    /* la broyeuse avance pendant le tour ; ce qu'elle rattrape disparaît */
+    function stepCrush(){
+      if(!crush.step || tick<12 || tick>72) return;
+      var x1=crush.x0+crush.dir*crush.step*(tick-12)/60; crush.x=x1;
+      if(tick%3===0){ eatColumns(g, crush); ev({type:'crush', x:Math.round(x1)}); }
+      tanks.forEach(function(t){ if(t.alive && (t.x-x1)*crush.dir<tankSpec(t).w*0.35){ ev({type:'crushed', seat:t.seat}); damageTank(t, t.hp, undefined, true); } });
+    }
+    if(crush) crush.x0=crush.x;
+    /* aimant de la grue : il soulève tout ce qui n'est pas ancré, et dévie les obus */
+    function stepMagnet(){
+      if(tick===14) ev({type:'magnet', n:90});
+      if(tick<14 || tick>104) return;
+      tanks.forEach(function(t){
+        if(!t.alive || t.anchored || t.rush) return;
+        var dx=mag.x-t.x, dy=mag.y+34-t.y, d=Math.hypot(dx,dy); if(d>mag.r) return;
+        var k=(1500*(1-d/mag.r)+240)/Math.sqrt(tankSpec(t).mass); t.drive=null; t.grounded=false; t.bounces=4;
+        t.vx+=dx/(d||1)*k*DT; t.vy+=dy/(d||1)*k*DT-GRAV*0.92*DT; if(d<70){ t.vx*=0.86; t.vy*=0.86; }
+      });
+    }
+    /* fin du compte à rebours : la bombe saute, et le tour continue le temps que tout retombe */
+    function bombGo(){
+      if(!bomb || bomb.done || bomb.left>1) return false;
+      var t=seatTank(bomb.seat); bomb.done=true; if(!t || !t.alive) return false;
+      ev({type:'bombgo', seat:t.seat}); explode(t.x, t.y-4, 74, 26, bomb.dmg, undefined, 0, 0, 'mega'); return true;
+    }
     /* ----- tick 0 : actions ----- */
     tanks.forEach(function(t){
-      t.shielded=false; t.shieldF=0.5; t.anchored=!!t.fixed; t.dblShot=false; t.hitT=false;
+      t.shielded=false; t.shieldF=0.5; t.anchored=!!t.fixed || !!tankSpec(t).still; t.clang=-99; t.burnt=-1; t.dblShot=false; t.hitT=false;
       /* gelé au tour d'avant : il passe ce tour-ci (l'hôte a déjà mis « pass ») */
       if(t.frozen){ t.frozen=false; actions[t.seat]={kind:'pass', a:t.aim, p:0}; }
       /* caisse bouclier ramassée au tour d'avant */
@@ -965,7 +1156,7 @@
             var os=tankSpec(o);
             if(o.alive && Math.abs(px-o.x)<os.w/2+3 && Math.abs(py-o.y)<os.h/2+3) onTank=true;
           });
-          if(!onTank){ g[cy*GW+cx]=STONE; cells.push(cy*GW+cx); }
+          if(!onTank && g[cy*GW+cx]!==CORE){ g[cy*GW+cx]=STONE; cells.push(cy*GW+cx); }
         }
         ev({type:'wall', cells:cells});
       }
@@ -1063,10 +1254,16 @@
 
     function stepTank(t){
       var s=tankSpec(t);
+      if(t.rush){ stepRush(t); return; }
       if(t.dash){ stepDash(t, s); return; }
       if(t.fly){ stepFly(t, s); return; }
       if(t.climb){ t.y=Math.max(t.climb.y, t.y-240*DT); if(t.y<=t.climb.y){ t.climb=null; t.grounded=true; t.vx=0; t.vy=0; } return; }
-      if(t.y-s.h/2>waterY){ ev({type:'drown', seat:t.seat}); damageTank(t, t.hp, undefined, true); return; }
+      if(t.y-s.h/2>waterY){
+        ev({type:'drown', seat:t.seat});
+        /* face aux boss, une chute coûte cher mais n'est pas la fin : le tank est recraché sur le terrain */
+        if(state.lava && (t.team===0 || s.still) && (s.still || t.hp>state.lava)){ if(!s.still) damageTank(t, state.lava, undefined, true); spitOut(t, s); return; }
+        damageTank(t, t.hp, undefined, true); return;
+      }
       if(t.hover){ t.vx=0; t.vy=0; return; }            /* Drone en vol stationnaire */
       if(t.drive) stepDrive(t, s);
       if(t.grounded && !boxHits(g,t.x,t.y+1,s.w,s.h)){
@@ -1112,6 +1309,13 @@
           t.vy=-t.vy*0.3;                          /* rebond au plafond */
         }
       } else t.y=ny;
+    }
+    function spitOut(t, s){
+      var x0=Math.round(t.x), y0=Math.round(t.y), best=null, bd=Infinity;
+      (state.safe||[]).forEach(function(p){ var y=floorY(p.x, p.y), d=Math.abs(p.x-t.x); if(y<waterY-24 && d<bd && !tanks.some(function(o){ return o!==t && o.alive && Math.abs(o.x-p.x)<46 && Math.abs(o.y-p.y)<60; })){ bd=d; best=p; } });
+      if(!best) return;
+      t.x=best.x; t.y=best.y-s.h/2; while(t.y>s.h && boxHits(g,t.x,t.y,s.w,s.h)) t.y-=2;
+      t.vx=0; t.vy=0; t.grounded=false; t.drive=null; t.fly=null; t.soft=true; ev({type:'tele', seat:t.seat, x0:x0, y0:y0, x:Math.round(t.x), y:Math.round(t.y)});
     }
     /* Ruée spectrale (Phantom) : ligne droite à travers tout ; maudit les ennemis traversés */
     function stepDash(t, s){
@@ -1285,8 +1489,15 @@
       for(var k=0;k<sub;k++){
         pr.vy+=GRAV*pr.grav*d;
         if(pr.grav>0) pr.vx+=WIND*d;                  /* le vent ne dévie que les obus soumis à la gravité */
+        if(mag && tick>=14 && tick<104 && pr.grav>0){ var mdx=mag.x-pr.x, mdy=mag.y+20-pr.y, md=Math.hypot(mdx,mdy)||1, mr=mag.r*1.2; if(md<mr){ pr.vx+=mdx/md*1500*(1-md/mr)*d; pr.vy+=mdy/md*1500*(1-md/mr)*d; } }
         pr.x+=pr.vx*d; pr.y+=pr.vy*d;
         pr.age+=d;
+        /* interrupteurs et broyeuse : l'obus s'arrête dessus */
+        if(crush && (pr.x-crush.x)*crush.dir<-4 && !pr.util){ pr.dead=true; blast(pr); return; }
+        if(sws.length && !pr.util){
+          var hitSw=null; for(var sq=0;sq<sws.length;sq++) if(!sws[sq].on && Math.abs(pr.x-sws[sq].x)<19 && Math.abs(pr.y-sws[sq].y)<19) hitSw=sws[sq];
+          if(hitSw && projTeam(pr)===0){ if(pr.laser) swOn(hitSw, sws.indexOf(hitSw), seatTank(pr.owner)); else { pr.dead=true; blast(pr); return; } }
+        }
         if(domes.length && domeBlocks(pr)){ pr.dead=true; blast(pr); return; }
         /* une foreuse qui descend sous le niveau de l'eau en creusant explose là */
         if(pr.kind==='drill' && pr.dtick!==undefined && pr.y>waterY){ pr.dead=true; blast(pr); return; }
@@ -1364,7 +1575,9 @@
       for(var si=spawns.length-1;si>=0;si--){
         var sp=spawns[si];
         if(sp.tick===tick){
-          if(sp.catFall){
+          if(sp.cata){ if(sp.tank.alive) runCata(sp.cata); }
+          else if(sp.shell==='missile' || sp.shell==='bolt'){ if(sp.tank.alive) addProj(sp.tank.seat, sp.x, -14, 0, 560, {dmg:raw(ct.dmg), r:32, wr:10, grav:0, kind:sp.shell}); }
+          else if(sp.catFall){
             ev({type:'cat'});
           } else if(sp.catHit){
             /* le chat atterrit : personne ne survit */
@@ -1407,7 +1620,10 @@
         }
       }
       if(holes.length) stepHoles();
+      if(mag) stepMagnet();
       tanks.forEach(function(t){ if(t.alive) stepTank(t); });
+      if(waves.length) stepWaves();
+      if(crush) stepCrush();
       if(pads.length) stepPads();
       if(crates.length) pickCrates();
       if(items.length || beacons.length || home) stepGoals();
@@ -1415,15 +1631,15 @@
       projs.forEach(function(pr){ if(!pr.dead) stepProj(pr); });
       projs=projs.filter(function(pr){ return !pr.dead; });
       if(tick%FRAME_EVERY===0) snapshot();
-      var settled = tick>20 && !projs.length && !spawns.length && !holes.length && !mines.some(function(mn){ return mn.trig; }) &&
-        tanks.every(function(t){ return !t.alive || ((t.grounded || t.hover) && !t.drive && !t.fly && !t.dash && !t.climb); });
-      if(settled) break;
+      var settled = tick>20 && !projs.length && !spawns.length && !holes.length && !waves.length && !(mag && tick<106) && !(crush && crush.step && tick<74) && !mines.some(function(mn){ return mn.trig; }) &&
+        tanks.every(function(t){ return !t.alive || ((t.grounded || t.hover) && !t.drive && !t.fly && !t.dash && !t.climb && !t.rush); });
+      if(settled && !bombGo()) break;
     }
     /* zone sûre : ceux qui finissent le tour en dehors perdent des PV */
     if(state.zone) tanks.forEach(function(t){ if(t.alive && Math.abs(t.x-state.zone.x)>state.zone.w/2){ ev({type:'zonehit', seat:t.seat}); damageTank(t, state.zone.dmg, undefined, true); } });
     items.forEach(function(it){ it.lock=0; });
     snapshot();
-    tanks.forEach(function(t){ t.vx=0; t.vy=0; t.shielded=false; t.shieldF=0.5; t.anchored=false; t.bumped=false; t.bounces=0; t.dblShot=false; t.drive=null; t.boostHit=false; t.fly=null; t.dash=null; t.ghost=false; t.soft=false; if(t.climb){ t.y=t.climb.y; t.climb=null; } });
+    tanks.forEach(function(t){ t.vx=0; t.vy=0; t.shielded=false; t.shieldF=0.5; t.anchored=false; t.bumped=false; t.bounces=0; t.dblShot=false; t.drive=null; t.boostHit=false; t.fly=null; t.dash=null; t.ghost=false; t.soft=false; delete t.clang; delete t.burnt; if(t.rush){ dropTank(g, t, t.rush.home[0], t.rush.home[1]); t.rush=null; } if(t.climb){ t.y=t.climb.y; t.climb=null; } });
     return {frames:frames, events:events, dmg:dmgDealt, kills:kills};
   }
 
@@ -1745,7 +1961,7 @@
     if(lobbyProblem()) return;
     var seats=activeSeats();
     var ch = bs.mode==='chal' ? bs.chal : null;
-    var mapKey = ch ? ch.map : bs.map==='random' ? CG.botsMaps.ORDER[Math.floor(Math.random()*CG.botsMaps.ORDER.length)] : bs.map;
+    var mapKey = ch ? ch.map : bs.map==='random' ? openMaps()[Math.floor(Math.random()*openMaps().length)] : bs.map;
     var seed = ch ? ch.seed : Math.floor(Math.random()*1e9)+1;
     var surv=bs.mode==='surv';
     /* en survie, on garde aussi des points d'apparition pour les vagues de bots */
@@ -1818,19 +2034,21 @@
       chalDir=side;
       ch.enemies.forEach(function(en, i){
         if(!en.dx && !spots) return;
+        if(en.at){ dropTank(grid, tanks[1+i], en.at[0], en.at[1]); tanks[1+i].aim=en.at[0]<pl.x ? Math.PI/4 : Math.PI*3/4; used.push({x:en.at[0], y:en.at[1]}); return; }
         var t=tanks[1+i], sp=spots ? chalSpot(spots, en.dx ? pl.x+side*en.dx : t.x, used) : null;
         if(sp){ dropTank(grid, t, sp.x, sp.y); used.push(sp); } else dropTank(grid, t, clamp(pl.x+side*en.dx, 30, W-30), 60);
         t.aim = t.x<pl.x ? Math.PI/4 : Math.PI*3/4;
       });
       /* escorte : l'allié démarre à côté du joueur */
       ch.enemies.forEach(function(en, i){
-        if(!en.ally || en.dx) return;
+        if(!en.ally || en.dx || en.at) return;
         var t=tanks[1+i];
         dropTank(grid, t, clamp(pl.x+side*60, 30, W-30), 60);
         t.aim=pl.aim;
       });
       /* drapeau : le point le plus haut de la moitié d'en face */
-      if(ch.goal==='reach') flag=chalFlag(grid, side, waterStart);
+      if(ch.exit) flag={x:ch.exit, y:chalFloor(grid, ch.exit, 300)};
+      else if(ch.goal==='reach') flag=chalFlag(grid, side, waterStart);
     }
     bs.match={grid:grid, pads:gen.pads||[], tanks:tanks, waterY:waterStart, grav:MAPS[mapKey].grav||1, wind:0, crates:[], crateId:0, mines:[], mineId:0, turn:0, map:mapKey, seed:seed, wave:0, aiCount:0, spawns:ch ? gen.spawns.slice() : scatter(cands, surv ? 16 : 10, surv ? 50 : 80), aiKills:0};
     bs.stats={}; bs.saga=sagaNew(); bs.stampAt={};
@@ -1871,8 +2089,9 @@
     if(en.hp) t.maxHp=en.hp;
     if(en.lv!==undefined) t.lv=en.lv;
     if(TANKS[en.type].fixed) t.fixed=true;
-    ['civil','base','gen','vip','num','back','hunt','tint'].forEach(function(k){ if(en[k]) t[k]=en[k]; });
+    ['civil','base','gen','vip','num','back','hunt','tint','fixed'].forEach(function(k){ if(en[k]) t[k]=en[k]; });
     if(en.civil) t.tint='#f4e3b2';
+    if(ch.boss && en.vip){ if(ch.boss.armor) t.armor=ch.boss.armor; if(ch.switches) t.openMul=ch.boss.hot; }
     if(en.ally) t.ally=true;
     else if(en.dmg || ch.foeDmg){ t.dmgMul=en.dmg || ch.foeDmg; t.healMul=Math.max(0.5, t.dmgMul); }
     return t;
@@ -1917,11 +2136,14 @@
     if(ch.zone) m.zone={x:W/2, w:W+80, next:ch.zone.w0, dmg:ch.zone.dmg};
     if(ch.morph) c.next=TANKS[ch.morph[1][0]].name;
     chalShields(m, ch);
+    if(c.ch>2) x3Setup(m, ch);
   }
   /* ce que l'écran doit montrer des objectifs du niveau */
   function chalGoals(m){
     if(!m || !m.chal) return null;
-    return {items:m.items||[], beacons:m.beacons||[], home:m.home||null, zone:m.zone||null};
+    var o={items:m.items||[], beacons:m.beacons||[], home:m.home||null, zone:m.zone||null};
+    if(m.chal.ch>2) ['cata','switches','bomb','crush','magnet','grav'].forEach(function(k){ if(m[k]) o[k]=m[k]; });
+    return o;
   }
   /* boucliers : « Chacun son tour » (un seul vulnérable) et le Baron (tant qu'une génératrice tourne) */
   function chalShields(m, ch){
@@ -1991,6 +2213,164 @@
     (m.items||[]).forEach(function(o){ chalSettle(m, o, 8); });
     (m.beacons||[]).forEach(function(o){ chalSettle(m, o, 0); });
     if(m.home) chalSettle(m, m.home, 0);
+    if(m.chal.flag && c.ch>2) m.chal.flag.y=chalFloor(m.grid, m.chal.flag.x, 200);
+    if(c.ch>2) x3Turn(m, ch, me);
+  }
+  /* ===================== CAMPAGNE : CHAPITRE 3 =====================
+     x3Turn prépare le tour (avant que quiconque ne vise) : bombe, roulette, public, broyeuse, aimant, boss.
+     Ce qui se voit part dans chalGoals ; ce qui se joue est dans simulateTurn. */
+  function x3Setup(m, ch){
+    m.lava=ch.lava||0; m.safe=m.spawns; m.grid0=new Uint8Array(m.grid); m.grav0=m.grav;
+    if(ch.crush) m.crush={x:ch.crush.x, dir:1, step:0, stun:0, safe:true};
+    if(ch.magnet) m.magnet={x:ch.magnet.x, y:ch.magnet.y, r:ch.magnet.r, on:false};
+    if(ch.switches) armSwitches(m, ch, 0);
+    if(ch.crowd) m.chal.crowd=0;
+    if(ch.roulette) m.chal.nextRule=ROUL_ORDER[0];
+  }
+  function armSwitches(m, ch, n){ m.switches=ch.switches[n%ch.switches.length].map(function(q){ return {x:q[0], y:q[1], on:false}; }); }
+  function aliveBy(m, f){ return m.tanks.filter(function(t){ return t.alive && f(t); }); }
+  function x3Turn(m, ch, me){
+    var c=m.chal;
+    if(ch.bomb){
+      if(m.bomb && !m.bomb.done && !aliveBy(m, function(t){ return t.seat===m.bomb.seat; }).length) m.bomb.done=true;      /* le porteur est détruit : la bombe aussi */
+      if(!m.bomb || m.bomb.done){
+        /* la nouvelle va au tank le mieux portant (en %), jamais deux fois de suite au même */
+        var last=m.bomb ? m.bomb.last : (me ? me.seat : -1), pool=aliveBy(m, function(t){ return t.seat!==last; });
+        pool.sort(function(a, b){ return b.hp/maxHp(b)-a.hp/maxHp(a) || a.seat-b.seat; });
+        var h=pool[0]; m.bomb=h ? {seat:h.seat, last:h.seat, left:ch.bomb.left, dmg:ch.bomb.dmg, moved:false} : null;
+        if(h) c.note='💣 LA BOMBE EST SUR '+(h===me ? 'TOI' : h.name)+' !';
+      } else {
+        m.bomb.left--; m.bomb.moved=false; m.bomb.last=m.bomb.seat;
+        if(m.bomb.left<=1) c.note='💣 ELLE SAUTE À LA FIN DU TOUR !';
+      }
+    }
+    if(ch.roulette){
+      c.rule=c.nextRule; c.nextRule=ROUL_ORDER[m.turn%ROUL_ORDER.length];
+      m.grav=m.grav0*(c.rule==='low' ? 0.5 : c.rule==='heavy' ? 1.7 : 1); m.boomMul=c.rule==='boom' ? 1.5 : 1; m.vamp=c.rule==='vamp';
+      if(c.rule==='quick') m.tanks.forEach(function(t){ t.cds={atk:0, surv:0, spec:0}; });
+      c.note=ROULETTE[c.rule].ico+' '+ROULETTE[c.rule].name+' !';
+    }
+    if(ch.crowd){
+      c.gift=c.crowd>=3 ? 1 : c.crowd<=-3 ? -1 : 0;
+      if(c.gift){
+        c.crowd=0;
+        if(c.gift>0 && me && me.alive){ me.hp=Math.min(maxHp(me), me.hp+35); me.cds={atk:0, surv:0, spec:0}; c.note='👏 LE PUBLIC T’ADORE : +35 PV, TOUT RECHARGÉ !'; }
+        else c.note='🍅 LE PUBLIC TE BOMBARDE !';
+      }
+    }
+    if(m.crush){
+      var q=m.crush; q.safe=false;
+      if(q.stun>0) q.stun--;
+      q.step=m.turn<2 || q.stun ? 0 : ch.crush.step+ch.crush.more*(m.turn-2);
+      if(m.turn===2) c.note='⚙️ LA BROYEUSE DÉMARRE !';
+      else if(q.stun) c.note='🔧 BROYEUSE BLOQUÉE !';
+    }
+    if(m.magnet){ m.magnet.on=m.turn>1 && m.turn%2===0; if(m.magnet.on) c.note='🧲 L’AIMANT S’ALLUME !'; }
+    if(ch.boss) bossTurn(m, ch, me);
+  }
+  /* après le vent et les caisses : ce que le hasard des tours normaux aurait écrasé */
+  function x3Late(m, me){
+    var c=m.chal;
+    if(c.rule==='storm') m.wind=(m.turn%2 ? 1 : -1)*2.2;
+    if(c.rule==='meteor'){ var pts=[]; for(var i=0;i<7;i++) pts.push(Math.round((i+0.15+Math.random()*0.7)/7*(W-80)+40)); m.tevent={k:'meteor', pts:pts}; }
+    if(c.gift<0 && me) m.strike={x:Math.round(clamp(me.x, 110, W-110)), w:190};
+  }
+  /* ----- le cerveau des boss -----
+     Un cataclysme tous les « every » tours (deux fois sur trois en phase 2), tiré d'un sac pour ne pas se répéter.
+     Chaque attaque est essayée dans une copie du monde : elle n'est gardée que si le joueur a au moins trois
+     façons de s'en sortir sans une égratignure. Compliqué, jamais injuste. */
+  function bossTurn(m, ch, me){
+    var b=ch.boss, c=m.chal, t=m.tanks.filter(function(o){ return o.vip; })[0], S=m.bossS||(m.bossS={next:b.first, bag:[], open:0, arm:0, reg:0});
+    m.cata=null; m.regenNow=null;
+    if(!t || !t.alive || !me || !me.alive) return;
+    t.busy=false; t.frozen=false;
+    var frac=t.hp/maxHp(t), ph=frac<=(b.p3||0) ? 3 : frac<=b.p2 ? 2 : 1;
+    if(ph>(S.ph||1)){
+      S.ph=ph; c.ph=ph;
+      c.note=ph===3 ? '☠️ '+t.name+' PERD LE CONTRÔLE !' : '🔥 '+t.name+' ENRAGE !';
+      if(b.call && ph===2) chalSpawnWave(m, ch, b.call);
+    }
+    /* armure : les interrupteurs l'ouvrent, puis la forge la referme et rebâtit le terrain */
+    if(ch.switches){
+      if(m.opened){ m.opened=false; S.open=b.open; c.note='🔓 ARMURE OUVERTE : FEU !'; }
+      else if(S.open>0 && !--S.open){ S.arm++; t.armor=b.armor; armSwitches(m, ch, S.arm); S.reg=1; c.note='🔒 L’ARMURE SE REFERME'; }
+      c.open=S.open;
+    } else if(b.pulse){
+      /* cœur à nu au tour qui suit un cataclysme ; tout le temps quand il perd le contrôle */
+      var hot=S.last || ph===3; t.armor=hot ? b.hot : b.armor; c.open=hot ? 1 : 0;
+      if(S.last && !c.note) c.note='💗 SON CŒUR EST À NU : FEU !';
+    }
+    S.last=false;
+    if(m.cracked){ m.cracked=false; S.reg=2; }
+    if(S.reg>0 && !--S.reg && b.regen) bossRegen(m);
+    if(--S.next>0) return;
+    /* quel cataclysme ? */
+    var kinds=[];
+    for(var i=0;i<b.moves.length*2 && kinds.length<4;i++){
+      if(!S.bag.length) S.bag=shuffle(b.moves.slice());
+      var k=S.bag.pop(); if(k!==S.prev && kinds.indexOf(k)===-1) kinds.push(k);
+    }
+    for(i=0;i<kinds.length && !m.cata;i++) for(var v=0;v<3 && !m.cata;v++){
+      var ct=bossPlan(m, ch, t, me, kinds[i], v, ph);
+      if(ct && bossFair(m, ct, me)) m.cata=ct;
+    }
+    kinds.forEach(function(q){ if(!m.cata || q!==m.cata.k) S.bag.push(q); });
+    if(!m.cata){ S.next=1; return; }
+    S.prev=m.cata.k; S.last=true; S.n=(S.n||0)+1; t.busy=m.cata.k!=='bolts';
+    S.next=ph===3 ? 1 : ph===2 && S.n%2 ? 1 : b.every;
+    if(ph===3 && S.n%3===0) S.next=2;
+  }
+  function bossRegen(m){
+    var cells=[], vals=[]; for(var i=0;i<m.grid0.length;i++) if(m.grid0[i] && !m.grid[i]){ cells.push(i); vals.push(m.grid0[i]); }
+    if(cells.length) m.regenNow={cells:cells, vals:vals};
+  }
+  function bossPlan(m, ch, t, me, k, v, ph){
+    var o={k:k, seat:t.seat, dmg:(ch.boss.dmg||{})[k]||30}, sd=v%2 ? -1 : 1, x, i, s=tankSpec(t), xs=[], g=m.regenNow ? m.grid0 : m.grid;
+    function floor(q){ return chalFloor(g, q, 30); }
+    function dry(q){ return q>30 && q<W-30 && floor(q)<m.waterY-24; }
+    if(Math.random()<0.5) sd=-sd;
+    if(k==='rain'){
+      /* une zone verte à portée de saut, une autre plus loin */
+      var gaps=[], d0=130+Math.random()*70; [sd, -sd].some(function(q){ for(var e=0;e<5;e++){ x=me.x+q*(d0+e*22); if(dry(x) && dry(x-26) && dry(x+26) && Math.abs(x-t.x)>s.w/2+40){ gaps.push([Math.round(x), 116]); return true; } } return false; });
+      if(!gaps.length) return null;
+      for(i=0;i<12 && gaps.length<(ph>1 ? 2 : 3);i++){ x=60+Math.random()*(W-120); if(dry(x) && Math.abs(x-t.x)>s.w/2+70 && gaps.every(function(q){ return Math.abs(q[0]-x)>210; })) gaps.push([Math.round(x), 116]); }
+      for(x=22;x<W;x+=43) if(gaps.every(function(q){ return Math.abs(q[0]-x)>q[1]/2+18; })) xs.push(Math.round(x));
+      o.w=43; o.xs=xs; o.gaps=gaps;
+    } else if(k==='bolts'){
+      for(i=-3;i<=3;i++){ x=me.x+i*42+sd*v*24; if(x>16 && x<W-16) xs.push(Math.round(x)); }
+      o.w=42; o.xs=xs;
+    } else if(k==='charge'){
+      var x0=t.x, y0=t.y, dx=me.x-x0, dy=me.y-y0, L=Math.hypot(dx,dy)||1, x1=clamp(me.x+dx/L*150, 44, W-44), y1=clamp(me.y+dy/L*40, 44, m.waterY-60);
+      o.hw=34; o.home=[t.x, t.y-12]; o.legs=[[Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1)]];
+      if(ph>1 || ch.boss.legs){ var yb=clamp(me.y-(ph>1 ? 0 : 60)-v*20, 60, m.waterY-60); o.legs.push([Math.round(x1),Math.round(y1),x1<W/2 ? W-60 : 60,Math.round(yb)]); }
+      /* Ω se repose de l'autre côté du plateau */
+      if(ch.boss.pulse){ var hx=W-t.x; if(!m.tanks.some(function(q){ return q!==t && q.alive && Math.abs(q.x-hx)<110; }) && dry(hx) && dry(hx-40) && dry(hx+40)) o.home=[hx, 300]; }
+    } else if(k==='tide'){ if(m.map!=='forge') return null; o.y=386; }
+    else if(k==='beams'){
+      var mx=t.x+(me.x>=t.x ? 1 : -1)*s.w*0.42, my=t.y-s.h/2-(s.mz||0), a0=Math.atan2(me.y-my, me.x-mx), n=ph>1 ? 2 : 1; o.hw=17; o.ls=[];
+      for(i=-n;i<=n;i++){ var a=a0+i*(0.36+v*0.05); o.ls.push([Math.round(mx), Math.round(my), Math.round(mx+Math.cos(a)*1100), Math.round(my+Math.sin(a)*1100)]); }
+    } else if(k==='omega'){
+      var al=m.tanks.filter(function(q){ return q.ally && q.alive; })[0], d=al ? Math.abs(al.x-me.x) : 0; if(!al || d>330) return null;
+      o.x=Math.round(al.x); o.y=Math.round(al.y-4); o.r=104; o.ally=al.seat;
+    } else if(k==='crack'){
+      var N=5, X0=132, sw=(828-132)/N, mine=clamp(Math.floor((me.x-X0)/sw),0,N-1), pick=[mine], order=shuffle([0,1,2,3,4]);
+      order.forEach(function(q){ if(pick.length<(ph>1 ? 3 : 2) && pick.indexOf(q)===-1) pick.push(q); });
+      pick=pick.filter(function(q){ return X0+q*sw>t.x+s.w/2+2 || X0+(q+1)*sw<t.x-s.w/2-2; }); if(pick.indexOf(mine)===-1) return null;
+      o.segs=pick.map(function(q){ return [Math.round(X0+q*sw), Math.round(X0+(q+1)*sw)]; });
+    } else if(k==='wave'){ if(!boxHits(m.grid, t.x, t.y+4, s.w, s.h)) return null; o.x=Math.round(t.x); }
+    else if(k==='hole'){ x=clamp(me.x+sd*(20+v*30), 220, W-220); o.x=Math.round(x); o.y=Math.round(Math.min(floor(x), 420)-70); o.r=300; o.acc=1050; o.br=118; }
+    return o;
+  }
+  /* le joueur a-t-il trois sorties ? (déplacements seulement, sans les autres tanks) */
+  function bossFair(m, ct, me){
+    var ok=0, seat=me.seat, list=[];
+    [1,-1].forEach(function(sd){ [[62,1],[45,0.8],[72,0.75],[35,0.6],[55,0.55],[80,1]].forEach(function(q){ var a=q[0]*Math.PI/180; list.push({kind:'move', a:sd>0 ? a : Math.PI-a, p:q[1]}); }); [0.5,1].forEach(function(p){ list.push({kind:'move', a:sd>0 ? 0.02 : Math.PI-0.02, p:p}); }); });
+    shuffle(list);
+    return list.some(function(a){
+      var st=aiClone(m), acts={}; st.cata=ct; acts[seat]=a; simulateTurn(st, acts);
+      var q=st.tanks.filter(function(o){ return o.seat===seat; })[0]; if(q.alive && q.hp>=me.hp) ok++;
+      return ok>=3;
+    });
   }
   /* étoiles : le nombre de tours (chapitre 1) ou ce qui compte dans le niveau */
   function chalStars(ch, m, me){
@@ -2050,6 +2430,8 @@
         else if(e.type==='unwall') e.cells.forEach(function(i){ g[i]=EMPTY; });
         else if(e.type==='wall') e.cells.forEach(function(i){ g[i]=STONE; });
         else if(e.type==='build') e.cells.forEach(function(i){ g[i]=DIRT; });
+        else if(e.type==='fill') e.cells.forEach(function(i, j){ g[i]=e.vals[j]; });
+        else if(e.type==='crush') eatColumns(g, {x:e.x, dir:1});
         else if(e.type==='kill' && e.t<T) dead[e.seat]=true;
       });
       res.frames.forEach(function(f){ if(f.t<=T) fr=f; });
@@ -2195,12 +2577,13 @@
       if(ch.windRel!==undefined) m.wind=-(m.chalDir||1)*ch.windRel;
       /* frappe à chaque tour, près du joueur (il faut bouger) */
       var pl=m.tanks.filter(function(t){ return !t.ai && t.alive; })[0];
+      if(chapterOf(ch)>2) x3Late(m, pl);
       if(ch.strikes && pl) m.strike={x:Math.round(clamp(pl.x+(Math.random()-0.5)*120, 110, W-110)), w:190};
     } else if(m.turn>=3 && m.map!=='prison' && Math.random()<0.27){
       m.strike={x:Math.round(140+Math.random()*(W-280)), w:190};
     }
     /* événement de tour (quand il n'y a pas de frappe aérienne) */
-    m.tevent=null;
+    if(!(m.chal && m.chal.rule==='meteor')) m.tevent=null;
     if(m.catNext){
       m.catNext=false; m.strike=null; m.tevent={k:'cat', pts:[]};
     } else if(!ch && bs.events!=='off' && !m.catDone && m.turn>=3 && (Math.random()<CAT_CHANCE || bs.forceCat)){
@@ -2219,7 +2602,7 @@
     var aiQueue=[];
     m.tanks.forEach(function(t){
       if(!t.alive) return;
-      if(t.frozen) bs.actions[t.seat]={kind:'pass', a:t.aim, p:0};
+      if(t.frozen || t.busy || (m.cata && m.cata.ally===t.seat)) bs.actions[t.seat]={kind:'pass', a:t.aim, p:0};      /* busy : le boss lance son cataclysme ; ally : le Baron tient son dôme */
       else if(t.ai || t.auto) aiQueue.push(t.seat);
     });
     /* les plus forts réfléchissent en dernier : ils voient les plans de leurs coéquipiers */
@@ -2319,6 +2702,9 @@
     var grid0=new Uint8Array(m.grid), acts=JSON.parse(JSON.stringify(bs.actions));
     var res=simulateTurn(m, bs.actions);
     try{ sagaTurn(m, res, grid0, start, acts); }catch(e){ if(window.console) console.warn('page de BD :', e); }      /* jamais au prix du combat */
+    /* chapitre 3 : le public penche pour qui a frappé le plus fort ; l'annonce du cataclysme disparaît */
+    m.cata=null; if(m.magnet) m.magnet.on=false;
+    if(m.chal && m.chal.crowd!==undefined){ var hd=res.dmg[0]||0, bd=0; Object.keys(res.dmg).forEach(function(k){ if(+k) bd+=res.dmg[k]; }); m.chal.crowd=clamp(m.chal.crowd+(hd>bd ? 1 : bd>hd ? -1 : 0), -3, 3); }
     /* défi « Munitions comptées » */
     if(m.chal && m.chal.ammo>0){ var pa=bs.actions[0]; if(pa && /^(shot|atk|spec|gad)$/.test(pa.kind)) m.chal.ammo--; }
     /* recharges des compétences utilisées */
@@ -2445,27 +2831,35 @@
     if(ch.starBy==='civil') return '★★★ : aucun civil touché (★★ : un seul touché).';
     return '★★★ : réussis en '+ch.stars[0]+' tour'+(ch.stars[0]>1?'s':'')+' ou moins (★★ : '+ch.stars[1]+').';
   }
+  /* certains niveaux du chapitre 3 n'existent pas encore dans la liste : ils apparaissent après
+     une scène (champ « hide »), avec une animation (revealShow) */
+  function chalVisible(c){ return !c.hide || !!(prog.cine||{})[c.hide] || ((prog.chal||{})[c.id]||0)>0; }
+  /* la scène qui suit un défi réussi : une surprise en cours de chapitre (« after »), ou la fin du chapitre */
+  function chalAfter(c){ var chp=CHAPTERS[chapterOf(c)-1]; return c.after || (chapterList(chp.n).slice(-1)[0]===c ? chp.end : ''); }
   function chalUnlocked(id){
     var i=CHALLENGES.map(function(c){ return c.id; }).indexOf(id);
+    if(i>=0 && !chalVisible(CHALLENGES[i])) return false;
     return i<=0 || ((prog.chal||{})[CHALLENGES[i-1].id]||0)>0;
   }
   var chapSel=0;                                        /* 0 : le chapitre du prochain défi */
   function renderChallenges(){
     var html='', got=prog.chal||{}, seen=prog.cine||{}, total=0, next=null, better=null;
-    CHALLENGES.forEach(function(c){
+    var shown=CHALLENGES.filter(chalVisible), story='';
+    shown.forEach(function(c){
       var st=got[c.id]||0, open=chalUnlocked(c.id); total+=st;
+      if(st && c.after && !seen[c.after] && !story) story=c.after;      /* page fermée avant la scène : on la propose */
       if(open && !st && !next) next=c;
       if(st && st<3 && !better) better=c;
     });
-    var go=next||better, cur=chapSel || (go ? chapterOf(go) : 1), chp=CHAPTERS[cur-1];
+    var go=next||better, cur=chapSel || (story ? chapterOf(CHALLENGES.filter(function(c){ return c.after===story; })[0]) : go ? chapterOf(go) : 1), chp=CHAPTERS[cur-1];
     $('botsChapTabs').innerHTML=CHAPTERS.map(function(cp){
-      var list=chapterList(cp.n), n=list.reduce(function(a, c){ return a+(got[c.id]||0); }, 0), open=chalUnlocked(list[0].id);
+      var list=chapterList(cp.n).filter(chalVisible), n=list.reduce(function(a, c){ return a+(got[c.id]||0); }, 0), open=chalUnlocked(list[0].id);
       return '<button type="button" class="btn ghost small format-opt'+(cp.n===cur?' active':'')+'" data-chap="'+cp.n+'" aria-pressed="'+(cp.n===cur)+'"><span>'+(open?'':'🔒 ')+'CHAPITRE '+cp.n+' <small>'+n+' / '+list.length*3+' ★</small></span></button>';
     }).join('');
-    $('botsChapText').innerHTML='<b>'+escapeHtml(chp.name)+'</b> — '+escapeHtml(chp.text)+(chalUnlocked(chapterList(cur)[0].id) ? '' : ' <b>🔒 Réussis le défi 15 du chapitre '+(cur-1)+' pour l’ouvrir.</b>');
-    chapterList(cur).forEach(function(c, i){
+    $('botsChapText').innerHTML='<b>'+escapeHtml(chp.name)+'</b> — '+escapeHtml(chp.more && seen[chp.more[1].k] ? chp.more[1].text : chp.more && seen[chp.more[0].k] ? chp.more[0].text : chp.text)+(chalUnlocked(chapterList(cur)[0].id) ? '' : ' <b>🔒 Réussis le défi '+chapterList(cur-1).length+' du chapitre '+(cur-1)+' pour l’ouvrir.</b>');
+    chapterList(cur).filter(chalVisible).forEach(function(c, i){
       var st=got[c.id]||0, open=chalUnlocked(c.id);
-      html+='<div class="bots-chal-item'+(open?'':' locked')+(next===c?' next':'')+'">'+
+      html+='<div class="bots-chal-item'+(open?'':' locked')+(next===c?' next':'')+(c.look ? ' '+c.look : '')+'">'+
         '<button type="button" class="bots-chal-card'+(open?'':' locked')+'" data-chal="'+c.id+'"'+(open?'':' disabled')+'>'+
         '<span class="ico">'+(open?c.ico:'🔒')+'</span><b>'+(i+1)+'. '+escapeHtml(c.name)+'</b>'+
         '<span class="bots-chal-stars" role="img" aria-label="'+st+' étoile'+(st>1?'s':'')+' sur 3">'+'★★★'.slice(0,st)+'<i>'+'★★★'.slice(st)+'</i></span>'+
@@ -2475,19 +2869,137 @@
     $('botsChalGrid').innerHTML=html;
     /* gros bouton « Continuer » : le prochain défi à faire, sinon une étoile à aller chercher */
     var btn=$('botsChalGo');
-    btn.hidden=!go;
-    if(go){
+    btn.hidden=!go && !story;
+    btn.setAttribute('data-story', story);
+    if(story) btn.querySelector('span').textContent='🎬 La suite de l’histoire';
+    else if(go){
       btn.setAttribute('data-chal', go.id);
       btn.querySelector('span').textContent=(next ? (total ? '▶ Continuer : ' : '▶ Commencer : ') : '⭐ Viser les 3 étoiles : ')+(chapterOf(go)>1 ? 'chap. '+chapterOf(go)+', ' : '')+'défi '+chalNum(go)+' · '+go.name;
     }
     $('botsCineReplay').hidden=!CINE_ORDER.some(function(k){ return seen[k]; });
-    $('botsChalTotal').textContent=total+' / '+CHALLENGES.length*3+' ★';
+    $('botsChalTotal').textContent=total+' / '+shown.length*3+' ★';
+    clearTimeout(revealT); revealT=setTimeout(revealCheck, 400);
   }
   $('botsChapTabs').addEventListener('click', function(e){
     var b=e.target.closest ? e.target.closest('button') : null; if(!b) return;
     chapSel=+b.getAttribute('data-chap'); sfxToggle(); renderChallenges();
   });
-  $('botsChalGo').addEventListener('click', function(){ sfxValidate(); startChallenge(this.getAttribute('data-chal')); });
+  /* ---------- de nouveaux niveaux apparaissent dans le lobby ----------
+     Après r1 : alerte, les 3 niveaux d'OXYDE s'écrasent à l'écran puis rejoignent la liste.
+     Après r2 : le lobby déraille, tout s'éteint, et un niveau qui ne devrait pas exister s'assemble.
+     Les drapeaux r1v / r2v disent que l'animation a été vue. */
+  var revealT=0, revealOn=null;
+  var REVEALS={r1:{ids:['c4','c5','c6'], cls:'alert', say:'Trois nouveaux défis sont apparus dans le chapitre 3.'},
+    r2:{ids:['c7'], cls:'glitch', say:'Un septième niveau est apparu dans le chapitre 3.'}};
+  function revealCheck(){
+    var seen=prog.cine||{}, k=seen.r2 && !seen.r2v ? 'r2' : seen.r1 && !seen.r1v ? 'r1' : '';
+    if(!k || cine || revealOn || document.hidden || !$('view-bots').classList.contains('active') || !$('bots-screen-online').classList.contains('active')) return;
+    revealShow(k);
+  }
+  window.addEventListener('hashchange', function(){ if(revealOn && !/^#bots(\?|$)/.test(location.hash)) revealOn.end(); clearTimeout(revealT); revealT=setTimeout(revealCheck, 400); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) revealCheck(); });
+  /* image d'une carte de niveau : son terrain, et ce qui y attend le joueur */
+  function revealArt(cv, c){
+    var g=cv.getContext('2d'), k=cv.width/W, B=CG.botsBoss;
+    g.drawImage(mapArt(c.map), 0, 0, cv.width, cv.height); g.save(); g.scale(k,k);
+    if(c.crush) B.crusher(g, 210, 1, false, 0, 0);
+    if(c.magnet) B.magnet(g, {x:480, y:176, r:250}, 500, true, true);
+    var d=c.enemies[0].type;
+    if(TANKS[d].tall){ g.fillStyle='rgba(4,0,10,0.45)'; g.fillRect(0,0,W,H); drawTank(g, {type:d, x:500, y:330, aim:Math.PI-0.2, alive:true, acc:'none', _tilt:0, hover:false}, '#fff', d==='omega' ? 3.6 : 4.4); }
+    g.restore();
+  }
+  function revealShow(key){
+    var R=REVEALS[key], still=calm.matches, list=R.ids.map(chalById).filter(Boolean), timers=[], anims=[], raf=0, sparks=[], bolts=[], eye=0, eyeTo=0, over=false, last=0;
+    /* vue dès qu'elle commence : elle ne se rejoue pas en boucle si on quitte au milieu */
+    prog.cine[key+'v']=1; if(key==='r2') prog.cine.r1v=1; saveProg();
+    chapSel=chapterOf(list[0]); renderChallenges();
+    var items=list.map(function(c){ var b=$('botsChalGrid').querySelector('[data-chal="'+c.id+'"]'); return b && b.parentNode; });
+    items.forEach(function(it){ if(it) it.style.visibility='hidden'; });
+    if(items[0]) items[0].scrollIntoView({block:'center'});
+    var el=document.createElement('div'); el.className='bots-reveal '+R.cls+(still ? ' still' : ''); el.setAttribute('role','dialog'); el.setAttribute('aria-label', R.say);
+    el.innerHTML='<canvas aria-hidden="true"></canvas>'+(key==='r1' ? '<div class="rv-band"><span></span></div><div class="rv-band low"><span></span></div>' : '<pre class="rv-term" aria-hidden="true"></pre>')+
+      '<div class="rv-cards n'+list.length+'">'+list.map(function(c){ return '<div class="rv-card"><canvas width="480" height="270"></canvas><b>'+chalNum(c)+'. '+escapeHtml(c.name)+'</b><small>'+MAPS[c.map].ico+' '+MAPS[c.map].name+'</small></div>'; }).join('')+'</div>'+
+      '<div class="rv-title" data-t="'+(key==='r1' ? '3 NOUVEAUX DÉFIS' : 'NIVEAU 7')+'">'+(key==='r1' ? '3 NOUVEAUX DÉFIS' : 'NIVEAU 7')+'</div>'+
+      '<p class="sr-only" role="status">'+R.say+'</p><button type="button" class="btn ghost small rv-skip"><span>Passer ⏭</span></button>';
+    document.body.appendChild(el); document.documentElement.classList.add('cine-on');
+    var cards=Array.prototype.slice.call(el.querySelectorAll('.rv-card')), cv=el.firstChild, g=cv.getContext('2d'), scr=$('bots-screen-online'), title=el.querySelector('.rv-title'), back=document.activeElement;
+    cards.forEach(function(cd, i){ revealArt(cd.querySelector('canvas'), list[i]); });
+    Array.prototype.forEach.call(el.querySelectorAll('.rv-band span'), function(b){ b.textContent='⚠ ALERTE ⚠ OXYDE A VOLÉ LA COUPE '.repeat(12); });
+    function at(ms, f){ timers.push(setTimeout(f, ms)); }
+    function end(){
+      if(over) return; over=true; revealOn=null;
+      timers.forEach(clearTimeout); cancelAnimationFrame(raf); anims.forEach(function(a){ try{ a.cancel(); }catch(e){} });
+      scr.classList.remove('rv-glitching'); items.forEach(function(it){ if(it) it.style.visibility=''; });
+      document.removeEventListener('keydown', onKey, true); document.documentElement.classList.remove('cine-on');
+      el.classList.add('out'); setTimeout(function(){ el.remove(); }, 380);
+      try{ if(back && document.contains(back)) back.focus({preventScroll:true}); }catch(e){}
+    }
+    function onKey(e){ if(e.key==='Escape' || e.key==='Enter' || e.key===' '){ e.preventDefault(); e.stopPropagation(); end(); } }
+    revealOn={end:end}; document.addEventListener('keydown', onKey, true); el.querySelector('.rv-skip').addEventListener('click', end);
+    try{ el.querySelector('.rv-skip').focus({preventScroll:true}); }catch(e){}
+    function mid(cd){ var r=cd.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, w:r.width}; }
+    function burst(p, col, n){ for(var i=0;i<n;i++){ var a=Math.random()*7, v=120+Math.random()*520; sparks.push({x:p.x, y:p.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-120, l:0.5+Math.random()*0.7, c:Math.random()<0.3 ? '#fff' : col}); } }
+    function bolt(p){ var pts=[{x:p.x+(Math.random()-0.5)*160, y:-10}]; while(pts[pts.length-1].y<p.y-30){ var q=pts[pts.length-1], k=Math.min(1,(q.y+40)/Math.max(60,p.y)); pts.push({x:q.x+(p.x-q.x)*k*0.5+(Math.random()-0.5)*50, y:q.y+26+Math.random()*24}); } bolts.push({p:pts, l:0.28}); }
+    function jolt(){ if(still || !el.animate) return; anims.push(el.animate([{transform:'translate(0,0)'},{transform:'translate(-9px,7px)'},{transform:'translate(8px,-5px)'},{transform:'translate(-4px,3px)'},{transform:'none'}], {duration:260})); }
+    function fly(){
+      /* chaque carte rejoint sa vraie place dans la liste, juste dessous */
+      if(items[0]) items[0].scrollIntoView({block:'center'});
+      title.classList.remove('in'); el.classList.add('clear');
+      cards.forEach(function(cd, i){
+        var it=items[i]; function land(){ cd.style.opacity=0; if(it){ it.style.visibility=''; if(it.animate && !still) anims.push(it.animate([{transform:'scale(1.08)', filter:'brightness(2.4)'},{transform:'none', filter:'none'}], {duration:420, easing:'ease-out'})); } bSnd('shot'); }
+        if(!it || !cd.animate || still){ at(200, land); return; }
+        var a=cd.getBoundingClientRect(), b=it.getBoundingClientRect();
+        at(i*140, function(){ cd.classList.add('fly'); var an=cd.animate([{transform:'none'},{transform:'translate('+((b.left+b.width/2)-(a.left+a.width/2))+'px,'+((b.top+b.height/2)-(a.top+a.height/2))+'px) scale('+(b.width/a.width)+','+(b.height/a.height)+')'}], {duration:520, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'}); anims.push(an); at(500, land); });
+      });
+      at(500+cards.length*140+350, end);
+    }
+    function frame(now){
+      if(over) return; raf=requestAnimationFrame(frame);
+      var d=Math.min(1.5, window.devicePixelRatio||1), w=innerWidth, h=innerHeight, dt=Math.min(0.05,(now-(last||now))/1000); last=now;
+      if(cv.width!==Math.round(w*d) || cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); }
+      g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h);
+      eye+=(eyeTo-eye)*Math.min(1, dt*(eyeTo ? 5 : 11));
+      if(eye>0.02){
+        /* l'œil d'OXYDE-Ω */
+        var ew=Math.min(w*0.42, 360), eh=ew*0.42*eye, lx=Math.sin(now/420)*ew*0.09;
+        g.save(); g.translate(w/2, h*0.46);
+        var hg=g.createRadialGradient(0,0,10,0,0,ew*1.5); hg.addColorStop(0,'rgba(255,77,242,'+0.45*eye+')'); hg.addColorStop(1,'rgba(80,0,120,0)'); g.fillStyle=hg; g.fillRect(-w,-h,2*w,2*h);
+        g.beginPath(); g.moveTo(-ew,0); g.quadraticCurveTo(0,-eh*2,ew,0); g.quadraticCurveTo(0,eh*2,-ew,0); g.closePath(); g.save(); g.clip();
+        var ig=g.createRadialGradient(lx,0,6,lx,0,ew*0.9); ig.addColorStop(0,'#fff3a8'); ig.addColorStop(0.32,'#ff9d2f'); ig.addColorStop(0.6,'#c010c8'); ig.addColorStop(1,'#1a0326'); g.fillStyle=ig; g.fillRect(-ew,-ew,2*ew,2*ew);
+        g.strokeStyle='rgba(40,0,60,0.5)'; g.lineWidth=2; for(var i=0;i<34;i++){ var a=i/34*6.283; g.beginPath(); g.moveTo(lx+Math.cos(a)*ew*0.16, Math.sin(a)*ew*0.16); g.lineTo(lx+Math.cos(a)*ew*0.46, Math.sin(a)*ew*0.46); g.stroke(); }
+        g.fillStyle='#08000c'; g.beginPath(); g.ellipse(lx, 0, ew*0.07, ew*0.42, 0, 0, 7); g.fill(); g.fillStyle='rgba(255,255,255,0.85)'; g.beginPath(); g.ellipse(lx+ew*0.09, -ew*0.13, ew*0.035, ew*0.055, 0.4, 0, 7); g.fill(); g.restore();
+        g.strokeStyle='#ff4df2'; g.lineWidth=4; g.shadowColor='#ff4df2'; g.shadowBlur=24; g.stroke(); g.restore();
+      }
+      bolts=bolts.filter(function(b){ b.l-=dt; if(b.l<=0) return false; [[9,'rgba(255,120,60,0.35)'],[3,'#fff3d0']].forEach(function(q){ g.lineWidth=q[0]; g.strokeStyle=q[1]; g.globalAlpha=Math.min(1,b.l*5); g.beginPath(); b.p.forEach(function(p,i){ if(i) g.lineTo(p.x,p.y); else g.moveTo(p.x,p.y); }); g.stroke(); }); g.globalAlpha=1; return true; });
+      sparks=sparks.filter(function(p){ p.l-=dt; p.vy+=900*dt; var ox=p.x, oy=p.y; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.l<=0) return false; g.globalAlpha=Math.min(1,p.l*2.5); g.strokeStyle=p.c; g.lineWidth=2.5; g.beginPath(); g.moveTo(ox,oy); g.lineTo(p.x+p.vx*0.012,p.y+p.vy*0.012); g.stroke(); return true; });
+      g.globalAlpha=1;
+    }
+    if(still){                                          /* « réduire les animations » : tout est là, puis s'efface */
+      el.classList.add('on'); cards.forEach(function(cd){ cd.classList.add('in'); }); title.classList.add('in'); bSnd('crate'); at(2600, fly); return;
+    }
+    raf=requestAnimationFrame(frame);
+    if(key==='r1'){
+      at(30, function(){ el.classList.add('on'); bSnd('siren'); });
+      cards.forEach(function(cd, i){ at(900+i*480, function(){ cd.classList.add('in'); at(230, function(){ var p=mid(cd); burst(p, '#ff8a1e', 46); bolt(p); jolt(); bSnd(i===2 ? 'mega' : 'crush'); if(i===2) bSnd('roar'); }); }); });
+      at(2700, function(){ title.classList.add('in'); bSnd('crate'); });
+      at(4300, fly);
+    } else {
+      var term=el.querySelector('.rv-term'), glitch=function(ms){ scr.classList.add('rv-glitching'); bSnd('zap'); at(ms, function(){ scr.classList.remove('rv-glitching'); }); };
+      var lines=['> chapitre_3 ......... TERMINÉ', '> niveaux ............ 6 / 6', '> extinction des feux', '', '> niveaux ............ 7 / 6', '> ERREUR : CE NIVEAU N’EXISTE PAS'];
+      at(900, function(){ glitch(220); }); at(1700, function(){ el.classList.add('dim'); glitch(420); });
+      at(2350, function(){ glitch(160); el.classList.add('on'); bSnd('crush'); });
+      lines.forEach(function(l, i){ at(2700+i*330+(i>3 ? 500 : 0), function(){ var d=document.createElement('span'); if(i>3) d.className='bad'; d.textContent=l+'\n'; term.appendChild(d); bSnd(i>3 ? 'zap' : 'bounce'); }); });
+      at(5900, function(){ term.classList.add('gone'); eyeTo=1; bSnd('roar'); });
+      at(7400, function(){ eyeTo=0; });
+      at(7650, function(){ cards[0].classList.add('in'); at(330, function(){ var p=mid(cards[0]); burst(p, '#ff4df2', 90); jolt(); bSnd('mega'); }); });
+      at(8250, function(){ title.classList.add('in'); bSnd('laser'); });
+      at(10000, fly);
+    }
+  }
+  $('botsChalGo').addEventListener('click', function(){
+    var st=this.getAttribute('data-story'); sfxValidate();
+    if(st) playCine(st, revealCheck); else startChallenge(this.getAttribute('data-chal'));
+  });
   $('botsChalGrid').addEventListener('click', function(e){
     var v=e.target.closest ? e.target.closest('.bots-chal-cine') : null;
     if(v){ sfxValidate(); playCine(v.getAttribute('data-cine')); return; }
@@ -2581,7 +3093,8 @@
     return {grid:new Uint8Array(m.grid), tanks:JSON.parse(JSON.stringify(m.tanks)), waterY:m.waterY, grav:m.grav, wind:m.wind,
       boomMul:m.boomMul, vamp:m.vamp, strike:m.strike, tevent:(m.tevent && m.tevent.k!=='cat') ? m.tevent : null, pads:m.pads,
       mines:JSON.parse(JSON.stringify(m.mines||[])), mineId:m.mineId, crates:JSON.parse(JSON.stringify(m.crates||[])),
-      builds:[], buildId:m.buildId, items:copy(m.items), beacons:copy(m.beacons), home:m.home, zone:m.zone};
+      builds:[], buildId:m.buildId, items:copy(m.items), beacons:copy(m.beacons), home:m.home, zone:m.zone,
+      cata:m.cata, switches:copy(m.switches), bomb:copy(m.bomb), crush:copy(m.crush), magnet:m.magnet, lava:m.lava, safe:m.safe, regenNow:m.regenNow};
     function copy(a){ return a ? JSON.parse(JSON.stringify(a)) : undefined; }
   }
   /* un ennemi à abattre (pas un civil) */
@@ -2676,6 +3189,10 @@
         if(!o.alive) sc-=160;
       }
     });
+    /* chapitre 3 : ne pas garder la bombe, ouvrir l'armure, bloquer la broyeuse */
+    if(st.bomb && !st.bomb.done && st.bomb.seat===t.seat) sc-=st.bomb.left<=2 ? 34 : 16;
+    if(t.team===0 && st.switches) st.switches.forEach(function(q, i){ if(q.on && !m.switches[i].on) sc+=48; });
+    if(st.crush){ if(t.team===0 && st.crush.stun>1 && m.crush.stun<=0) sc+=30; var gapX=((me||t).x-st.crush.x)*st.crush.dir; if(gapX<150) sc-=(150-gapX)*0.35; }
     return sc+aiPos(m, st, me||t, t, belief);
   }
   /* types de coups */
@@ -2697,6 +3214,16 @@
       if(!foe) return;
       var a0=Math.atan2(-(fy-(t.y-s.h/2)), fx-t.x);
       [-0.07,-0.03,0,0.03,0.07].forEach(function(da){ list.push({act:{kind:kind, a:a0+da, p:0.8}, aim:true, tag:tag}); });
+    }
+    /* interrupteurs et moteur de la broyeuse : angle et puissance calculés */
+    if(t.team===0 && (m.switches || m.crush)){
+      var tg=(m.switches||[]).filter(function(q){ return !q.on; }); if(m.crush && !m.crush.stun) tg.push({x:m.crush.x-m.crush.dir*14, y:CRUSH_EYE});
+      tg.forEach(function(q){
+        for(var dg=18;dg<=82;dg+=8){
+          var sg=q.x>=t.x ? 1 : -1, a0=dg*Math.PI/180, aa=sg>0 ? a0 : Math.PI-a0, vv=aimVec(aa), mx=t.x+vv.x*(s.w/2+4), my=t.y-s.h/2+vv.y*(s.w/2+4), X=Math.abs(q.x-mx), Y=my-q.y, G=GRAVITY*(m.grav||1), den=2*Math.pow(Math.cos(a0),2)*(X*Math.tan(a0)-Y);
+          if(den<=0) continue; var pw=Math.sqrt(G*X*X/den)/PROJ.shot.sp; if(pw>0.05 && pw<=1) list.push({act:{kind:'shot', a:aa, p:pw}, aim:true, tag:'shot', sw:true});
+        }
+      });
     }
     if(foe){
       bal('shot','shot');
@@ -2729,8 +3256,9 @@
         [-0.08,0,0.08].forEach(function(da){ list.push({act:{kind:'surv', a:a2+da, p:clamp((dd+70-120)/380,0.05,1)}, tag:sk, move:true}); });
       }
     }
-    /* se déplacer */
-    if(t.hover){
+    /* se déplacer (pas un boss sur son trône, ni le grutier dans sa cabine) */
+    if(s.still || t.fixed){ /* il reste */ }
+    else if(t.hover){
       for(var k=0;k<8;k++){ var fa=k*Math.PI/4+0.2; [0.35,0.8].forEach(function(p){ list.push({act:{kind:'move', a:fa, p:p}, tag:'fly', move:true}); }); }
     } else {
       [1,-1].forEach(function(sd){
@@ -2933,6 +3461,8 @@
   /* point de départ de la recherche du sol : un peu au-dessus du point d'apparition
      le plus proche (sur les cartes à plafond, on ne se pose pas sur le toit) */
   function cineRef(st, x){
+    if(st.map==='stadium') return 250;      /* sous les banderoles */
+    if(st.map==='scrap') return 130;        /* sous la poutre de la grue */
     if(st.map==='airship') return 232;      /* sous les ballons d'escorte, à hauteur du toit de la cabine */
     if(!st.closed) return 0;
     var best=null; st.spawns.forEach(function(sp){ if(!best || Math.abs(sp.x-x)<Math.abs(best.x-x)) best=sp; });
@@ -2948,16 +3478,17 @@
     }
     return x;
   }
-  function cineStage(mapKey, seed, n, water){
-    var gen=CG.botsMaps.generate(mapKey, n||4, seed), k=cineWide() ? 2 : 1;   /* grand écran : décor deux fois plus fin */
+  function cineStage(mapKey, seed, n, water, lo){
+    var gen=CG.botsMaps.generate(mapKey, n||4, seed), k=cineWide() && !lo ? 2 : 1;   /* grand écran : décor deux fois plus fin */
     function layer(){ var c=document.createElement('canvas'); c.width=W*k; c.height=H*k; return c; }
     var bg=layer(), bx=bg.getContext('2d'); bx.scale(k,k);
-    CG.botsMaps.paintBackground(bx, mapKey, seed);
+    var live=CG.botsMaps.animated(mapKey) && !cineCalm.matches;      /* ces décors bougent : cineRender ajoute l'animation */
+    CG.botsMaps.paintBackground(bx, mapKey, seed, live);
     var tc=layer(), tx=tc.getContext('2d'), img=tx.createImageData(W*k,H*k);
     CG.botsMaps.paintTerrain(img, gen.grid, mapKey, 0, 0, W, H, k); tx.putImageData(img, 0, 0);
     /* ombre portée du terrain, comme en jeu */
     var sh=layer(), sx=sh.getContext('2d'); sx.drawImage(tc,0,0); sx.globalCompositeOperation='source-in'; sx.fillStyle='rgba(0,0,0,0.45)'; sx.fillRect(0,0,W*k,H*k);
-    return {map:mapKey, seed:seed, grid:gen.grid, bg:bg, terrain:tc, shadow:sh, water:water||MAPS[mapKey].waterStart, spawns:gen.spawns,
+    return {map:mapKey, seed:seed, grid:gen.grid, bg:bg, terrain:tc, shadow:sh, live:live, water:water||MAPS[mapKey].waterStart, spawns:gen.spawns,
       closed:/^(cave|prison|factory)$/.test(mapKey)};
   }
   function ease(k){ return k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2; }
@@ -2976,7 +3507,7 @@
       if(!s.free && !s.fixed) s.x=cineSafeX(st, s.x, ref);
       if(s.from==='sky' && st.closed) s.from='tele';     /* sous un plafond, on arrive en téléportation */
       var a={id:s.id, type:s.type, x:s.x, y:s.y||0, ref:ref, free:!!s.free, fly:s.fly||0, paint:s.paint||AI_COLOR, acc:s.acc||'none',
-        name:s.name||'', alpha:s.alpha===undefined?1:s.alpha, alive:true, frozen:false, dead:!!s.dead, _tilt:s.tilt||0, aimUp:s.aimUp||0.35};
+        name:s.name||'', alpha:s.alpha===undefined?1:s.alpha, scale:s.scale||1, alive:true, frozen:false, dead:!!s.dead, _tilt:s.tilt||0, aimUp:s.aimUp||0.35};
       cineFace(a, s.dir||1);
       if(s.from==='sky'){ a.free=true; a.y=-60; }
       cine.actors[s.id]=a;
@@ -3039,9 +3570,9 @@
       return {dur:s.dur||1.8, upd:function(k,t){ cine.card.t=t; }, end:function(){ cine.card=null; }};
     },
     caption:function(s){
-      cine.caption={text:s.text, t:0};
+      var cp=cine.caption={text:s.text, t:0};
       $('botsCineLive').textContent=s.text;
-      return {dur:Math.max(s.dur||2, s.text.length*0.05+1.2), upd:function(k,t){ cine.caption.t=t; }, end:function(){ if(!s.keep) cine.caption=null; }};
+      return {dur:Math.max(s.dur||2, s.text.length*0.05+1.2), upd:function(k,t){ cp.t=t; }, end:function(){ if(!s.keep && cine.caption===cp) cine.caption=null; }};
     },
     shake:function(s){ cine.shake=s.amp||8; return null; },
     boom:function(s){
@@ -3079,6 +3610,24 @@
     water:function(s){
       var y0=cine.water, dur=s.dur||1.5;
       return {dur:dur, upd:function(k){ cine.water=y0+(s.y-y0)*ease(k); }};
+    },
+    /* un autre terrain au milieu de la scène, sous un éclair blanc ; les personnages restent (posés au sol du nouveau) */
+    stage:function(s){
+      var c=cine; c.st=cineStage(s.map, s.seed, 6, s.water, s.lo); c.water=c.st.water; c.flash=s.flash===undefined ? 1.15 : s.flash; c.parts=[];
+      if(s.clear) Object.keys(c.props).forEach(function(k){ delete c.props[k]; });
+      if(s.x!==undefined) Object.keys(s.x).forEach(function(k){ var a=c.actors[k]; if(a){ a.x=s.x[k]; a.ref=cineRef(c.st, a.x); if(!a.free) a.x=cineSafeX(c.st, a.x, a.ref); } });
+      if(s.cam){ c.autoCam=false; c.cam.x=s.cam[0]; c.cam.y=s.cam[1]; c.cam.z=s.cam[2]||1; }
+      return null;
+    },
+    /* le sol part en morceaux : explosions qui creusent vraiment le décor */
+    blast:function(s){
+      var c=cine, g=c.st.terrain.getContext('2d'), k=c.st.terrain.width/W, n=s.n||8, dur=s.dur||1, done=0, sh=c.st.shadow.getContext('2d');
+      return {dur:dur, upd:function(q){
+        while(done<n && done/n<=q){ var x=s.x!==undefined ? s.x+(Math.random()-0.5)*(s.w||W) : (done*0.618%1)*W, y=s.y!==undefined ? s.y : cineGround(c.st, x, 0), r=(s.r||60)*(0.7+Math.random()*0.6);
+          y=Math.min(y, H-30); [g, sh].forEach(function(o){ o.save(); o.globalCompositeOperation='destination-out'; o.beginPath(); o.arc(x*k, y*k, r*k, 0, 7); o.fill(); o.restore(); });
+          carve(c.st.grid, x, y, r, r);
+          cineBurst(x, y, s.col||'#ff8a3a', 16); cineBurst(x, y, '#fff2a0', 8); c.shake=Math.max(c.shake, 13); if(done%2===0) bSnd(done%4 ? 'mega' : 'heavy'); done++; }
+      }};
     },
     fx:function(s){ cine.fx[s.k]=s.on===false ? 0 : (s.v||1); return null; },
     sfx:function(s){ bSnd(s.s); return null; },
@@ -3227,6 +3776,20 @@
     } else if(p.kind==='lever'){
       g.fillStyle='#555'; g.fillRect(-10,-8,20,8); g.strokeStyle='#ddd'; g.lineWidth=3;
       g.beginPath(); g.moveTo(0,-6); g.lineTo(p.on2 ? 12 : -12, -26); g.stroke(); g.fillStyle='#ff3344'; g.beginPath(); g.arc(p.on2?12:-12,-27,4,0,Math.PI*2); g.fill();
+    } else if(p.kind==='bomb') CG.botsBoss.bomb(g, 0, 0, p.n||3, now);
+    else if(p.kind==='switch') CG.botsBoss.sw(g, 0, 0, !!p.lit, now, p.n||0);
+    else if(p.kind==='magnet'){ g.translate(-x, -y); CG.botsBoss.magnet(g, {x:x, y:y, r:p.n||170}, now, !!p.lit, !!p.pull); }
+    else if(p.kind==='crusher'){ g.translate(-x, -y); CG.botsBoss.crusher(g, x, 1, false, now, 0); }
+    else if(p.kind==='beam') CG.botsBoss.beam(g, {x0:0, y0:0, x1:p.dx, y1:p.dy, hw:p.n||12}, p.alpha, p.col||'255,80,30');
+    else if(p.kind==='wheel'){
+      /* la roulette du chaos : 7 quartiers, l'aiguille en haut */
+      var cols=['#E60012','#FFE600','#2E6FF2','#7cff6e','#ff6ec7','#ff9d2f','#b388ff'], R0=64;
+      g.strokeStyle='#000'; g.lineWidth=3; g.fillStyle='#555'; g.fillRect(-6, 0, 12, 90); g.strokeRect(-6, 0, 12, 90);
+      g.save(); g.rotate(p.spin2 ? now/160 : 0.3); ROUL_ORDER.forEach(function(k, i){ var a0=i*Math.PI*2/7; g.fillStyle=cols[i]; g.beginPath(); g.moveTo(0,0); g.arc(0,0,R0,a0,a0+Math.PI*2/7); g.closePath(); g.fill(); g.stroke(); g.save(); g.rotate(a0+Math.PI/7); g.font='20px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(ROULETTE[k].ico, 42, 0); g.restore(); }); g.restore();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,11,0,7); g.fill(); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.moveTo(-10,-R0-16); g.lineTo(10,-R0-16); g.lineTo(0,-R0+6); g.closePath(); g.fill(); g.stroke();
+    } else if(p.kind==='rift'){
+      /* œil fendu dans le noir (retour d'OXYDE) */
+      g.save(); g.scale(1, Math.max(0.04, p.n||1)); g.shadowColor='#ff4df2'; g.shadowBlur=30; g.fillStyle='#ffe07a'; g.beginPath(); g.ellipse(0,0,64,30,0,0,7); g.fill(); g.shadowBlur=0; g.fillStyle='#c010c8'; g.beginPath(); g.arc(0,0,27,0,7); g.fill(); g.fillStyle='#14060a'; g.beginPath(); g.ellipse(0,0,8,27,0,0,7); g.fill(); g.restore();
     } else if(p.kind==='label'){
       g.font='bold 16px "Bebas Neue", Oswald, sans-serif'; g.textAlign='center'; g.fillStyle='#000'; g.fillText(p.text,1,1); g.fillStyle=p.col||'#FFE600'; g.fillText(p.text,0,0);
     }
@@ -3241,7 +3804,7 @@
   function cineActorColor(a){ return a.paint; }
   /* hauteur de ce qu'un personnage a sur la tête : accessoire, ou objet porté (la Coupe…) */
   function cineTop(id){
-    var a=cine.actors[id], up=a && a.acc!=='none' ? 14 : 0;
+    var a=cine.actors[id], up=(a && a.acc!=='none' ? 14 : 0)+(a && TANKS[a.type].tall||0);
     Object.keys(cine.props).forEach(function(k){ if(cine.props[k].on===id) up=Math.max(up, 32); });
     return up;
   }
@@ -3284,6 +3847,7 @@
     g.save();
     g.translate(VW/2+shx, vcy+shy); g.scale(z,z); g.translate(-cx, -cy);
     cineLayer(g, c.st.bg, 0, 0, vx0, vx1);
+    if(c.st.live) CG.botsMaps.animate(g, c.st.map, now, c.st.seed);
     if(c.fx.stars){ g.fillStyle='rgba(255,255,255,0.8)'; for(var si=0;si<40;si++){ var sx=(si*137)%W, sy=(si*71)%220; g.fillRect(sx, sy, 1.5, 1.5); } }
     cineLayer(g, c.st.shadow, 3, 4, vx0, vx1);
     cineLayer(g, c.st.terrain, 0, 0, vx0, vx1);
@@ -3291,9 +3855,10 @@
     Object.keys(c.actors).forEach(function(k){
       var a=c.actors[k], s=TANKS[a.type], y=cineActorY(a)+(a.bob||0);
       if(a.type==='drone' || a.type==='frelon') y+=Math.sin(now/260+a.x)*1.5;
-      var t={type:a.type, x:a.x, y:y, aim:a.aim, alive:!a.dead, acc:a.acc, _tilt:a._tilt, frozen:a.frozen, hover:a.fly>0, seat:undefined};
+      var t={type:a.type, x:a.x, y:y, aim:a.aim, alive:!a.dead, acc:a.acc, _tilt:a._tilt, frozen:a.frozen, hover:a.fly>0, fly2:a.free, armor:a.armor, seat:undefined};
       g.save(); g.globalAlpha=a.alpha;
       if(a.hurt){ g.translate((Math.random()-0.5)*4, 0); }
+      if(a.glow){ var gl=g.createRadialGradient(a.x, y, 6, a.x, y, 120); gl.addColorStop(0, a.glow); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle=gl; g.beginPath(); g.arc(a.x, y, 120, 0, 7); g.fill(); }
       drawTank(g, t, cineActorColor(a), a.scale||1);
       if(a.hurt){ g.globalAlpha=a.hurt; g.fillStyle='#fff'; g.beginPath(); g.ellipse(a.x, y, s.w*0.6, s.h*0.7, 0, 0, Math.PI*2); g.fill(); }
       g.restore();
@@ -3342,7 +3907,7 @@
     }
     else if(b){
       var a2=b.id==='radio' ? null : c.actors[b.id], bx, by;
-      if(a2){ bx=(a2.x-cx)*z+VW/2; by=(cineActorY(a2)-TANKS[a2.type].h/2-24-(a2.acc!=='none' ? 14 : 0)-cy)*z+H/2; }
+      if(a2){ bx=(a2.x-cx)*z+VW/2; by=(cineActorY(a2)-TANKS[a2.type].h/2-24-(a2.acc!=='none' ? 14 : 0)-(TANKS[a2.type].tall||0)-cy)*z+H/2; }
       else { bx=VW/2; by=110; }
       var shown=b.text.slice(0, Math.floor(b.t*38));
       var fs=Math.round(17*uk), lh=Math.round(21*uk);
@@ -3428,7 +3993,7 @@
     w.style.color=light ? '#111' : ''; w.style.textShadow=light ? 'none' : ''; w.style.display=nm ? '' : 'none';
     $('botsCineLive').textContent=(nm ? nm+' : ' : '')+s.text;
     var f=$('botsCineFace'), g=f.getContext('2d'); g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,128,128);
-    if(a){ var k=84/Math.max(28,TANKS[a.type].w), dr=Math.cos(a.aim)<0 ? -1 : 1;
+    if(a){ var k=(TANKS[a.type].tall ? 74 : 84)/Math.max(28,TANKS[a.type].w), dr=Math.cos(a.aim)<0 ? -1 : 1;
       g.save(); g.translate(64,80); g.scale(k,k);
       drawTank(g, {type:a.type, x:-dr*3, y:0, aim:dr>0 ? 0.35 : Math.PI-0.35, alive:true, acc:a.acc, _tilt:0, hover:false}, cineActorColor(a), 1); g.restore();
     } else { g.font='72px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('📻',64,68); }
@@ -3451,7 +4016,7 @@
         shake:0, flash:0, water:st.water, bubble:null, title:null, card:null, caption:null, done:done, queue:queue||null, key:key, autoCam:true, paused:false, rush:false};
       cine.steps=sc.steps(cineHelpers(st, ch));
     }catch(e){ if(window.console) console.error('cinématique', e); cineSeen(key); cineClose(); if(done) done(); return; }
-    $('botsCineName').textContent='Chapitre '+(key==='end' ? 1 : key==='end2' ? 2 : chapterOf(ch))+' · '+(ci>=0 ? 'Défi '+chalNum(CHALLENGES[ci])+' · '+CHALLENGES[ci].name : 'Épilogue');
+    $('botsCineName').textContent='Chapitre '+chapterOf(ch)+' · '+(ci>=0 ? 'Défi '+chalNum(CHALLENGES[ci])+' · '+CHALLENGES[ci].name : /^r\d/.test(key) ? 'La suite' : 'Épilogue');
     var more=!!(queue && queue.length);
     $('botsCineSkip').textContent=more ? 'Scène suivante ⏭' : 'Passer ⏭';
     $('botsCineQuit').hidden=!more;
@@ -3468,7 +4033,7 @@
     var P=ch.start || st.spawns[0].x, side=P<W/2 ? 1 : -1, H0={};
     H0.P=P; H0.side=side; H0.ch=ch; H0.water=st.water;
     H0.x=function(d){ return clamp(P+side*d, 24, W-24); };
-    H0.en=function(i){ var en=ch.enemies && ch.enemies[i]; if(en && en.dx) return H0.x(en.dx); var sp=st.spawns[1+i]; return sp ? sp.x : H0.x(300+i*120); };
+    H0.en=function(i){ var en=ch.enemies && ch.enemies[i]; if(en && en.at) return en.at[0]; if(en && en.dx) return H0.x(en.dx); var sp=st.spawns[1+i]; return sp ? sp.x : H0.x(300+i*120); };
     H0.gy=function(x, ref){ return cineGround(st, x, ref); };
     H0.out=side>0 ? W+90 : -90;          /* hors champ, côté ennemi */
     H0.back=side>0 ? -90 : W+90;         /* hors champ, côté joueur */
@@ -3476,6 +4041,9 @@
       return {t:'cast', id:'hero', type:o.type||ch.tank, x:o.x!==undefined?o.x:P, dir:side, paint:mySkin.paint, acc:mySkin.acc, name:(($('botsName').value||'').trim()||'TOI').toUpperCase(), from:o.from, fly:o.fly}; };
     H0.baron=function(x, o){ o=o||{};
       return {t:'cast', id:'baron', type:'boss', x:x, dir:o.dir||-side, paint:BARON_COLOR, acc:'tophat', name:'BARON BOULON', from:o.from, free:o.free, y:o.y, ry:o.ry, fixed:o.fixed}; };
+    /* OXY, le petit ingénieur du Baron, et ce qu'il devient */
+    H0.oxy=function(x, o){ o=o||{}; return {t:'cast', id:'oxy', type:'drone', x:x, dir:o.dir||-side, paint:'#ff8a1e', acc:'none', name:'OXY', scale:1.5, from:o.from, fly:o.fly===undefined ? 46 : o.fly}; };
+    H0.dragon=function(id, type, x, o){ o=o||{}; return {t:'cast', id:id, type:type, x:x, dir:o.dir||-side, paint:type==='omega' ? '#8a16b8' : '#ff8a1e', acc:'none', name:type==='omega' ? 'OXYDE-Ω' : 'OXYDE', from:o.from, free:o.free, y:o.y, ry:o.ry, fixed:o.fixed, alpha:o.alpha, aimUp:0.2}; };
     H0.bot=function(id, type, x, o){ o=o||{};
       return {t:'cast', id:id, type:type, x:x, dir:o.dir||-side, paint:o.paint||AI_COLOR, acc:o.acc||'none', name:o.name||'', from:o.from, fly:o.fly, dead:o.dead, ry:o.ry}; };
     H0.flag=function(){ return chalFlag(st.grid, side, st.water); };
@@ -4050,6 +4618,229 @@
         {t:'say', id:'baron', text:'…Oups.'},
         {t:'say', id:'pix', text:'Il reste de la place dans la machine ?'},
         {t:'title', text:'FIN DU CHAPITRE 2', sub:'Merci d’avoir joué ! Il te reste des étoiles à décrocher ?', dur:3.4}
+      ]; }},
+    /* ----- chapitre 3 : L'Éclipse d'OXYDE ----- */
+    c1:{steps:function(S){ var b=S.sx(S.x(150)), o=S.x(215), f=S.sx(S.x(430)), f2=S.sx(S.x(560));
+      return [
+        {t:'title', text:'L’ÉCLIPSE D’OXYDE', sub:'Chapitre 3 · Niveau 1 · Le Volcan'},
+        S.hero(),
+        {t:'caption', text:'Un an plus tard. La nouvelle Coupe des Tanks.', dur:1.8},
+        S.baron(b, {from:'sky'}),
+        {t:'say', id:'baron', text:'Je me suis INSCRIT ! Avec un formulaire ! J’ai même un dossard !'},
+        {t:'say', id:'hero', text:'Je suis fier de toi, Baron. Tu n’as rien volé cette année ?'},
+        {t:'say', id:'baron', text:'Rien ! Et je te présente mon nouvel ingénieur. Il a resserré TOUS mes boulons.'},
+        S.oxy(o, {from:'tele'}),
+        {t:'cam', x:o, y:S.gy(o)-70, z:1.9, dur:0.7},
+        {t:'card', id:'oxy', text:'OXY', sub:'Ingénieur. Très poli. Un peu trop.', col:'#ff8a1e'},
+        {t:'say', id:'oxy', text:'Enchanté. J’ai de… grands projets pour cette Coupe.'},
+        {t:'cam', auto:true},
+        {t:'say', id:'radio', name:'LE SPEAKER', text:'QUALIFICATIONS ! Première épreuve : LA PATATE CHAUDE !'},
+        S.bot('f1', 'viper', f, {from:'sky', name:'BOT-1'}), S.bot('f2', 'bousier', f2, {from:'sky', name:'BOT-2'}),
+        {t:'prop', id:'bo', kind:'bomb', on:'f1', n:3, front:true}, {t:'sfx', s:'siren'},
+        {t:'say', id:'f1', text:'Pourquoi ça fait tic-tac ?'},
+        {t:'pmove', id:'bo', x:S.P, y:S.gy(S.P)-50, h:110, dur:1.1}, {t:'set', id:'bo', v:{on:'hero', n:2}}, {t:'sfx', s:'bounce'},
+        {t:'say', id:'hero', text:'Retour à l’envoyeur, alors.'}
+      ]; }},
+    c2:{steps:function(S){ var w=S.sx(S.x(300)), b=S.sx(S.x(110)), o=S.sx(S.x(430));
+      return [
+        {t:'title', text:'LA ROULETTE DU CHAOS', sub:'Chapitre 3 · Niveau 2 · Le Désert'},
+        S.hero(), S.baron(b, {from:'sky'}),
+        {t:'say', id:'baron', text:'J’ai gagné ma demi-finale ! Sans tricher ! C’est ÉPUISANT !'},
+        {t:'prop', id:'wh', kind:'wheel', x:w, y:S.gy(w)-90, focus:true}, {t:'shake', amp:8}, {t:'sfx', s:'heavy'},
+        {t:'say', id:'radio', name:'LE SPEAKER', text:'Pour la tienne, le public a voté : une règle DIFFÉRENTE à chaque tour !'},
+        {t:'set', id:'wh', v:{spin2:true}}, {t:'sfx', s:'siren'}, {t:'wait', dur:1},
+        {t:'say', id:'hero', text:'Gravité lunaire ? Météores ? Qui a eu cette idée ?!'},
+        {t:'say', id:'baron', text:'…J’ai peut-être voté. Plusieurs fois.'},
+        {t:'fx', k:'dark', v:0.8}, {t:'exit', id:'baron'}, {t:'pdel', id:'wh'},
+        {t:'caption', text:'Pendant ce temps, dans les coulisses…', dur:1.6},
+        {t:'prop', id:'ped', kind:'pedestal', x:o, y:S.gy(o)}, {t:'prop', id:'cup', kind:'cup', x:o, y:S.gy(o)-36},
+        S.oxy(o-S.side*56, {fly:30, dir:S.side}),
+        {t:'cam', x:o-S.side*24, y:S.gy(o)-46, z:1.9, dur:0.7},
+        {t:'say', id:'oxy', text:'Quarante mille volts dans une simple coupe. Et ils la posent sur une ÉTAGÈRE.'},
+        {t:'say', id:'oxy', text:'Encore un combat. Un seul gros combat… et elle sera pleine.'},
+        {t:'fx', k:'dark', on:false}, {t:'exit', id:'oxy'}, {t:'cam', auto:true}
+      ]; }},
+    c3:{steps:function(S){ var b=S.sx(S.en(0)), m=480;
+      return [
+        {t:'title', text:'LA FINALE', sub:'Chapitre 3 · Niveau 3 · Le Colisée'},
+        {t:'cam', x:m, y:200, z:1.1, dur:0.1}, {t:'wait', dur:0.7},
+        {t:'say', id:'radio', name:'LE SPEAKER', text:'Mesdames, messieurs, boulons et boulonnes… LA FINALE DE LA COUPE DES TANKS !'},
+        S.hero({from:'sky'}), S.baron(b, {from:'sky'}), {t:'cam', auto:true}, {t:'wait', dur:0.5},
+        {t:'prop', id:'cup', kind:'cup', x:m, y:S.gy(m)-24, focus:true},
+        {t:'say', id:'baron', text:'Écoute-les ! Ils crient MON nom ! Enfin… ils crient « bouh ». Mais ils crient !'},
+        {t:'say', id:'hero', text:'Pas de triche, pas de renforts ?'},
+        {t:'say', id:'baron', text:'Promis. Rien que toi, moi, et beaucoup trop de boulons.'},
+        S.oxy(b+S.side*56, {from:'tele'}),
+        {t:'cam', x:b+S.side*20, y:S.gy(b)-60, z:1.9, dur:0.6},
+        {t:'say', id:'oxy', text:'Frappez fort, patron. Le plus fort possible. C’est… important pour le spectacle.'},
+        {t:'exit', id:'oxy'}, {t:'sfx', s:'tele'}, {t:'cam', auto:true},
+        {t:'jump', id:'baron', x:b, h:40, dur:0.6, par:true}, {t:'jump', id:'hero', x:S.P, h:40, dur:0.6},
+        {t:'say', id:'baron', text:'Que le meilleur gagne. C’est moi. EN GARDE !'}
+      ]; }},
+    /* fin du niveau 3 : la trahison */
+    r1:{chal:'c3', steps:function(S){ var h=S.sx(400), b=S.sx(560), m=480, d=S.sx(636), gy=S.gy(m);
+      return [
+        S.hero({x:h}), S.baron(b, {dir:-1}), {t:'set', id:'baron', v:{dead:true}},
+        {t:'prop', id:'cup', kind:'cup', x:m, y:gy-150, focus:true},
+        {t:'caption', text:'Le Baron est au tapis. Le Colisée explose de joie.', dur:1.6},
+        {t:'pmove', id:'cup', x:m, y:gy-14, dur:1.2},
+        {t:'set', id:'baron', v:{dead:false}},
+        {t:'say', id:'baron', text:'Battu. À la loyale. C’est… bizarre. Je n’ai même pas envie de tout casser.'},
+        {t:'say', id:'hero', text:'Tu t’es battu comme un champion, Baron. On la soulève ensemble ?'},
+        {t:'move', id:'hero', x:m-46, dur:0.6, par:true}, {t:'move', id:'baron', x:m+46, dur:0.6}, {t:'face', id:'baron', dir:-1},
+        S.oxy(m+20, {from:'tele', fly:150, dir:-1}), {t:'fx', k:'alarm'},
+        {t:'say', id:'oxy', text:'Touchant. Vraiment. J’en ai presque les circuits humides.'},
+        {t:'pmove', id:'cup', x:m+20, y:gy-120, dur:0.7}, {t:'set', id:'cup', v:{on:'oxy'}}, {t:'sfx', s:'zap'}, {t:'shake', amp:8},
+        {t:'say', id:'baron', text:'Oxy ? Repose ça. C’est de la triche. J’ai ARRÊTÉ la triche.'},
+        {t:'say', id:'oxy', text:'Deux idiots qui se tapent dessus toute une saison… et la Coupe qui boit toute l’énergie. MERCI, patron.'},
+        {t:'fx', k:'dark', v:0.75}, {t:'sfx', s:'roar'}, {t:'shake', amp:14}, {t:'wait', dur:0.7},
+        S.dragon('ox', 'oxyde', d, {from:'sky', dir:-1}), {t:'shake', amp:20}, {t:'boom', x:d, y:S.gy(d), col:'#c9a06a', n:40, shake:18, flash:0.4}, {t:'fx', k:'alarm', on:false}, {t:'fx', k:'dark', v:0.45},
+        {t:'fly', id:'oxy', x:d, y:S.gy(d)-60, dur:0.7}, {t:'pdel', id:'cup'}, {t:'exit', id:'oxy'},
+        {t:'boom', x:d, y:S.gy(d)-50, col:'#ff8a1e', n:60, shake:16, flash:0.9, snd:'mega'}, {t:'set', id:'ox', v:{glow:'rgba(255,150,50,0.5)'}},
+        {t:'cam', x:d-40, y:S.gy(d)-50, z:1.8, dur:0.6},
+        {t:'card', id:'ox', text:'OXYDE', sub:'Dragon mécanique. Et ça, c’était prévu depuis le début.', col:'#ff8a1e', dur:2.4},
+        {t:'say', id:'baron', text:'C’est MOI qui ai dessiné ce dragon ! Il devait servir de MACHINE À GAUFRES !'},
+        {t:'say', id:'ox', text:'Et tu m’as laissé les plans, les pièces et les clés. Tu n’es plus mon patron. Tu es ma première cible.'},
+        {t:'cam', auto:true},
+        {t:'shoot', id:'ox', tx:m+46, ty:gy-16, dur:0.5, h:20, r:9, col:'#ffb040', snd:'mega', bsnd:'mega', hit:'baron'}, {t:'shake', amp:18},
+        {t:'fly', id:'baron', x:m-150, y:gy-60, dur:0.5, spin:-1, land:true}, {t:'set', id:'baron', v:{dead:true}},
+        {t:'say', id:'hero', text:'BARON !'},
+        {t:'say', id:'ox', text:'À ton tour, champion. Le premier prix, c’est un aller simple pour LA CASSE.'},
+        {t:'prop', id:'be', kind:'beam', x:d-28, y:S.gy(d)-66, front:true, n:16}, {t:'set', id:'be', v:{dx:m-46-(d-28), dy:gy-16-(S.gy(d)-66)}}, {t:'sfx', s:'beam'}, {t:'shake', amp:22},
+        {t:'boom', x:m-46, y:gy-16, col:'#ffd23a', n:60, flash:1.3, shake:20, snd:'mega'}, {t:'fly', id:'hero', x:-120, y:60, dur:0.9, spin:-2, par:true}, {t:'fly', id:'baron', x:-140, y:130, dur:0.9, spin:-2},
+        {t:'pdel', id:'be'},
+        {t:'blast', n:12, r:52, dur:1.5, col:'#ff8a1e', par:true}, {t:'fly', id:'ox', x:m, y:150, dur:1.4}, {t:'sfx', s:'roar'}, {t:'wait', dur:0.4},
+        {t:'say', id:'ox', text:'LA COUPE EST À MOI. ET CE N’EST QUE LE DÉBUT.'},
+        {t:'fx', k:'dark', v:1}, {t:'caption', text:'OXYDE a pris la Coupe. Et le chapitre ne fait que commencer…', dur:2}
+      ]; }},
+    c4:{steps:function(S){ var h=S.sx(200), b=S.sx(300);
+      return [
+        {t:'title', text:'LA BROYEUSE', sub:'Chapitre 3 · Niveau 4 · La Casse'},
+        S.hero({x:h, from:'sky'}), S.baron(b, {from:'sky', dir:-1}),
+        {t:'say', id:'baron', text:'Aïe. Trahi par mon propre ingénieur. C’est donc ÇA que ça fait ?'},
+        {t:'say', id:'hero', text:'Oui, Baron. C’est ça que ça fait.'},
+        {t:'say', id:'baron', text:'…Pardon pour les deux premiers chapitres.'},
+        {t:'fx', k:'alarm'}, {t:'prop', id:'cr', kind:'crusher', x:-60, y:0, front:true}, {t:'sfx', s:'crush'}, {t:'shake', amp:12},
+        {t:'pmove', id:'cr', x:70, y:0, dur:1.6, lin:true}, {t:'sfx', s:'crush'},
+        {t:'say', id:'radio', name:'OXYDE (haut-parleur)', text:'Bienvenue à la Casse. Mur du fond : vingt tonnes, trois cents dents, zéro pitié.'},
+        {t:'fx', k:'alarm', on:false},
+        {t:'say', id:'hero', text:'Son moteur rouge… Un obus dedans et il cale !'},
+        {t:'say', id:'baron', text:'COURS ! Moi je passe par-dessous ! …Je passe pas. JE PASSE PAR-DESSUS !'},
+        {t:'fly', id:'baron', x:1040, y:-60, dur:1, spin:1}
+      ]; }},
+    c5:{steps:function(S){ var gr=688, h=S.sx(S.P), b=S.sx(h+S.side*90);
+      return [
+        {t:'title', text:'L’AIMANT', sub:'Chapitre 3 · Niveau 5 · La Casse'},
+        S.hero(), S.baron(b, {from:'sky', dir:-S.side}),
+        {t:'say', id:'baron', text:'La sortie est juste derrière cette grue. Rien de plus simple !'},
+        S.bot('gr', 'ranger', gr, {paint:'#d8a020', acc:'cap', name:'LE GRUTIER', dir:-1, ry:0}),
+        {t:'prop', id:'mg', kind:'magnet', x:480, y:176, n:240},
+        {t:'cam', x:600, y:150, z:1.5, dur:0.8},
+        {t:'say', id:'gr', text:'OXYDE paie double pour les tanks entiers. Triple pour les Barons.'},
+        {t:'set', id:'mg', v:{lit:true, pull:true}}, {t:'sfx', s:'magnet'}, {t:'cam', auto:true}, {t:'shake', amp:8},
+        {t:'fly', id:'baron', x:480, y:222, dur:1.1, spin:1},
+        {t:'say', id:'baron', text:'JE SUIS COLLÉ ! POURQUOI SUIS-JE EN MÉTAL ?!'},
+        {t:'set', id:'mg', v:{lit:false, pull:false}}, {t:'fly', id:'baron', x:480, y:620, dur:0.8, lin:true}, {t:'sfx', s:'crush'}, {t:'shake', amp:12},
+        {t:'caption', text:'CLONG. (Il va bien. Il est juste plus carré.)', dur:1.8},
+        {t:'say', id:'hero', text:'Un tour sur deux, donc. Avec une bonne carapace, je reste au sol.'}
+      ]; }},
+    c6:{steps:function(S){ var h=S.sx(196), ox=480;
+      return [
+        {t:'title', text:'OXYDE', sub:'Chapitre 3 · Niveau 6 · Le Haut fourneau'},
+        {t:'fx', k:'dark', v:0.6}, {t:'cam', x:480, y:180, z:1.05, dur:0.1}, {t:'wait', dur:1},
+        S.hero({x:h}),
+        {t:'cam', auto:true}, {t:'wait', dur:0.5},
+        {t:'say', id:'hero', text:'Une cathédrale. Il s’est construit une CATHÉDRALE.'},
+        {t:'sfx', s:'roar'}, {t:'shake', amp:14}, S.dragon('ox', 'oxyde', ox, {from:'sky', dir:-1}), {t:'shake', amp:18}, {t:'fx', k:'dark', on:false},
+        {t:'prop', id:'cup', kind:'cup', x:ox, y:S.gy(ox)-150, focus:true},
+        {t:'cam', x:ox, y:S.gy(ox)-80, z:1.7, dur:0.7},
+        {t:'say', id:'ox', text:'Tu as survécu à la Casse. Bien. Il me manquait un trophée au-dessus de la cheminée.'},
+        {t:'say', id:'ox', text:'Mon armure arrête tout. Mes missiles couvrent tout. Et sous tes roues : mille cinq cents degrés.'},
+        {t:'prop', id:'s1', kind:'switch', x:36, y:92, n:0}, {t:'prop', id:'s2', kind:'switch', x:924, y:92, n:1}, {t:'prop', id:'s3', kind:'switch', x:926, y:404, n:2},
+        {t:'cam', x:480, y:270, z:0.88, dur:0.8}, {t:'sfx', s:'crate'},
+        {t:'say', id:'radio', name:'LE BARON (radio)', text:'J’ai dessiné cette armure ! TROIS interrupteurs, dans les coins ! Touche-les tous et elle s’ouvre !'},
+        {t:'say', id:'ox', text:'…Il parle encore, lui ?'},
+        {t:'cam', auto:true},
+        {t:'say', id:'radio', name:'LE BARON (radio)', text:'Et quand il prévient qu’il va frapper… BOUGE !'}
+      ]; }},
+    /* fin du niveau 6 : la chute dans le métal, le retour à la maison */
+    r2:{chal:'c6', steps:function(S){ var ox=480, h=S.sx(250);
+      return [
+        S.hero({x:h}), S.dragon('ox', 'oxyde', ox, {dir:-1}),
+        {t:'set', id:'ox', v:{hurt:0.8}}, {t:'fx', k:'alarm'},
+        {t:'boom', x:ox-20, y:S.gy(ox)-40, n:40, shake:12}, {t:'wait', dur:0.4}, {t:'boom', x:ox+24, y:S.gy(ox)-20, n:40, shake:12}, {t:'wait', dur:0.4},
+        {t:'say', id:'ox', text:'Impossible… J’ai recalculé chaque boulon… CHAQUE BOULON !'},
+        {t:'cam', x:480, y:330, z:1.35, dur:0.6},
+        {t:'blast', x:480, w:260, y:400, n:14, r:58, dur:1.3, col:'#ffb040', par:true}, {t:'jump', id:'ox', x:ox, y:300, h:40, dur:1.2, stay:true},
+        {t:'set', id:'hero', v:{aimUp:0.5}},
+        {t:'fly', id:'ox', x:ox, y:462, dur:1.1, lin:true}, {t:'boom', x:ox, y:486, col:'#ffb040', n:70, shake:20, flash:0.7, snd:'lava'},
+        {t:'say', id:'ox', text:'CE N’EST… PAS… FINI…'},
+        {t:'fly', id:'ox', x:ox, y:530, dur:1.6, lin:true}, {t:'exit', id:'ox'}, {t:'boom', x:ox, y:490, col:'#ff8a1e', n:40, shake:6, flash:0, snd:'lava'},
+        {t:'fx', k:'alarm', on:false}, {t:'prop', id:'cup', kind:'cup', x:ox, y:470, focus:true}, {t:'pmove', id:'cup', x:h, y:S.gy(h)-52, h:150, dur:1.3, spin:1}, {t:'set', id:'cup', v:{on:'hero', rot:0}}, {t:'sfx', s:'crate'},
+        {t:'cam', auto:true}, {t:'wait', dur:0.6},
+        {t:'say', id:'hero', text:'Et voilà. Un bain à mille cinq cents degrés, ça détend.'},
+        S.baron(h+70, {from:'sky', dir:-1}),
+        {t:'say', id:'baron', text:'On rentre à la maison ? J’ai une VRAIE machine à gaufres.'},
+        {t:'fly', id:'hero', x:-100, y:120, dur:1, par:true}, {t:'fly', id:'baron', x:-100, y:180, dur:1.1}, {t:'pdel', id:'cup'},
+        {t:'fx', k:'dark', v:0.5}, {t:'cam', x:480, y:420, z:1.5, dur:1.4}, {t:'caption', text:'Le métal se referme. Tout est calme.', dur:1.8},
+        {t:'fx', k:'dark', v:0.9}, {t:'cam', x:480, y:440, z:1.9, dur:1.4},
+        {t:'boom', x:470, y:488, col:'#c010c8', n:10, shake:3, flash:0, snd:'lava'}, {t:'wait', dur:0.6}, {t:'boom', x:492, y:488, col:'#ff4df2', n:16, shake:5, flash:0, snd:'lava'}, {t:'wait', dur:0.5},
+        {t:'caption', text:'Trop calme.', dur:1.4}
+      ]; }},
+    /* niveau 7 : il est revenu, et il casse tous les terrains */
+    c7:{map:'forge', seed:4606, steps:function(S){ var h=200, X=480;
+      return [
+        {t:'title', text:'OXYDE-Ω', sub:'Chapitre 3 · Niveau 7 · Destination finale'},
+        {t:'fx', k:'dark', v:0.85}, S.hero({x:h}),
+        {t:'cam', x:480, y:400, z:1.5, dur:0.1}, {t:'boom', x:470, y:488, col:'#c010c8', n:20, shake:5, flash:0, snd:'lava'},
+        {t:'say', id:'hero', text:'Le métal bouillonne encore. J’étais pourtant sûr de…'},
+        {t:'prop', id:'ey', kind:'rift', x:X, y:300, n:0.05, front:true}, {t:'fn', f:function(c){ c.tasks.push({dur:0.9, t:0, step:{t:'fn'}, upd:function(k){ if(c.props.ey) c.props.ey.n=0.05+ease(k); }}); }}, {t:'sfx', s:'roar'}, {t:'wait', dur:1.5},
+        {t:'pdel', id:'ey'}, {t:'blast', x:480, w:240, y:410, n:8, r:54, dur:0.6, col:'#ff4df2'},
+        S.dragon('ox', 'omega', X, {free:true, y:600, dir:-1}), {t:'set', id:'ox', v:{glow:'rgba(255,77,242,0.55)'}},
+        {t:'cam', x:X-30, y:300, z:1.35, dur:1.3, par:true}, {t:'fly', id:'ox', x:X, y:300, dur:1.3}, {t:'boom', x:X, y:470, col:'#ff4df2', n:80, shake:24, flash:1.1, snd:'mega'}, {t:'sfx', s:'roar'}, {t:'fx', k:'dark', on:false},
+        {t:'card', id:'ox', text:'OXYDE-Ω', sub:'Trois têtes. Aucune ne pardonne.', col:'#ff4df2', dur:2.4},
+        {t:'say', id:'ox', text:'Rien ne meurt dans le métal en fusion. On y est… REFONDU.'},
+        {t:'say', id:'hero', text:'D’accord. Mais on est chez les gens, là, il y a plein de terrains autour…'},
+        {t:'say', id:'ox', text:'QUELS terrains ?'},
+        {t:'set', id:'ox', v:{y:210, free:true}}, {t:'set', id:'hero', v:{free:false}},
+        {t:'stage', map:'shibuya', seed:77, lo:true, x:{hero:200, ox:640}, cam:[480,270,1]}, {t:'sfx', s:'beam'}, {t:'caption', text:'SHIBUYA', dur:0.1, keep:true, par:true}, {t:'blast', n:13, r:78, dur:1.1, col:'#ff4df2'},
+        {t:'stage', map:'desert', seed:77, lo:true, x:{hero:200, ox:300}, cam:[480,270,1]}, {t:'sfx', s:'roar'}, {t:'caption', text:'LE DÉSERT', dur:0.1, keep:true, par:true}, {t:'blast', n:13, r:78, dur:1, col:'#ff4df2'},
+        {t:'stage', map:'ice', seed:77, lo:true, x:{hero:200, ox:700}, cam:[480,270,1]}, {t:'sfx', s:'beam'}, {t:'caption', text:'LA BANQUISE', dur:0.1, keep:true, par:true}, {t:'blast', n:13, r:78, dur:0.9, col:'#ff4df2'},
+        {t:'stage', map:'stadium', seed:4303, lo:true, x:{hero:200, ox:480}, cam:[480,270,1]}, {t:'sfx', s:'roar'}, {t:'caption', text:'LE COLISÉE. MÊME LE COLISÉE.', dur:0.1, keep:true, par:true}, {t:'blast', n:15, r:84, dur:1, col:'#ff4df2'},
+        {t:'fn', f:function(c){ c.caption=null; }},
+        {t:'stage', map:'final', seed:4707, flash:1.8, x:{ox:640, hero:236}, cam:[480,270,1]}, {t:'set', id:'hero', v:{free:true, y:-60}}, {t:'fx', k:'dark', v:0.5}, {t:'sfx', s:'quake'}, {t:'wait', dur:1.4},
+        {t:'drop', id:'hero', x:236}, {t:'fx', k:'dark', on:false},
+        {t:'fly', id:'ox', x:756, y:324, dur:0.8, land:true}, {t:'set', id:'ox', v:{free:false}}, {t:'shake', amp:18}, {t:'face', id:'ox', dir:-1}, {t:'cam', auto:true},
+        {t:'say', id:'ox', text:'Plus de villes. Plus de murs. Plus d’abri. Il ne reste que toi, moi… et ce caillou.'},
+        {t:'say', id:'radio', name:'???', text:'Et MOI.'},
+        S.baron(340, {from:'sky', dir:1}), {t:'shake', amp:16}, {t:'card', id:'baron', text:'LE BARON', sub:'De ton côté. Oui, vraiment.', col:'#ff5a4a', dur:2},
+        {t:'say', id:'ox', text:'Deux contre un ? Ce n’est pas loyal.'},
+        {t:'say', id:'baron', text:'Article 12 : « contre un dragon, on a le droit ». J’ai ENFIN lu le règlement.'},
+        {t:'say', id:'baron', text:'Quand ses trois têtes brillent, viens sous mon dôme. Et quand son cœur s’ouvre… VIDE TON CHARGEUR.'},
+        {t:'say', id:'hero', text:'Champions ensemble ?'}, {t:'say', id:'baron', text:'Champions ensemble.'}
+      ]; }},
+    end3:{chal:'c7', steps:function(S){ var h=300, b=400, ox=700;
+      return [
+        S.hero({x:h}), S.baron(b, {dir:1}), S.dragon('ox', 'omega', ox, {dir:-1}), {t:'set', id:'ox', v:{armor:1.4, hurt:1}},
+        {t:'say', id:'ox', text:'Mes trois têtes… sont d’accord… sur un point : AÏE.'},
+        {t:'boom', x:ox-30, y:S.gy(ox)-50, col:'#ff4df2', n:40, shake:12}, {t:'wait', dur:0.4}, {t:'boom', x:ox+30, y:S.gy(ox)-30, col:'#7df0ff', n:40, shake:14}, {t:'wait', dur:0.3},
+        {t:'say', id:'baron', text:'À TROIS ! Un… deux…'},
+        {t:'shoot', id:'hero', tx:ox-10, ty:S.gy(ox)-34, dur:0.6, h:70, r:7, col:'#FFE600', snd:'mega', bsnd:'mega', hit:'ox', par:true}, {t:'shoot', id:'baron', tx:ox+6, ty:S.gy(ox)-30, dur:0.6, h:60, r:8, col:'#ff5a4a', snd:'mega', bsnd:'mega', hit:'ox'},
+        {t:'fly', id:'ox', x:480, y:150, dur:1, spin:2}, {t:'boom', x:480, y:160, col:'#ff4df2', n:90, shake:26, flash:1.8, snd:'mega'}, {t:'boom', x:480, y:160, col:'#fff', n:60, shake:26, flash:1.8, snd:'thunder'}, {t:'exit', id:'ox'},
+        {t:'wait', dur:0.8}, {t:'caption', text:'L’éclipse se termine. Le soleil revient, et les terrains avec lui.', dur:2},
+        {t:'stage', map:'stadium', seed:4303, flash:1.6, x:{hero:444, baron:520}}, {t:'cam', auto:true},
+        {t:'prop', id:'cup', kind:'cup', x:481, y:S.gy(481)-80, front:true, focus:true}, {t:'fn', f:function(c){ c.props.cup.y=cineGround(c.st, 481, 0)-104; }}, {t:'face', id:'baron', dir:-1},
+        {t:'say', id:'radio', name:'LE SPEAKER', text:'Pour la première fois de l’histoire : DEUX champions EX ÆQUO !'},
+        {t:'cast', id:'pix', type:'ranger', x:392, dir:1, paint:'#3ad17a', name:'PIXEL', from:'sky'},
+        {t:'say', id:'pix', text:'Chef ! J’ai fini de recoller Shibuya. Il me reste des pièces. C’est grave ?'},
+        {t:'say', id:'baron', text:'Tu sais quoi ? Garde la Coupe chez toi. Je viendrai la voir. En sonnant à la porte.'},
+        {t:'say', id:'hero', text:'Il y aura des gaufres.'},
+        {t:'jump', id:'baron', x:520, h:60, dur:0.6, par:true}, {t:'jump', id:'pix', x:392, h:50, dur:0.6, par:true}, {t:'jump', id:'hero', x:444, h:70, dur:0.7}, {t:'boom', x:481, y:200, col:'#FFE600', n:60, shake:6, flash:0.4, snd:'crate'},
+        {t:'fx', k:'dark', v:0.9}, {t:'caption', text:'Bien plus tard, au fond du vide…', dur:1.4},
+        {t:'exit', id:'hero'}, {t:'exit', id:'pix'}, {t:'exit', id:'baron'}, {t:'pdel', id:'cup'}, {t:'stage', map:'final', seed:4707, flash:0}, {t:'fx', k:'dark', v:0.7},
+        {t:'cast', id:'oxy', type:'drone', x:481, dir:1, paint:'#ff8a1e', name:'OXY', scale:1.5, from:'tele', fly:20}, {t:'cam', x:481, y:S.gy(481)-30, z:1.9, dur:0.6},
+        {t:'say', id:'oxy', text:'…Je vais peut-être faire des gaufres, finalement.'},
+        {t:'title', text:'FIN DU CHAPITRE 3', sub:'Merci d’avoir joué ! Tu as battu le plus gros boss du jeu.', dur:3.6}
       ]; }}
   };
   /* bouton « Revoir l'histoire » : toutes les scènes déjà vues, à la suite */
@@ -4132,7 +4923,7 @@
         endRewatch(); lastTurn=null; clearFx(); view.tfx={};
         view.wave=0;
         view.grid=gridDecode(msg.grid); view.tanks=msg.tanks; view.waterY=msg.waterY; view.mode=msg.mode; view.fogOn = msg.mode==='traque' || !!(msg.chal && msg.chal.fog);
-        view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.mines=msg.mines||[]; view.holes=[]; view.strike=null; view.tevent=null; view.hill=msg.hill||null; view.koth={}; view.chal=null; view.goals=msg.goals||null;
+        view.projs=[]; view.particles=[]; view.texts=[]; view.replay=null; view.turn=0; view.wind=0; view.crates=[]; view.mines=msg.mines||[]; view.holes=[]; view.strike=null; view.tevent=null; view.hill=msg.hill||null; view.koth={}; view.chal=null; view.goals=msg.goals||null; view.x3={};
         view.mevent=msg.mevent||null; view.pads=msg.pads||[]; view.builds=[]; view.phase='intro'; resetFog();
         setupMapVisuals(msg);
         gotoScreen('battle'); toggleStamps(false); $('botsTauntBtn').hidden=!myTank();
@@ -4162,6 +4953,8 @@
         view.strike=msg.strike||null; view.wind=msg.wind||0; view.crates=msg.crates||[]; view.mines=msg.mines||view.mines||[]; view.holes=[]; view.hill=msg.hill||view.hill||null; view.koth=msg.koth||{}; view.chal=msg.chal||null; view.goals=msg.goals||null;
         if(view.chal && msg.turn===1){ addText(W/2, H/3, '🎯 '+view.chal.name.toUpperCase(), '#FFE600'); view.texts[view.texts.length-1].big=true; }
         if(view.chal && view.chal.note){ addText(W/2, H/3+(msg.turn===1?50:0), view.chal.note, '#FFE600', 34); view.texts[view.texts.length-1].life=2.2; bSnd('siren'); }
+        view.x3={};
+        if(view.goals && view.goals.cata) bSnd(view.goals.cata.k==='omega' ? 'roar' : view.chal && view.chal.note ? 'roar' : 'siren');
         renderRoster();
         if(view.crates.some(function(c){ return c.fresh; })){ addText(W/2, H/4, '📦 UNE CAISSE TOMBE DU CIEL !', '#FFE600'); bSnd('crate'); }
         if(view.strike){ addText(view.strike.x, 70, '⚠ FRAPPE AÉRIENNE ⚠', '#FF3344'); view.texts[view.texts.length-1].big=true; bSnd('siren'); }
@@ -4299,7 +5092,7 @@
     [stickA, stickB].forEach(function(q){ if(q.width!==w || q.height!==h){ q.width=w; q.height=h; } });
     var a=stickA.getContext('2d'), b=stickB.getContext('2d');
     a.clearRect(0,0,w,h);
-    drawTank(a, {type:t.type, x:ox, y:oy, aim:t.aim, alive:true, acc:t.acc, boss:t.boss}, col, o.k);
+    drawTank(a, {type:t.type, x:ox, y:oy, aim:t.aim, alive:true, acc:t.acc, boss:t.boss, flat:true}, col, o.k);
     function ring(col, r){
       if(!r) return;
       b.globalCompositeOperation='source-over'; b.clearRect(0,0,w,h); b.drawImage(stickA,0,0);
@@ -4636,27 +5429,33 @@
   }
   /* Cartes : aperçu généré localement (graine fixe), choix par l'hôte. Les invités voient son choix
      et peuvent parcourir les fiches. */
-  var LIQUID={volcano:'Lave', factory:'Acide', sky:'Vide', reef:'Abysses', airship:'Orage'};
+  var LIQUID={volcano:'Lave', factory:'Acide', sky:'Vide', reef:'Abysses', airship:'Orage', stadium:'Huile', scrap:'Huile', forge:'Métal', final:'Vide'};
+  /* deux cartes du chapitre 3 restent secrètes tant que leur niveau n'est pas gagné (champ « lock ») */
+  function mapOpen(key){ var m=MAPS[key]; return !m || !m.lock || ((prog.chal||{})[m.lock]||0)>0; }
+  function openMaps(){ return CG.botsMaps.ORDER.filter(mapOpen); }
+  function mapLockText(key){ var c=chalById(MAPS[key].lock); return '🔒 Carte secrète : gagne le niveau '+chalNum(c)+' du chapitre '+chapterOf(c)+' des défis solo pour jouer ici.'; }
   function renderMapGrid(){
-    var grid=$('botsMapGrid'), keys=CG.botsMaps.ORDER.concat(['random']);
-    if(grid.childElementCount!==keys.length){
-      grid.innerHTML=''; $('botsMapInfos').innerHTML='';
+    var grid=$('botsMapGrid'), keys=CG.botsMaps.ORDER.concat(['random']), sig=openMaps().length+'/'+(mapOpen(bs.map) ? '' : bs.map);   /* l'hôte peut choisir une carte que l'invité n'a pas encore */
+    if(grid.getAttribute('data-sig')!==sig){
+      grid.setAttribute('data-sig', sig);
+      grid.innerHTML=''; $('botsMapInfos').innerHTML=''; $('botsMapInfos').removeAttribute('data-on');
       keys.forEach(function(key){
-        var m=MAPS[key], rnd=!m, info=document.createElement('div');
+        var m=MAPS[key], rnd=!m, open=mapOpen(key) || key===bs.map, info=document.createElement('div');
         info.className='bots-sheet-info'; info.setAttribute('data-key', key);
-        info.innerHTML= rnd ? '<h4>ALÉATOIRE <small>Surprise</small></h4><p>Une des '+(keys.length-1)+' cartes, tirée au sort au lancement du combat.</p>' :
+        info.innerHTML= !open ? '<h4>??? <small>Secrète</small></h4><p>'+mapLockText(key)+'</p>' : rnd ? '<h4>ALÉATOIRE <small>Surprise</small></h4><p>Une des '+openMaps().length+' cartes, tirée au sort au lancement du combat.</p>' :
           '<h4>'+m.name+' <small>'+(m.indoor || key==='prison' ? 'Intérieur' : 'Plein air')+'</small></h4>'+
           '<div class="bots-stats">'+sheetStat('Gravité', m.grav||1)+sheetStat('Vent', windOf(key)/1.35, windOf(key) ? '' : 'aucun')+sheetStat(LIQUID[key]||'Eau', (H-m.waterStart)/72)+'</div>'+
           '<p>'+m.ico+' '+m.desc+'</p>';
         $('botsMapInfos').appendChild(info);
         /* sur la tuile, le nom court : VOLCAN, CÉLESTE, GROTTE… */
-        var short= rnd ? 'ALÉATOIRE' : m.name.replace(/^(LA |LES? |L’|CITÉ )/,'').replace(/ DE .*/,'');
-        var tile=pickTile('map', key, 'bots-map-card', (rnd ? '<span class="bots-map-random">🎲</span>' : '<canvas width="240" height="135"></canvas>')+'<b>'+short+'</b>', rnd ? 'Aléatoire' : m.name, function(k){
+        var short= rnd ? 'ALÉATOIRE' : !open ? '???' : m.name.replace(/^(LA |LES? |L’|CITÉ )/,'').replace(/ DE .*/,'');
+        var tile=pickTile('map', key, 'bots-map-card', (rnd ? '<span class="bots-map-random">🎲</span>' : '<canvas width="240" height="135"></canvas>')+'<b>'+short+'</b>', rnd ? 'Aléatoire' : open ? m.name : 'Carte secrète, verrouillée', function(k){
           if(bs.phase!=='lobby') return;
+          if(!mapOpen(k) && k!==bs.map){ shake(tile); peek.map=k; showMapSheet(); return; }
           if(botsNetRole!=='host'){ peek.map=k; showMapSheet(); return; }
           bs.map=k; sfxToggle(); hostBroadcastLobby();
         });
-        if(!rnd) tile.querySelector('canvas').getContext('2d').drawImage(mapArt(key),0,0,240,135);
+        if(!rnd){ if(!open) tile.classList.add('secret'); mapThumb(tile.querySelector('canvas'), key, open); }
         grid.appendChild(tile);
       });
     }
@@ -4669,21 +5468,32 @@
     var key=peek.map||bs.map;
     if(!showSheet('map', key, bs.map, botsNetRole==='host' ? 'Carte choisie' : 'Choix de l’hôte')) return;
     var cv=$('botsMapStage'), c=cv.getContext('2d');
-    if(MAPS[key]) c.drawImage(mapArt(key),0,0,cv.width,cv.height);
+    if(MAPS[key]) mapThumb(cv, key, key===bs.map || mapOpen(key));
     else {
-      /* aléatoire : les 15 cartes en mosaïque penchée, et le dé */
-      var n=5, cw=cv.width/n, ch=cw*9/16, sk=0.16;
+      /* aléatoire : toutes les cartes en mosaïque penchée, et le dé */
+      var n=5, cw=cv.width/n, ch=cw*9/16, sk=0.16, rows=Math.ceil(CG.botsMaps.ORDER.length/n);
       c.fillStyle='#000'; c.fillRect(0,0,cv.width,cv.height);
       c.save(); c.translate(cv.width/2, cv.height/2); c.transform(1,0,-sk,1,0,0); c.scale(1.22,1.22);
       CG.botsMaps.ORDER.forEach(function(k,i){
-        c.drawImage(mapArt(k), (i%n-n/2)*cw+3, (Math.floor(i/n)-1.5)*(ch+4)+3, cw-5, ch-1);
+        c.globalAlpha=mapOpen(k) ? 1 : 0.18;
+        c.drawImage(mapArt(k), (i%n-n/2)*cw+3, (Math.floor(i/n)-rows/2)*(ch+4)+3, cw-5, ch-1);
       });
+      c.globalAlpha=1;
       c.restore();
       c.fillStyle='rgba(10,0,4,0.5)'; c.fillRect(0,0,cv.width,cv.height);
       c.font='130px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor='#000'; c.shadowBlur=30;
       c.fillStyle='#fff'; c.fillText('🎲', cv.width*0.47, cv.height*0.54); c.shadowBlur=0;
     }
     if(cv.animate && !calm.matches) cv.animate([{opacity:0.2, transform:'scale(1.06)'},{opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
+  }
+  /* vignette d'une carte ; secrète : une silhouette et un cadenas */
+  function mapThumb(cv, key, open){
+    var c=cv.getContext('2d'), w=cv.width, h=cv.height;
+    c.clearRect(0,0,w,h); c.drawImage(mapArt(key),0,0,w,h);
+    if(open) return;
+    c.save(); c.globalCompositeOperation='saturation'; c.fillStyle='#000'; c.fillRect(0,0,w,h); c.restore();
+    c.fillStyle='rgba(6,2,12,0.86)'; c.fillRect(0,0,w,h);
+    c.font=Math.round(h*0.4)+'px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('🔒', w/2, h*0.5);
   }
   var mapArts={};
   function mapArt(key){
@@ -5098,7 +5908,7 @@
     view.crates=JSON.parse(JSON.stringify(lastTurn.crates||[]));
     view.mines=JSON.parse(JSON.stringify(lastTurn.mines||[])); view.holes=[];
     view.goals=JSON.parse(JSON.stringify(lastTurn.goals||null));
-    view.domes=[]; view.dashSeats={};
+    view.domes=[]; view.dashSeats={}; view.x3={};
     view.trails={}; view.projs=[]; view.texts=[]; clearFx();
     aim.dragging=false;
     markAllDirty();
@@ -5109,7 +5919,7 @@
     var r=view.rewatch; if(!r) return;
     view.rewatch=null;
     view.grid=r.saved.grid; view.tanks=r.saved.tanks; view.crates=r.saved.crates; view.mines=r.saved.mines||[]; view.holes=[]; view.texts=r.saved.texts||[]; view.goals=r.saved.goals||null;
-    view.domes=[];
+    view.domes=[]; view.x3={};
     view.projs=[]; view.trails={};
     markAllDirty(); renderRoster();
     if(r.saved.fromEnd) gotoScreen('end');
@@ -5178,7 +5988,7 @@
     view.holes=(view.holes||[]).filter(function(h){ h.life-=dt; return h.life>0; });
     view.holes.forEach(function(h){
       var f=h.life/h.max, r=26+10*Math.sin(now/90);
-      ctx.save();
+      ctx.save(); if(h.z>1){ ctx.translate(h.x*(1-h.z), h.y*(1-h.z)); ctx.scale(h.z, h.z); }
       var gr=ctx.createRadialGradient(h.x,h.y,2,h.x,h.y,170);
       gr.addColorStop(0,'rgba(40,0,70,0.35)'); gr.addColorStop(1,'rgba(40,0,70,0)');
       ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(h.x,h.y,170,0,Math.PI*2); ctx.fill();
@@ -5273,7 +6083,7 @@
       var s=TANKS[t.type];
       if(t.carry){ ctx.save(); ctx.translate(t.x, t.y-s.h/2-54+Math.sin(now/300)*2); ctx.scale(0.9,0.9); drawCupShape(ctx, now); ctx.restore(); }
       if(t.inv) drawDome(t.x, t.y-2, Math.max(s.w, s.h)*0.72+6, 0.95, now);
-      else if(t.num || t.vip || t.gen){ var ay=t.y-s.h/2-42+Math.sin(now/200)*3; ctx.fillStyle='#ff3344'; ctx.strokeStyle='#000'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(t.x-9, ay-12); ctx.lineTo(t.x+9, ay-12); ctx.lineTo(t.x, ay); ctx.closePath(); ctx.stroke(); ctx.fill(); }
+      else if(t.num || t.vip || t.gen){ var ay=t.y-s.h/2-42-(s.tall||0)+Math.sin(now/200)*3; ctx.fillStyle='#ff3344'; ctx.strokeStyle='#000'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(t.x-9, ay-12); ctx.lineTo(t.x+9, ay-12); ctx.lineTo(t.x, ay); ctx.closePath(); ctx.stroke(); ctx.fill(); }
     });
     ctx.restore();
   }
@@ -5298,6 +6108,13 @@
     if(c.id==='b12') out.push('👯 Détruis-les presque ensemble');
     if(ch.hearts && me.heart) out.push(heartRow(me));
     if(ch.callAt){ var gn=view.tanks.filter(function(t){ return t.gen && t.alive; }).length; out.push(gn ? '🛡️ Bouclier : '+gn+' génératrice'+(gn>1?'s':'') : '💥 Bouclier tombé'); }
+    if(gl.bomb && !gl.bomb.done) out.push('💣 '+(gl.bomb.seat===botsMySeat ? 'Tu l’as ! Touche un ennemi' : 'Chez l’ennemi')+' · saute dans '+gl.bomb.left+' tour'+(gl.bomb.left>1 ? 's' : ''));
+    if(c.rule){ out.push(ROULETTE[c.rule].ico+' '+ROULETTE[c.rule].name+' : '+ROULETTE[c.rule].tip); out.push('Ensuite : '+ROULETTE[c.nextRule].ico); }
+    if(c.crowd!==undefined) out.push('👏 Public : '+(c.crowd>0 ? '+' : '')+c.crowd);
+    if(gl.crush) out.push(gl.crush.stun>0 ? '🔧 Broyeuse bloquée' : '⚙️ Tire dans le moteur rouge pour la bloquer');
+    if(gl.magnet) out.push(gl.magnet.on ? '🧲 L’aimant s’allume CE tour' : '🧲 Aimant au prochain tour');
+    if(gl.switches){ var off=gl.switches.filter(function(q){ return !q.on; }).length; out.push(off ? '🔒 Interrupteurs : '+(gl.switches.length-off)+' / '+gl.switches.length : '🔓 Armure ouverte : encore '+(c.open||1)+' tour'+(c.open>1 ? 's' : '')); }
+    else if(ch.boss && ch.boss.pulse) out.push(c.open ? '💗 Cœur à nu : tire !' : '🛡️ Cœur protégé');
     if(vip && !vip.inv) out.push('❤️ '+(+vip.hp||0)+' / '+maxHp(vip)+' PV');
     return ['🎯 '+head, out.join(' · ')];
   }
@@ -5408,7 +6225,8 @@
   function drawProj(c, p, tr, now){
     var k=p.k, a, i;
     c.save();
-    if(k==='pearl'){
+    if(X3SHOT.test(k)){ if(k==='missile') trailLine(c, tr, p, 'rgba(255,170,90,A)', 6, 10); CG.botsBoss.shell(c, p, k, now); }
+    else if(k==='pearl'){
       trailLine(c, tr, p, 'rgba(160,60,255,A)', 5, 8);
       var pg=c.createRadialGradient(p.x-1,p.y-1,0,p.x,p.y,6);
       pg.addColorStop(0,'#e8d0ff'); pg.addColorStop(0.5,'#7a2cd6'); pg.addColorStop(1,'#1d0640');
@@ -5581,6 +6399,13 @@
       case 'cryo': bTone(1800,2600,0.12,'sine',0.07); bTone(2400,3200,0.12,'sine',0.05,0.06); break;
       case 'freeze': for(var q=0;q<4;q++) bTone(1500+q*400,1500+q*400,0.08,'triangle',0.06,q*0.05); break;
       case 'siphon': bTone(900,200,0.45,'sawtooth',0.06); bTone(450,120,0.45,'sine',0.08); break;
+      case 'roar': bTone(70,130,0.35,'sawtooth',0.2); bTone(150,48,1.1,'sawtooth',0.17,0.25); bTone(226,70,1.0,'square',0.05,0.28); bNoise(1.2,0.2,700,0.15); break;
+      case 'beam': bTone(1500,120,0.9,'sawtooth',0.1); bTone(760,60,0.9,'square',0.06); bNoise(0.8,0.2,3600); break;
+      case 'lava': bNoise(1.6,0.24,420); bTone(48,86,1.4,'sine',0.22); bNoise(0.7,0.12,3200,0.9); break;
+      case 'clang': bTone(1240,1180,0.22,'square',0.06); bTone(1870,1790,0.3,'triangle',0.08); bNoise(0.05,0.2,7000); break;
+      case 'break': bNoise(0.35,0.3,5200); bTone(420,1320,0.3,'triangle',0.1); bTone(840,2100,0.35,'sine',0.08,0.1); break;
+      case 'crush': bNoise(0.2,0.2,500); bTone(62,40,0.22,'sawtooth',0.14); break;
+      case 'magnet': for(var g=0;g<6;g++) bTone(96+g*7,120+g*7,0.34,'sawtooth',0.07,g*0.24); break;
       case 'mine': bTone(1200,1200,0.05,'square',0.06); bTone(1600,1600,0.05,'square',0.06,0.07); break;
     }
   }
@@ -5596,9 +6421,88 @@
     bTone(110-big*50, 30, 0.25+big*0.4, 'sine', 0.2+big*0.15);
   }
   var FIRE_SND={shot:'shot', heavy:'heavy', mega:'mega', laser:'laser', sniper:'sniper', napalm:'napalm', pellet:'pellet', drill:'drill',
-    bounce:'shot', roller:'roller', cluster:'shot', burst:'shot', air:'air', meteor:'meteor', thunder:'thunder', mortar:'mortar', homing:'homing', mine:'shot', hole:'hole', quake:'heavy', cryo:'cryo', pearl:'tele', hook:'sniper'};
+    bounce:'shot', roller:'roller', cluster:'shot', burst:'shot', air:'air', meteor:'meteor', thunder:'thunder', mortar:'mortar', homing:'homing', mine:'shot', hole:'hole', quake:'heavy', cryo:'cryo', pearl:'tele', hook:'sniper', missile:'homing', bolt:'bounce'};
+  /* ----- chapitre 3 : ce que la simulation raconte des boss et des machines ----- */
+  function fillCells(cells, f){
+    var x0=W, y0=H, x1=0, y1=0;
+    cells.forEach(function(i, j){ view.grid[i]=f(j); var cx=(i%GW)*CELL, cy=Math.floor(i/GW)*CELL; if(cx<x0) x0=cx; if(cy<y0) y0=cy; if(cx>x1) x1=cx; if(cy>y1) y1=cy; });
+    if(cells.length) markDirty(x0-8, y0-8, x1+CELL+8, y1+CELL+16);
+  }
+  function x3Event(e, quiet){
+    var X=view.x3||(view.x3={}), gl=view.goals||{}, t=e.seat!==undefined ? findViewTank(e.seat) : null, now=performance.now();
+    switch(e.type){
+      case 'cata': X.cata=e.k; if(!quiet) bSnd('roar'); return true;
+      case 'clang': if(t && !quiet){ X.clang=now; addText(t.x+(Math.random()-0.5)*30, t.y-70, 'CLANG !', '#c9d2e4', 20); addSparks(t.x, t.y-14, '#ffe07a', 8); bSnd('clang'); } return true;
+      case 'charge': X.rush=X.rush||{}; X.rush[e.seat]=e.on; X.done=true; if(t && !quiet && e.on){ addShake(10, 1400); bSnd('roar'); } return true;
+      case 'tide': X.tide={y:e.y, t0:now}; X.done=true; if(!quiet){ addShake(6, 1300); bSnd('lava'); } return true;
+      case 'burn': if(t && !quiet){ addText(t.x, t.y-46, '🔥 BRÛLÉ', '#ff9a3a', 24); addSparks(t.x, t.y+8, '#ffb040', 22); } return true;
+      case 'beam': (X.beams=X.beams||[]).push({b:e, t0:now}); X.done=true; if(!quiet){ addShake(7, 420); bSnd('beam'); } return true;
+      case 'omega': X.omega={b:e, t0:now}; X.done=true; if(!quiet){ addShake(16, 1100); bSnd('beam'); bBoom(80); if(!calm.matches) view.flash={x:W/2, y:H/2, a:0.6, t0:now}; } return true;
+      case 'wave': X.wave={x:e.x, y:e.y, t0:now}; X.done=true; if(!quiet){ addShake(12, 700); bSnd('quake'); } return true;
+      case 'fill': fillCells(e.cells, function(j){ return e.vals[j]; }); if(!quiet){ for(var i=0;i<10;i++){ var c=e.cells[Math.floor(Math.random()*e.cells.length)]; addSparks((c%GW)*CELL, Math.floor(c/GW)*CELL, view.map==='final' ? '#c9a6ff' : '#ffb040', 4); } bSnd('tele'); } return true;
+      case 'switch': if(gl.switches && gl.switches[e.i]){ var q=gl.switches[e.i], left; q.on=e.on; left=gl.switches.filter(function(o){ return !o.on; }).length; if(!quiet){ addText(clamp(q.x, 90, W-90), q.y+44, left ? 'CLIC ! ENCORE '+left : 'CLIC ! LES 3 !', '#7cff6e', 28); addSparks(q.x, q.y, '#7cff6e', 26); bSnd('crate'); } } return true;
+      case 'armor': if(t){ t.armor=1.5; if(!quiet){ addText(t.x, t.y-84, '🔓 ARMURE OUVERTE !', '#FFE600', 32); addSparks(t.x, t.y-10, '#ff8a1e', 40); addShake(9, 600); bSnd('break'); } } return true;
+      case 'bombpass': if(gl.bomb){ gl.bomb.seat=e.seat; X.pass={from:e.from, t0:now}; if(t && !quiet){ addText(t.x, t.y-70, '💣 À TOI !', '#ff9a3a', 26); bSnd('bounce'); } } return true;
+      case 'bombgo': if(gl.bomb) gl.bomb.done=true; if(t && !quiet) addText(t.x, t.y-60, '💣 PERDU !', '#ff5a4a', 30); return true;
+      case 'crush': if(gl.crush) gl.crush.x=e.x; eatColumns(view.grid, {x:e.x, dir:1}); markDirty(0, 0, e.x+12, H); if(!quiet){ addShake(3, 160); bSnd('crush'); addSparks(e.x, 200+Math.random()*300, '#c89b6d', 3); } return true;
+      case 'crushed': if(t && !quiet){ addText(clamp(t.x+30, 90, W-90), t.y-50, 'CRRRUNCH !', '#ff5a4a', 38); if(!impact('hole', t.x, t.y)) bSnd('crush'); } return true;
+      case 'stun': if(gl.crush) gl.crush.stun=2; if(!quiet){ addText(clamp(e.x+80, 120, W-120), e.y-34, '🔧 MOTEUR BLOQUÉ !', '#7fdcff', 28); addSparks(e.x, e.y, '#7fdcff', 30); bSnd('break'); } return true;
+      case 'magnet': X.magnet=now+e.n/TPS*1000; if(!quiet){ bSnd('magnet'); addShake(4, 900); } return true;
+    }
+    return false;
+  }
+  var X3SHOT=/^(missile|bolt)$/;
+  /* ce qui se dessine sous les textes : machines, annonce du cataclysme, puis l'attaque elle-même */
+  function drawX3(now, dt){
+    var gl=view.goals, X=view.x3||{}, B=CG.botsBoss; if(!gl) return;
+    var aiming=view.phase==='aiming' && !view.rewatch, acting=!!(view.replay || view.rewatch);
+    function ground(x){ var cx=clamp(Math.floor(x/CELL),0,GW-1); for(var cy=0;cy<GH;cy++) if(view.grid[cy*GW+cx]) return Math.min(cy*CELL, view.waterY); return view.waterY; }
+    if(gl.magnet) B.magnet(ctx, gl.magnet, now, aiming && gl.magnet.on, X.magnet>now);
+    (gl.switches||[]).forEach(function(q, i){ B.sw(ctx, q.x, q.y, q.on, now, i); });
+    if(gl.crush){ var cr=gl.crush; X.cx=X.cx===undefined ? cr.x : X.cx+(cr.x-X.cx)*Math.min(1, dt*14); B.crusher(ctx, X.cx, 1, cr.stun>0, now, aiming ? cr.step : 0); }
+    view.tanks.forEach(function(t){
+      if(!t.alive || t.armor===undefined) return;
+      var s=TANKS[t.type], r=Math.max(s.w, s.h)*0.62+10, y=t.y-(s.tall||0)*0.42;
+      if(X.rush && X.rush[t.seat]){ ctx.save(); var g=ctx.createRadialGradient(t.x, t.y, 8, t.x, t.y, 52); g.addColorStop(0,'rgba(255,240,180,0.2)'); g.addColorStop(0.75,'rgba(255,120,30,0.45)'); g.addColorStop(1,'rgba(255,60,20,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(t.x, t.y, 52, 0, 7); ctx.fill(); ctx.restore(); B.armor(ctx, t.x, t.y, 44, now*4, true); }
+      else if(t.armor<0.5) B.armor(ctx, t.x, y, r, now, now-(X.clang||0)<220); else if(t.armor>1) B.hot(ctx, t.x, y+(s.tall||0)*0.3, r*0.8, now);
+    });
+    var ct=gl.cata;
+    if(ct && (aiming || (acting && !X.done))) B.tell(ctx, ct, now, {ground:ground, me:myTank(), soft:acting});
+    if(ct && ct.k==='omega' && acting && !(X.omega && now-X.omega.t0>900)) drawDome(ct.x, ct.y, ct.r, 1, now);
+    if(gl.bomb && !gl.bomb.done){ var h=findViewTank(gl.bomb.seat); if(h && h.alive){ var bx=h.x, by=h.y-TANKS[h.type].h/2-62, p=X.pass && (now-X.pass.t0)/420; if(p<1){ var fr=findViewTank(X.pass.from); if(fr){ bx=fr.x+(h.x-fr.x)*p; by=fr.y-60+(h.y-fr.y)*p-Math.sin(p*Math.PI)*90; } } B.bomb(ctx, bx, by, gl.bomb.left, now); } }
+    /* l'attaque */
+    (X.beams||[]).forEach(function(q){ var k=1-(now-q.t0)/650; if(k>0) B.beam(ctx, q.b, k, '255,80,30'); });
+    if(X.tide){ var a=(now-X.tide.t0)/1000, u=a<0.7 ? a/0.7 : a<1.5 ? 1 : Math.max(0, 1-(a-1.5)/0.8), y0=view.waterY, yy=y0+(X.tide.y-y0)*u; if(u>0){ var th=CG.botsMaps.theme(view.map); ctx.save(); ctx.fillStyle=th.water; ctx.globalAlpha=0.93; ctx.beginPath(); ctx.moveTo(0,H); for(var i=0;i<=W;i+=12) ctx.lineTo(i, yy+Math.sin(i/36+now/130)*6); ctx.lineTo(W,H); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=th.wave; ctx.lineWidth=4; ctx.stroke(); ctx.restore(); } }
+    if(X.wave){ var d=30+(now-X.wave.t0)/1000*1000, k2=1-d/900; if(k2>0) [-1,1].forEach(function(q){ var x=X.wave.x+q*d; if(x<0 || x>W) return; var y2=ground(x); ctx.save(); ctx.globalAlpha=0.35+0.65*k2; ctx.strokeStyle='#fff'; ctx.lineWidth=9; ctx.beginPath(); ctx.arc(x-q*20, y2, 40, q>0 ? -1.5 : Math.PI+1.5, q>0 ? 0 : Math.PI, q<0); ctx.stroke(); ctx.strokeStyle='#ff8a3a'; ctx.lineWidth=4; ctx.stroke(); ctx.restore(); }); }
+    if(X.omega){ var o=X.omega, k3=1-(now-o.t0)/1100; if(k3>0){ ctx.save(); ctx.globalAlpha=Math.min(1, k3*1.8); ctx.beginPath(); ctx.rect(-20,-20,W+40,H+40); ctx.arc(o.b.x, o.b.y, o.b.r, 0, Math.PI*2, true); var om=ctx.createLinearGradient(0,0,0,H); om.addColorStop(0,'#fff'); om.addColorStop(0.5,'#ff8af4'); om.addColorStop(1,'#a020ff'); ctx.fillStyle=om; ctx.fill(); ctx.restore(); drawDome(o.b.x, o.b.y, o.b.r, 1, now); } }
+  }
+  /* la consigne, en grand, pendant qu'on vise ; et la jauge du public */
+  function drawX3Top(now){
+    var gl=view.goals, c=view.chal; if(!gl || view.rewatch) return;
+    var B=CG.botsBoss, k=smallScreen() ? 1.4 : 1;
+    if(gl.cata && view.phase==='aiming'){
+      var mv=B.MOVES[gl.cata.k], pu=1+0.03*Math.sin(now/160), y=(view.wind ? 70 : 34)*k; ctx.save(); ctx.translate(W/2, 0); ctx.scale(pu, pu);
+      B.tag(ctx, 0, y, mv.ico+' '+mv.name, '#ff5a4a', 30*k); B.tag(ctx, 0, y+25*k, mv.tip, '#fff', 20*k); ctx.restore();
+    }
+    /* zoomé (téléphone) : une flèche au bord de l'écran vers chaque cible à toucher */
+    var tg=(gl.switches||[]).filter(function(q){ return !q.on; }); if(gl.crush) tg=tg.concat([{x:Math.max(0, gl.crush.x), y:CRUSH_EYE, far:true}]);
+    if(cam.zoom>1.15 && (view.phase==='aiming' || view.phase==='resolving')) tg.forEach(function(q){
+      var s=toScreen(q.x, q.y); if(s.x>8 && s.x<W-8 && s.y>8 && s.y<H-8) return;
+      var x=clamp(s.x, 34, W-34), y=clamp(s.y, 84, H-46), a=Math.atan2(s.y-y, s.x-x), pu=Math.sin(now/200)*3;
+      ctx.save(); ctx.translate(x+Math.cos(a)*pu, y+Math.sin(a)*pu); ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.strokeStyle='#ff5a4a'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,17,0,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,0,9,0,7); ctx.fill(); ctx.fillStyle='#e0202c'; ctx.beginPath(); ctx.arc(0,0,4.5,0,7); ctx.fill();
+      ctx.rotate(a); ctx.fillStyle='#ff5a4a'; ctx.beginPath(); ctx.moveTo(29,0); ctx.lineTo(19,-8); ctx.lineTo(19,8); ctx.closePath(); ctx.fill(); ctx.restore();
+    });
+    if(c && c.crowd!==undefined && view.phase!=='ended'){
+      var n=c.crowd, x0=W/2-96, y0=H-34; ctx.save(); ctx.fillStyle='rgba(0,0,0,0.62)'; roundRect(ctx, x0-46, y0-12, 284, 34, 8); ctx.fill();
+      ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText('🍅', x0-26, y0+12); ctx.fillText('👏', x0+218, y0+12);
+      for(var i=-3;i<=3;i++){ var on=n<0 ? (i<0 && i>=n) : (i>0 && i<=n); ctx.fillStyle=i===0 ? '#fff' : on ? (i<0 ? '#ff4a3a' : '#5dff8a') : 'rgba(255,255,255,0.2)'; ctx.fillRect(x0+(i+3)*28, y0-3+(i===0 ? -3 : 0), 24, i===0 ? 20 : 14); }
+      ctx.restore();
+    }
+  }
   function applyEvent(e, quiet){
     var t;
+    if(e.type==='boom' && X3SHOT.test(e.k) && view.x3) view.x3.done=true;
     if(e.type==='boom' && view.fogOn && e.o===botsMySeat){ reveal(e.x, e.y, 130); (view.flares=view.flares||[]).push({x:e.x, y:e.y, until:performance.now()+1600}); }
     if(e.type==='boom'){
       carve(view.grid, e.x, e.y, e.r, e.wr);
@@ -5607,7 +6511,7 @@
         addExplosion(e.x, e.y, e.r); if(e.cat) addShake(22, 1400); else if(e.r>=40) addShake(Math.min(10, e.r/8), 380);
         view.lastBoom={x:e.x, y:e.y, at:performance.now()};
         /* le bruit de l'onomatopée remplace celui de l'explosion */
-        if(!(e.cat ? impact('cat', e.x, H*0.5) : (e.k==='mega' || e.k==='hole') && impact(e.k, e.x, e.y))) bBoom(e.r);
+        if(!(e.cat ? impact('cat', e.x, H*0.5) : (e.k==='mega' || e.k==='hole' || e.k==='void') && impact(e.k==='void' ? 'hole' : e.k, e.x, e.y))) bBoom(e.r);
       }
     } else if(e.type==='unwall'){
       e.cells.forEach(function(i){
@@ -5689,7 +6593,8 @@
     } else if(e.type==='minegone'){
       view.mines=(view.mines||[]).filter(function(mn){ return mn.id!==e.id; });
     } else if(e.type==='hole'){
-      if(!quiet){ (view.holes=view.holes||[]).push({x:e.x, y:e.y, life:e.n/TPS, max:e.n/TPS}); bFx('suck'); }
+      if(e.big && view.x3) view.x3.done=true;
+      if(!quiet){ (view.holes=view.holes||[]).push({x:e.x, y:e.y, life:e.n/TPS, max:e.n/TPS, z:e.big ? 1.9 : 1}); bFx('suck'); }
     } else if(e.type==='dome'){
       (view.domes=view.domes||[]).push({x:e.x, y:e.y, r:e.r, hit:0});
       if(!quiet) bSnd('shield');
@@ -5752,6 +6657,7 @@
     } else if(e.type==='beacon'){
       var bc=view.goals && view.goals.beacons && view.goals.beacons[e.i];
       if(bc){ bc.on=e.on; if(!quiet){ addText(bc.x, bc.y-60, e.on ? '📡 ALLUMÉE !' : '📡 ÉTEINTE…', e.on ? '#7cff6e' : '#ff5a4a', 22); addSparks(bc.x, bc.y-44, e.on ? '#5ff0ff' : '#ff5a4a', 18); bSnd(e.on ? 'crate' : 'zap'); } }
+    } else if(x3Event(e, quiet)){ /* chapitre 3 */
     } else if(e.type==='zonehit'){
       t=findViewTank(e.seat); if(t && !quiet) addText(t.x, t.y-52, '☣️ HORS ZONE', '#d38cff');
     } else if(e.type==='splash'){
@@ -5771,7 +6677,7 @@
     view.tfx=keep; view.stamps={}; view.bams=[]; view.punch=null; view.flash=null; view.lastBoom=null; view.slowFx=0; }
   function findViewTank(seat){ return view.tanks.filter(function(x){ return x.seat===seat; })[0]; }
   function finishReplay(msg){
-    view.replay=null; view.projs=[]; view.strike=null; view.tevent=null; view.domes=[]; view.dashSeats={};
+    view.replay=null; view.projs=[]; view.strike=null; view.tevent=null; view.domes=[]; view.dashSeats={}; view.x3={};
     /* l'état de l'hôte fait foi ; on ne repeint que s'il diffère du replay */
     var fin=gridDecode(msg.final.grid), same=true;
     for(var i=0;i<fin.length;i++){ if(fin[i]!==view.grid[i]){ same=false; break; } }
@@ -5841,7 +6747,7 @@
     cat:   {snd:'cat', txt:['BADABOUM!'],           pal:'boom',  w:560, rank:4, stop:140, zoom:0.08, flash:0.55}
   };
   /* le bruit de la chute dépend de ce qu'il y a au fond de la carte */
-  var SPLASH={volcano:['PSCHHH!','burn','sizzle'], factory:['PSCHHH!','burn','sizzle'], sky:['FIOUU!','wind','fall'], airship:['FIOUU!','wind','fall']};
+  var SPLASH={volcano:['PSCHHH!','burn','sizzle'], factory:['PSCHHH!','burn','sizzle'], sky:['FIOUU!','wind','fall'], airship:['FIOUU!','wind','fall'], forge:['PSCHHH!','burn','sizzle'], final:['FIOUU!','wind','fall']};
   function impact(kind, x, y, big, ks){
     var d=ks && ks!==KOS.classic ? Object.assign({}, IMPACTS[kind], {txt:[ks.txt], pal:ks.pal, w:ks.w, snd:ks.snd}) : IMPACTS[kind], now=performance.now(), B=view.bams=view.bams||[], cur=B[B.length-1], busy=cur && now<cur.end-200;
     if(busy && d.rank<=cur.rank) return false;
@@ -5942,7 +6848,7 @@
      Rangées à part des tanks, qui viennent de l'hôte. */
   function tankFx(seat){ view.tfx=view.tfx||{}; return view.tfx[seat]||(view.tfx[seat]={}); }
   function fireFx(e){
-    var t=findViewTank(e.o), now=performance.now(); if(!t || /^(air|meteor|thunder)$/.test(e.k)) return;
+    var t=findViewTank(e.o), now=performance.now(); if(!t || /^(air|meteor|thunder|missile|bolt)$/.test(e.k)) return;
     var f=tankFx(t.seat), s=TANKS[t.type], v=aimVec(t.aim), big=/^(heavy|mega)$/.test(e.k); if(now-f.kickAt<90) return;
     f.kickAt=now; f.kick=big ? 7 : 4;
     if(tankVisible(t)) view.particles.push({flame:true, x:t.x+v.x*(s.w/2+8), y:t.y-s.h/2+v.y*(s.w/2+8), r:big ? 17 : 10, seed:Math.round(now)%97, life:0.11, max:0.11});
@@ -6035,14 +6941,18 @@
       var ch=chalById(msg.chal.id);
       if(msg.chal.win){
         prog.chal=prog.chal||{}; prog.chal[ch.id]=Math.max(prog.chal[ch.id]||0, msg.chal.stars); saveProg();
-        if(CG.achieve) CHAPTERS.forEach(function(cp){ if(chapterList(cp.n).every(function(c){ return (prog.chal[c.id]||0)>=3; })) CG.achieve(cp.n===1 ? 'bots_stars' : 'bots_stars2'); });
-        /* dernier défi d'un chapitre réussi pour la première fois : la fin de son histoire */
-        var chp=CHAPTERS[chapterOf(ch)-1], last=chapterList(chp.n).slice(-1)[0];
-        if(ch===last && !(prog.cine||{})[chp.end]) setTimeout(function(){ if(!cine && view.phase==='ended' && $('view-bots').classList.contains('active')) playCine(chp.end); }, 1800);
+        if(CG.achieve) CHAPTERS.forEach(function(cp){ if(chapterList(cp.n).every(function(c){ return (prog.chal[c.id]||0)>=3; })) CG.achieve(cp.n===1 ? 'bots_stars' : 'bots_stars'+cp.n); });
+        /* réussi pour la première fois, et l'histoire continue : la scène, puis (surprise en cours de
+           chapitre) retour au lobby, où les nouveaux niveaux apparaissent */
+        var after=chalAfter(ch);
+        if(after && !(prog.cine||{})[after]) setTimeout(function(){
+          if(cine || view.phase!=='ended' || !$('view-bots').classList.contains('active')) return;
+          playCine(after, ch.after && function(){ cleanupOnline(); chapSel=chapterOf(ch); renderChallenges(); gotoScreen('online'); revealCheck(); });
+        }, ch.after ? 3200 : 1800);
         banner.textContent='🎯 DÉFI RÉUSSI ! '+'★★★'.slice(0,msg.chal.stars)+'☆☆☆'.slice(msg.chal.stars); banner.className='cham-result-banner b-perfect';
       } else { banner.textContent='❌ DÉFI RATÉ'; banner.className='cham-result-banner b-fail'; }
       var nextC=CHALLENGES[CHALLENGES.indexOf(ch)+1];
-      $('botsChalNextBtn').style.display = msg.chal.win && nextC ? 'inline-block' : 'none';
+      $('botsChalNextBtn').style.display = msg.chal.win && nextC && chalVisible(nextC) ? 'inline-block' : 'none';
       renderChallenges();
     } else if(msg.surv){
       var w=msg.surv.wave;
@@ -6124,7 +7034,8 @@
     view.map=msg.map||'shibuya'; view.seed=msg.seed||1;
     view.waterStart=msg.waterStart||WATER_START;
     bgctx.clearRect(0,0,W,H);
-    CG.botsMaps.paintBackground(bgctx, view.map, view.seed);
+    view.liveBg=CG.botsMaps.animated(view.map) && !calm.matches;
+    CG.botsMaps.paintBackground(bgctx, view.map, view.seed, view.liveBg);
     markAllDirty();
   }
   function drawWater(time){
@@ -6164,6 +7075,7 @@
                drone:{x:0.28, y:0.12, len:0.5, wd:4, wl:2},
                phantom:{x:0.30, y:-0.28, len:0.55, wd:4.5, wl:2.2},
                boss:{x:-0.08, y:-0.5, len:0.62, wd:10, wl:6} };
+  var DRAGON=/^(oxyde|omega)$/;
   function drawTank(c, t, color, scale){
     var s=TANKS[t.type], k=scale||1, w=s.w, h=s.h;
     var dir=Math.cos(t.aim)<0?-1:1, tilt=t._tilt||0;
@@ -6179,6 +7091,7 @@
       if(pose.hot){ c.shadowColor='#FF8A3C'; c.shadowBlur=10+18*pose.hot; }
     }
     if(t.type==='gen'){ drawGen(c, w, h, color, t); c.restore(); return; }
+    if(DRAGON.test(t.type)){ c.scale(dir,1); CG.botsBoss.body(c, t.type, w, h, color, t, performance.now()); c.restore(); return; }
     /* canon : dans le repère incliné mais pas retourné, il vise dans la direction réelle */
     var b=BARREL[t.type], bx=b.x*w*dir, by=b.y*h, a=t.aim+tilt, bl=b.len*w;
     var ex=bx+Math.cos(a)*bl, ey=by-Math.sin(a)*bl;
@@ -6727,7 +7640,7 @@
   }
   function drawTankLabel(t){
     var s=TANKS[t.type], col=tankColor(t);
-    var y=t.y-s.h/2-24;
+    var y=t.y-s.h/2-24-(s.tall||0);
     ctx.font='bold 12px Oswald, sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='#000'; ctx.fillText(t.name, t.x+1, y+1);
     ctx.fillStyle=t.seat===botsMySeat?'#FFE600':'#fff'; ctx.fillText(t.name, t.x, y);
@@ -6739,7 +7652,7 @@
     }
     if(!t.alive) return;
     if(t.heart){ ctx.font='11px sans-serif'; ctx.fillText(heartRow(t), t.x, y+13); return; }
-    var bw=t.boss?64:40, frac=t.hp/maxHp(t);
+    var bw=s.tall ? 110 : t.boss?64:40, frac=t.hp/maxHp(t);
     if(t._hpShown===undefined || t._hpShown<t.hp) t._hpShown=t.hp;
     t._hpShown+=(t.hp-t._hpShown)*0.06;
     ctx.fillStyle='#000'; ctx.fillRect(t.x-bw/2-1, y+4, bw+2, 7);
@@ -6767,7 +7680,7 @@
   function trajectoryPoints(t, a, p, pr){
     var s=TANKS[t.type], v=aimVec(a);
     var x=t.x+v.x*(s.w/2+4), y=t.y-s.h/2+v.y*(s.w/2+4), vx=v.x*p*pr.sp, vy=v.y*p*pr.sp;
-    var G=GRAVITY*((MAPS[view.map]||{}).grav||1)*pr.g, wind=(view.wind||0)*WIND_ACC, d=DT/3, pts=[];
+    var G=GRAVITY*(view.goals && view.goals.grav || (MAPS[view.map]||{}).grav||1)*pr.g, wind=(view.wind||0)*WIND_ACC, d=DT/3, pts=[];
     for(var i=0;i<Math.round(0.4/d);i++){
       vy+=G*d; vx+=wind*d; x+=vx*d; y+=vy*d;
       if(x<0||x>=W||y>=H) break;
@@ -7316,6 +8229,7 @@
     }
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(bgCanvas,0,0);
+    if(view.liveBg) CG.botsMaps.animate(ctx, view.map, now, view.seed);
     /* ombre portée du terrain, puis le terrain */
     ctx.globalAlpha=0.45; ctx.drawImage(shadowCanvas,5,6); ctx.globalAlpha=1;
     ctx.drawImage(terrainCanvas,0,0);
@@ -7340,6 +8254,7 @@
     drawTurnEvent(now);
     drawHill(now);
     drawFlag(now);
+    drawX3(now, dt);
     drawGoals(now);
     drawBolts(dt);
     smokeTanks(dt);
@@ -7357,6 +8272,7 @@
     /* infos à l'écran (hors caméra : pas zoomées) */
     drawCat(now);
     drawWind();
+    drawX3Top(now);
     drawGoalBar();
     if(view.mevent && MATCH_EVENTS[view.mevent] && view.phase!=='ended'){
       var me=MATCH_EVENTS[view.mevent];
@@ -7476,12 +8392,12 @@
         if(en.civil) return '🙈 civil (ne pas toucher)';
         if(en.vip) return '🎯 '+en.name+(en.hp ? ' '+en.hp+' PV' : '');
         if(en.num) nm='n° '+en.num+' '+nm;
-        if(en.ally) return '🤝 '+nm+' (allié)';
+        if(en.ally) return '🤝 '+(en.name ? en.name+' '+en.hp+' PV' : nm)+' (allié)';
         if(en.dummy) return '🎯 '+nm+(en.mover ? ' (mobile)' : '');
         return '🤖 '+nm+' · '+AI_LEVEL_NAMES[en.lv!==undefined ? en.lv : (chd.aiLevel||2)];
       });
       if(chd.waves) foes.push(chd.callAt ? '📣 des renforts' : '⚔️ '+(chd.waves.length+1)+' vagues');
-      if(chd.cond) html+='<div class="bots-intro-event bots-intro-cond"><span>'+chd.ico+'</span><div><b>CONDITION</b><small>'+escapeHtml(chd.cond)+'</small><small>♾️ Pas de limite de tours.</small></div></div>'+
+      if(chd.cond) html+='<div class="bots-intro-event bots-intro-cond"><span>'+chd.ico+'</span><div><b>CONDITION</b><small>'+escapeHtml(chd.cond)+'</small> <small>♾️ Pas de limite de tours.</small></div></div>'+
         '<p class="bots-intro-foes">🚜 Toi : '+escapeHtml(chd.morph ? 'un tank différent à chaque tour' : TANKS[chd.tank].name+' · '+(WEAPONS[chd.weapon]||WEAPONS.drill).name)+'</p>';
       html+='<p class="bots-intro-foes">'+foes.map(escapeHtml).join(' &nbsp;·&nbsp; ')+'</p>'+
         '<p class="bots-intro-stars">⭐ '+escapeHtml(chalStarHint(chd))+'</p>';
