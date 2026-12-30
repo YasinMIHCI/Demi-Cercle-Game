@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sang d’encre</title>
+<meta name="claude:search" content="Prototype jouable d’un jeu de magicien en vue de dessus, façon bande dessinée : on esquive les balles rouges, on lance trois sorts (Trait, Gomme, BOUM), on choisit un bonus entre les vagues, puis on affronte le boss Krak’encre, une pieuvre d’encre. Roguelite et bullet hell solo, au téléphone ou à la souris.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Oswald:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/mage.css">
+</head>
+<body>
+<!-- Prototype : page à part, pas encore reliée au site. Dessins : js/mage-art.js ; jeu : js/mage.js -->
+<main id="mage">
+  <canvas class="mg-cv" aria-label="Zone de jeu"></canvas>
+  <button type="button" class="mg-pausebtn" aria-label="Pause"><i></i><i></i></button>
+
+  <section class="mg-title">
+    <canvas class="mg-art" aria-hidden="true"></canvas>
+    <h1><span>Sang</span> <span>d’encre</span></h1>
+    <div class="mg-menu-box">
+      <button type="button" class="mg-btn mg-play">Jouer</button>
+      <button type="button" class="mg-btn mg-alt mg-boss">Direct au boss</button>
+      <p class="mg-how mg-pc"><b>Z Q S D</b> bouger, <b>souris</b> viser, <b>clic</b> Trait, <b>clic droit</b> Gomme, <b>E</b> BOUM, <b>Espace</b> esquive</p>
+      <p class="mg-how mg-tel">Pouce gauche : bouger. Pouce droit : tes sorts, la visée se fait toute seule.</p>
+    </div>
+  </section>
+
+  <section class="mg-boon" hidden>
+    <div class="mg-panel">
+      <h2>Choisis ton bonus</h2>
+      <p></p>
+      <div class="mg-cards"></div>
+    </div>
+  </section>
+
+  <section class="mg-pause" hidden>
+    <div class="mg-panel mg-small">
+      <h2>Pause</h2>
+      <button type="button" class="mg-btn mg-resume">Reprendre</button>
+      <div class="mg-row"><button type="button" class="mg-btn mg-alt mg-snd">Son</button><button type="button" class="mg-btn mg-alt mg-mus">Musique</button></div>
+      <div class="mg-row"><button type="button" class="mg-btn mg-alt mg-full">Plein écran</button><button type="button" class="mg-btn mg-alt mg-home">Quitter</button></div>
+      <p class="mg-fps"></p>
+    </div>
+  </section>
+
+  <section class="mg-end" hidden>
+    <div class="mg-panel mg-small">
+      <h2></h2>
+      <p></p>
+      <ul class="mg-stats"></ul>
+      <button type="button" class="mg-btn mg-play">Rejouer</button>
+      <div class="mg-row"><button type="button" class="mg-btn mg-alt mg-retryboss">Reprendre au boss</button><button type="button" class="mg-btn mg-alt mg-home">Accueil</button></div>
+      <p class="mg-endfps"></p>
+    </div>
+  </section>
+</main>
+<script src="js/audio.js"></script>
+<script src="js/mage-art.js"></script>
+<script src="js/mage.js"></script>
+<script src="js/mage-page.js"></script>
+</body>
+</html>

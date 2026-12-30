@@ -297,6 +297,19 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
 - L'hôte simule chaque tour et envoie le résultat à tous : tout le monde voit exactement
   la même chose. Sur téléphone, la caméra zoome sur ton tank pendant la visée.
 
+### 🖋️ Sang d'encre (prototype, pas encore relié au site)
+
+Jeu de magicien solo en temps réel, en vue de dessus, dans une page de BD : `mage.html` à la racine (page à part, `noindex`).
+Trois cases d'ennemis avec un bonus au choix après chacune, puis le boss Krak'encre (deux phases : à mi-vie, l'encre noie la
+page). Rouge = danger, bleu et jaune = le joueur. Trois sorts (**Trait**, **Gomme** qui efface les balles, **BOUM** qui tombe du
+ciel) et une esquive. Au doigt : pouce gauche pour bouger, visée automatique (ou en glissant depuis le bouton d'un sort).
+
+- `js/mage.js` : règles (`step`, testable sans écran), commandes, affichage, menus ; la netteté baisse toute seule si le
+  téléphone peine.
+- `js/mage-art.js` : tous les dessins, peints une fois au lancement. **Remplacer un dessin par une image** : ajouter
+  `IMAGES.nom='img/mage/fichier.png'` (liste des noms en tête du fichier) ; sans image, le dessin d'origine reste.
+- Musiques du site (`js/audio.js`) : `heist` pendant les cases, `riot` pour le boss.
+
 ## Comptes joueurs (facultatif)
 
 Icône **👤** en haut à droite du hub (pastille verte une fois connecté) : un pseudo de connexion et un mot de passe, aucun
