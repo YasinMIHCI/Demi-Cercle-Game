@@ -1,5 +1,6 @@
 /* BATTLE BOTS — effets de BD : onomatopées, lignes de concentration, étoile d'impact.
 
+   Aussi : le bruit de chaque onomatopée, fabriqué par le code (aucun fichier audio).
    Tout est dessiné ici, sans police ni image : chaque lettre est un polygone taillé à la serpe
    (contour noir, liseré clair, dégradé et trame de points). Un mot est peint une fois puis gardé
    en image. Quand les afficher : voir IMPACTS dans js/bots.js. */
@@ -135,5 +136,125 @@
     if(edge){ c.strokeStyle=edge; c.lineWidth=Math.max(1.5, r*0.06); c.lineJoin='miter'; c.stroke(); }
   }
 
-  CG.botsFx={word:word, drawWord:drawWord, wordHeight:wordHeight, drawLines:drawLines, star:star};
+  /* ---------- le bruit des onomatopées ----------
+     play(nom, contexte audio, sortie, instant). Deux briques : une note qui glisse et un souffle filtré,
+     avec une attaque douce (sinon ça claque). t : départ en s, d : durée, v : volume, a : attaque. */
+  var noise=null;
+  function kit(c, out, at){
+    if(!noise || noise.sampleRate!==c.sampleRate){
+      noise=c.createBuffer(1, c.sampleRate*2, c.sampleRate);
+      for(var d=noise.getChannelData(0), i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    }
+    function env(o){
+      var g=c.createGain(), t0=at+(o.t||0), a=o.a||0.003;
+      g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(o.v, t0+a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+Math.max(o.d, a+0.02)); g.connect(o.to||out);
+      return g;
+    }
+    function run(src, o, off){ var t0=at+(o.t||0); src.start(t0, off); src.stop(t0+o.d+0.04); }
+    return {
+      /* note : de f à f2 Hz */
+      tone:function(o){
+        var n=c.createOscillator(), t0=at+(o.t||0); n.type=o.w||'sine';
+        n.frequency.setValueAtTime(o.f,t0); if(o.f2) n.frequency.exponentialRampToValueAtTime(o.f2, t0+(o.g||o.d));
+        n.connect(env(o)); run(n, o);
+        return n;
+      },
+      /* souffle : filtre k (lowpass, bandpass, highpass) de f à f2 Hz, q : sélectivité */
+      hiss:function(o){
+        var n=c.createBufferSource(), t0=at+(o.t||0), fl=c.createBiquadFilter(); n.buffer=noise; n.loop=true;
+        fl.type=o.k||'lowpass'; fl.Q.value=o.q||0.7; fl.frequency.setValueAtTime(o.f,t0); if(o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t0+o.d);
+        n.connect(fl); fl.connect(env(o)); run(n, o, Math.random()*1.5);
+      },
+      ctx:c, out:out, at:at
+    };
+  }
+  var SOUNDS={
+    /* KABOOM, BRAOUM : claquement, basse qui descend, grondement qui traîne */
+    boom:function(K, t, v){
+      t=t||0; v=v||1;
+      K.hiss({t:t, d:0.09, v:0.5*v, f:5200, f2:900});
+      K.tone({t:t, d:1.1, v:0.6*v, f:135, f2:27, g:0.6});
+      K.tone({t:t, d:0.45, v:0.2*v, f:95, f2:34, w:'triangle'});
+      K.hiss({t:t, d:0.95, v:0.5*v, f:1900, f2:90});
+      if(v===1) [0.22,0.43,0.7].forEach(function(b,i){ K.hiss({t:t+b, d:0.75, v:0.34-i*0.08, f:420-i*90, f2:60, a:0.05}); });
+    },
+    /* CRACK : la roche se fend en éclats, puis le sol gronde */
+    crack:function(K){
+      K.hiss({d:0.08, v:0.55, k:'highpass', f:1100});
+      [0.03,0.055,0.1,0.13,0.2,0.27,0.38].forEach(function(t,i){ K.hiss({t:t, d:0.035+i*0.004, v:0.5-i*0.055, k:'bandpass', q:1.6, f:3300-i*330, a:0.001}); });
+      K.tone({d:0.09, v:0.22, f:620, f2:130, w:'square'});
+      K.tone({t:0.02, d:0.95, v:0.36, f:85, f2:28});
+      K.hiss({t:0.04, d:1, v:0.38, f:330, f2:60, a:0.03});
+    },
+    /* le trou noir aspire pendant une seconde… */
+    suck:function(K){
+      K.hiss({d:1.02, v:0.24, k:'bandpass', q:2.4, f:180, f2:2600, a:0.96});
+      K.tone({d:1.02, v:0.2, f:55, f2:240, a:0.96});
+      K.tone({d:1.02, v:0.05, f:110, f2:490, a:0.96, w:'sawtooth'});
+    },
+    /* … puis écrase tout : KRUNCH */
+    krunch:function(K){
+      K.tone({d:0.5, v:0.5, f:170, f2:32});
+      K.hiss({d:0.06, v:0.45, f:4200, f2:700});
+      for(var i=0;i<10;i++) K.hiss({t:0.02+i*0.034, d:0.045, v:0.85-i*0.065, k:'bandpass', q:3, f:600+((i*7)%5)*330, a:0.002});
+      K.tone({d:0.36, v:0.13, f:125, f2:42, w:'sawtooth'});
+      K.hiss({t:0.3, d:0.6, v:0.22, f:380, f2:70, a:0.04});
+    },
+    /* BAM, PAF : coup de poing */
+    punch:function(K){
+      K.hiss({d:0.07, v:0.6, f:4200, f2:350});
+      K.hiss({d:0.05, v:0.35, k:'bandpass', q:1, f:1500});
+      K.tone({d:0.2, v:0.55, f:240, f2:52, g:0.12});
+      K.tone({d:0.05, v:0.2, f:430, f2:120, w:'triangle'});
+    },
+    /* PLOUF : l'eau s'ouvre, retombe, puis les bulles */
+    splash:function(K){
+      K.tone({d:0.16, v:0.42, f:420, f2:75});
+      K.hiss({t:0.03, d:0.55, v:0.5, k:'bandpass', q:0.8, f:1300, f2:480, a:0.04});
+      K.hiss({t:0.16, d:0.5, v:0.16, k:'highpass', f:2600, a:0.08});
+      [0.42,0.54,0.63,0.77,0.86,1.02].forEach(function(t,i){ var f=[300,410,340,500,380,560][i]; K.tone({t:t, d:0.09, v:0.24-i*0.025, f:f, f2:f*2.1, a:0.012}); });
+    },
+    /* PSCHHH : vapeur et crépitement */
+    sizzle:function(K){
+      K.tone({d:0.13, v:0.35, f:300, f2:70});
+      K.hiss({t:0.02, d:1.25, v:0.17, k:'highpass', f:2600, f2:5200, a:0.05});
+      K.hiss({t:0.02, d:0.7, v:0.22, k:'bandpass', q:0.8, f:1500, f2:600, a:0.05});
+      for(var i=0;i<16;i++) K.hiss({t:0.12+i*0.062+Math.random()*0.03, d:0.03, v:0.26-i*0.012, k:'bandpass', q:3, f:3000+Math.random()*3600, a:0.001});
+    },
+    /* FIOUU : sifflet à coulisse qui tombe */
+    fall:function(K){
+      var n=K.tone({d:0.72, v:0.13, f:1500, f2:230, g:0.68, a:0.03}), l=K.ctx.createOscillator(), g=K.ctx.createGain();
+      l.frequency.value=8; g.gain.value=22; l.connect(g); g.connect(n.frequency); l.start(K.at); l.stop(K.at+0.76);
+      K.tone({d:0.72, v:0.025, f:3000, f2:460, g:0.68, a:0.03, w:'triangle'});
+      K.hiss({d:0.72, v:0.05, k:'bandpass', q:2, f:2400, f2:400, a:0.05});
+    },
+    /* K.O. : gong (partiels désaccordés, les aigus s'éteignent les premiers) */
+    gong:function(K, f, d, v){
+      f=f||155; d=d||1.5; v=v||1;
+      K.hiss({d:0.05, v:0.32*v, k:'bandpass', q:1, f:1900});
+      [[1,0.27,1],[1.013,0.16,0.95],[1.49,0.19,0.85],[2.02,0.18,0.75],[2.74,0.15,0.6],[3.63,0.11,0.45],[5.2,0.075,0.3]].forEach(function(q,i){
+        K.tone({d:d*q[2], v:q[1]*v, f:f*q[0]*1.015, f2:f*q[0], g:0.12, a:i<2 ? 0.008 : 0.003});
+      });
+    },
+    gongBig:function(K){ SOUNDS.gong(K, 116, 2.6, 1.1); K.tone({d:0.7, v:0.4, f:100, f2:30}); },
+    /* BA-DA-BOUM, puis le chat miaule : une voix (dents de scie) passée dans deux résonances « mi-a-ou » */
+    cat:function(K){
+      SOUNDS.boom(K, 0, 0.55); SOUNDS.boom(K, 0.19, 0.6); SOUNDS.boom(K, 0.42, 0.95);
+      var c=K.ctx, t=K.at+1.15, d=0.85, n=c.createOscillator(), g=c.createGain();
+      n.type='sawtooth'; [[0,430],[0.22,690],[0.45,640],[1,350]].forEach(function(q,i){ if(i) n.frequency.linearRampToValueAtTime(q[1], t+q[0]*d); else n.frequency.setValueAtTime(q[1], t); });
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.19,t+0.09); g.gain.setValueAtTime(0.19,t+d*0.5); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      [[[0,420],[0.4,950],[1,420]], [[0,2500],[0.4,1600],[1,850]]].forEach(function(F, i){
+        var b=c.createBiquadFilter(); b.type='bandpass'; b.Q.value=i ? 6 : 4;
+        F.forEach(function(q,j){ if(j) b.frequency.linearRampToValueAtTime(q[1], t+q[0]*d); else b.frequency.setValueAtTime(q[1], t); });
+        n.connect(b); b.connect(g);
+      });
+      g.connect(K.out); n.start(t); n.stop(t+d+0.05);
+    },
+    /* mon tir a touché : tout petit « tic » */
+    tick:function(K){ K.tone({d:0.045, v:0.12, f:1700, w:'triangle'}); K.tone({t:0.035, d:0.06, v:0.1, f:2500, w:'triangle'}); }
+  };
+  function play(name, c, out, at){ if(SOUNDS[name]) SOUNDS[name](kit(c, out, at)); }
+
+  CG.botsFx={word:word, drawWord:drawWord, wordHeight:wordHeight, drawLines:drawLines, star:star, play:play};
 })();

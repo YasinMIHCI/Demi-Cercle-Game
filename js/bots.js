@@ -636,7 +636,7 @@
       amount=Math.min(amount, t.hp);
       t.hp-=amount;
       if(t.carry && (amount>=CUP_DROP || t.hp<=0)) dropCup(t);
-      ev({type:'dmg', seat:t.seat, n:amount});
+      ev({type:'dmg', seat:t.seat, n:amount, by:owner});
       if(owner!==undefined && owner!==t.seat){ dmgDealt[owner]=(dmgDealt[owner]||0)+amount; }
       /* événement « Vampirisme » : l'attaquant récupère 25 % des dégâts */
       if(from && from.alive && (state.vamp || from.leech)){
@@ -4251,7 +4251,7 @@
         tc=document.createElement('canvas'); tc.width=W; tc.height=H; img=tc.getContext('2d').createImageData(W,H);
       }
       D=DEMOS[d.wk]; T={list:run(d.wk, d.type), i:-1, wait:0.55, clock:0};
-      dv={grid:grid(D), tanks:tanks(D, d.wk, d.type), projs:[], trails:{}, particles:[], texts:[], builds:[], mines:[], holes:[], map:'shibuya', mode:'chal', tex:img};
+      dv={grid:grid(D), tanks:tanks(D, d.wk, d.type), projs:[], trails:{}, particles:[], texts:[], builds:[], mines:[], holes:[], map:'shibuya', mode:'chal', tex:img, silent:true};
       tc.getContext('2d').clearRect(0,0,W,H); repaint(0,0,W,H);
     }
     /* avance de dt secondes : une pause, le tour, une pause, le tour suivant… et on recommence */
@@ -5325,6 +5325,11 @@
       case 'mine': bTone(1200,1200,0.05,'square',0.06); bTone(1600,1600,0.05,'square',0.06,0.07); break;
     }
   }
+  /* bruit d'une onomatopée (js/bots-fx.js), dans delay secondes */
+  function bFx(name, delay){
+    var A=bAudio(), t=performance.now(); if(!A || (sndLast['fx'+name] && t-sndLast['fx'+name]<60)) return; sndLast['fx'+name]=t;
+    CG.botsFx.play(name, A.ctx, A.sfx, A.ctx.currentTime+(delay||0)+0.005);
+  }
   function bBoom(r){
     var t=performance.now(); if(sndLast.boom && t-sndLast.boom<60) return; sndLast.boom=t;
     var big=Math.min(1, r/80);
@@ -5340,9 +5345,10 @@
       carve(view.grid, e.x, e.y, e.r, e.wr);
       markDirty(e.x-e.r-20, e.y-e.r-20, e.x+e.r+20, e.y+e.r+24);
       if(!quiet){
-        addExplosion(e.x, e.y, e.r); bBoom(e.r); if(e.cat) addShake(22, 1400); else if(e.r>=40) addShake(Math.min(10, e.r/8), 380);
+        addExplosion(e.x, e.y, e.r); if(e.cat) addShake(22, 1400); else if(e.r>=40) addShake(Math.min(10, e.r/8), 380);
         view.lastBoom={x:e.x, y:e.y, at:performance.now()};
-        if(e.cat) impact('cat', e.x, H*0.5); else if(e.k==='mega' || e.k==='hole') impact(e.k, e.x, e.y);
+        /* le bruit de l'onomatopée remplace celui de l'explosion */
+        if(!(e.cat ? impact('cat', e.x, H*0.5) : (e.k==='mega' || e.k==='hole') && impact(e.k, e.x, e.y))) bBoom(e.r);
       }
     } else if(e.type==='unwall'){
       e.cells.forEach(function(i){
@@ -5364,6 +5370,7 @@
       if(t){
         t.hp=Math.max(0,t.hp-e.n); if(t.heart && e.n===t.heart) addText(t.x, t.y-34, '💔', '#ff2a2a', 30); else if(!tankFx(t.seat).sunk) dmgText(t, e.n);      /* à l'eau : « PLOUF ! » suffit */
         if(!quiet) hurtFx(t, e.n);
+        var me=myTank(); if(!quiet && me && t && e.by===botsMySeat && t.team!==me.team && !(performance.now()-sndLast.fxtick<180)) bFx('tick', 0.09);      /* mon tir a touché, juste après l'explosion */
         if(!quiet && e.seat===botsMySeat){ CG.buzz && CG.buzz(e.n>=30 ? [90,40,90] : [50]); addShake(Math.min(8, 2+e.n/8), 260); }
       }
       renderRoster();
@@ -5377,10 +5384,11 @@
       if(t){
         t.alive=false; tankFx(t.seat).sunk=false; addExplosion(t.x, t.y, 34);
         /* dernier adversaire : ralenti plus long et zoom sur lui */
-        var last=lastStanding();
-        if(quiet || !impact('ko', t.x, t.y-10, last)) addText(t.x, t.y-76, 'K.O. !', '#FFE600', 36);
+        var last=lastStanding(), said=!quiet && impact('ko', t.x, t.y-10, last);
+        if(!said) addText(t.x, t.y-76, 'K.O. !', '#FFE600', 36);
         if(!quiet){
-          bSnd('ko'); addShake(10, 600);
+          if(!said && !view.cat && !(performance.now()-sndLast.fxgong<400)) bSnd('ko');      /* le chat ou un gong joue déjà */
+          addShake(10, 600);
           if(last) addPunch(t.x, t.y, 0.45, 1500, 1000);
           view.slowFx=performance.now()+(last && !calm.matches ? 1400 : 900);
           var rp=view.replay||view.rewatch; if(rp) rp.slowUntil=view.slowFx;
@@ -5406,7 +5414,7 @@
       if(!quiet && FIRE_SND[e.k]){ bSnd(FIRE_SND[e.k]); fireFx(e); }
     } else if(e.type==='drown'){
       t=findViewTank(e.seat);
-      if(t && !quiet){ addSparks(t.x, view.waterY, CG.botsMaps.theme(view.map).wave, 18); impact('splash', t.x, view.waterY); tankFx(t.seat).sunk=true; }
+      if(t && !quiet){ addSparks(t.x, view.waterY, CG.botsMaps.theme(view.map).wave, 18); if(!impact('splash', t.x, view.waterY)) bSnd('splash'); tankFx(t.seat).sunk=true; }
     } else if(e.type==='zap'){
       if(!quiet){ (view.bolts=view.bolts||[]).push({pts:e.pts, life:0.55}); bSnd('zap'); }
     } else if(e.type==='tele'){
@@ -5420,7 +5428,7 @@
     } else if(e.type==='minegone'){
       view.mines=(view.mines||[]).filter(function(mn){ return mn.id!==e.id; });
     } else if(e.type==='hole'){
-      if(!quiet){ (view.holes=view.holes||[]).push({x:e.x, y:e.y, life:e.n/TPS, max:e.n/TPS}); bSnd('hole'); }
+      if(!quiet){ (view.holes=view.holes||[]).push({x:e.x, y:e.y, life:e.n/TPS, max:e.n/TPS}); bFx('suck'); }
     } else if(e.type==='dome'){
       (view.domes=view.domes||[]).push({x:e.x, y:e.y, r:e.r, hit:0});
       if(!quiet) bSnd('shield');
@@ -5456,7 +5464,7 @@
     } else if(e.type==='shock'){
       if(!quiet){ view.particles.push({x:e.x, y:e.y, life:0.45, max:0.45, ring:true, r:80, quake:true}); addShake(6, 300); bSnd('quake'); }
     } else if(e.type==='quake'){
-      if(!quiet){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:260, quake:true}); addShake(12, 700); bSnd('quake'); impact('quake', e.x, e.y); CG.buzz && CG.buzz([60,40,60,40,60]); }
+      if(!quiet){ view.particles.push({x:e.x, y:e.y, life:0.7, max:0.7, ring:true, r:260, quake:true}); addShake(12, 700); if(!impact('quake', e.x, e.y)) bSnd('quake'); CG.buzz && CG.buzz([60,40,60,40,60]); }
     } else if(e.type==='freeze'){
       t=findViewTank(e.seat);
       if(t){ t.frozen=true; if(!quiet){ addText(t.x, t.y-40, '❄️ GELÉ', '#9ae6ff'); addSparks(t.x, t.y-6, '#dff8ff', 12); bSnd('freeze'); } }
@@ -5559,24 +5567,25 @@
   /* ----- les gros coups : onomatopée, arrêt sur image, lignes de concentration, zoom -----
      Seulement pour ce qui compte vraiment, et un seul mot à la fois : un mot plus important (rank)
      remplace celui en cours, les autres sont ignorés. w : largeur du mot, stop : arrêt sur image
-     (ms), zoom : coup de zoom, flash : éclair blanc et lignes. Dessin : js/bots-fx.js. */
+     (ms), zoom : coup de zoom, flash : éclair blanc et lignes, snd : bruit. Dessin et bruits : js/bots-fx.js. */
   var IMPACTS={
-    hit:   {txt:['BAM!','PAF!'],         pal:'fire',  w:200, rank:1, stop:80,  zoom:0.07, flash:0.3},     /* 40 dégâts ou plus d'un seul coup */
-    mega:  {txt:['KABOOM!','BRAOUM!'],   pal:'boom',  w:350, rank:2, stop:110, zoom:0.12, flash:0.55},
-    hole:  {txt:['KRUNCH!'],             pal:'hole',  w:300, rank:2, stop:90,  zoom:0.08, flash:0.3},
-    quake: {txt:['CRACK!'],              pal:'fire',  w:290, rank:2, stop:70,  zoom:0.05, flash:0.3},
-    splash:{txt:['PLOUF!'],              pal:'water', w:230, rank:2.5, stop:0,   zoom:0,    flash:0},       /* tombé à l'eau */
-    ko:    {txt:['K.O.!'],               pal:'ko',    w:220, rank:3, stop:120, zoom:0.08, flash:0.35},
-    cat:   {txt:['BADABOUM!'],           pal:'boom',  w:560, rank:4, stop:140, zoom:0.08, flash:0.55}
+    hit:   {snd:'punch', txt:['BAM!','PAF!'],         pal:'fire',  w:200, rank:1, stop:80,  zoom:0.07, flash:0.3},     /* 40 dégâts ou plus d'un seul coup */
+    mega:  {snd:'boom', txt:['KABOOM!','BRAOUM!'],   pal:'boom',  w:350, rank:2, stop:110, zoom:0.12, flash:0.55},
+    hole:  {snd:'krunch', txt:['KRUNCH!'],             pal:'hole',  w:300, rank:2, stop:90,  zoom:0.08, flash:0.3},
+    quake: {snd:'crack', txt:['CRACK!'],              pal:'fire',  w:290, rank:2, stop:70,  zoom:0.05, flash:0.3},
+    splash:{snd:'splash', txt:['PLOUF!'],              pal:'water', w:230, rank:2.5, stop:0,   zoom:0,    flash:0},       /* tombé à l'eau */
+    ko:    {snd:'gong', txt:['K.O.!'],               pal:'ko',    w:220, rank:3, stop:120, zoom:0.08, flash:0.35},
+    cat:   {snd:'cat', txt:['BADABOUM!'],           pal:'boom',  w:560, rank:4, stop:140, zoom:0.08, flash:0.55}
   };
   /* le bruit de la chute dépend de ce qu'il y a au fond de la carte */
-  var SPLASH={volcano:['PSCHHH!','burn'], factory:['PSCHHH!','burn'], sky:['FIOUU!','wind'], airship:['FIOUU!','wind']};
+  var SPLASH={volcano:['PSCHHH!','burn','sizzle'], factory:['PSCHHH!','burn','sizzle'], sky:['FIOUU!','wind','fall'], airship:['FIOUU!','wind','fall']};
   function impact(kind, x, y, big){
     var d=IMPACTS[kind], now=performance.now(), B=view.bams=view.bams||[], cur=B[B.length-1], busy=cur && now<cur.end-200;
     if(busy && d.rank<=cur.rank) return false;
     var alt=kind==='splash' && SPLASH[view.map], t0=busy ? Math.max(now, cur.t0+420) : now;
     if(busy) cur.end=Math.min(cur.end, t0+90);
     B.push({txt:alt ? alt[0] : d.txt[Math.round(x+y)%d.txt.length], pal:alt ? alt[1] : d.pal, size:d.w*(big ? 1.5 : 1), wx:x, wy:y, rank:d.rank, t0:t0, end:t0+(big ? 1500 : 1000)});
+    if(!view.silent) bFx(alt ? alt[2] : kind==='ko' && big ? 'gongBig' : d.snd, (t0-now)/1000);
     hitStop(d.stop);
     if(d.zoom) addPunch(x, y, d.zoom, 420, 90);
     if(d.flash && !calm.matches && !(view.flash && now-view.flash.t0<450)) view.flash={x:x, y:y, a:d.flash, t0:now};      /* jamais deux éclairs coup sur coup */

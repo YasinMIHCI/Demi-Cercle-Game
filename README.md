@@ -208,6 +208,7 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
 - **Onomatopées de BD** sur les gros coups seulement, une à la fois : KABOOM ! / BRAOUM ! (méga-bombe), CRACK !
   (séisme), KRUNCH ! (trou noir), BAM ! / PAF ! (40 dégâts ou plus d'un coup), PLOUF ! (tombé à l'eau ; PSCHHH ! dans
   la lave ou l'acide, FIOUU ! dans le vide), K.O. ! et BADABOUM ! (le chat). Réglages : `IMPACTS` dans `js/bots.js`.
+  Chacune a son bruit, fabriqué par le code (`SOUNDS` dans `js/bots-fx.js`) ; un petit « tic » signale que ton tir a touché.
   Avec elles : arrêt sur image, lignes de concentration, coup de zoom, éclats de la couleur du terrain, recul et
   tassement des tanks, dégâts qui s'additionnent, fumée et bord rouge à bas PV, ralenti et zoom sur le dernier K.O.
   Si l'appareil demande moins d'animations : ni éclair, ni zoom, ni arrêt sur image.
@@ -339,7 +340,7 @@ js/crousprison-photos.js  Crous ou Prison ? : liste des photos et crédits
 js/crousprison.js Crous ou Prison ?
 img/cop/          Crous ou Prison ? : les photos
 js/bots-maps.js   Battle Bots : génération des cartes, décors, rendu lissé du terrain
-js/bots-fx.js     Battle Bots : onomatopées de BD, lignes de concentration, étoiles d'impact
+js/bots-fx.js     Battle Bots : onomatopées de BD et leurs bruits, lignes de concentration, étoiles d'impact
 js/bots.js        Battle Bots : physique, simulation, réseau, visée, rendu
 js/pwa.js         app installable : service worker, bouton « Installer l'app »
 sw.js             service worker (cache hors ligne)
