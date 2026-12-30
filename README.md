@@ -212,6 +212,16 @@ vagues de bots. L'hôte peut ajouter 1 à 3 bots en 1 vs 1, chacun pour soi, roi
   Avec elles : arrêt sur image, lignes de concentration, coup de zoom, éclats de la couleur du terrain, recul et
   tassement des tanks, dégâts qui s'additionnent, fumée et bord rouge à bas PV, ralenti et zoom sur le dernier K.O.
   Si l'appareil demande moins d'animations : ni éclair, ni zoom, ni arrêt sur image.
+- **Écran VS** avant le combat : les tanks de part et d'autre d'un éclair, avec leur nom et une phrase d'accroche
+  (en bandes penchées à trois joueurs ou plus). La carte, l'événement et les règles repliées sont dessous.
+- **Tampons** pour se chambrer (bouton 😤 ou touche T) : vingt textes (« RATÉ ! », « SKILL ISSUE »…) au-dessus de son tank, un
+  toutes les 2,5 s au plus, vérifiés par l'hôte ; les bots répondent parfois. Dans le brouillard, ils s'affichent en haut
+  sans trahir la position. On peut cacher ceux des autres. Liste : `STAMPS` dans `js/bots.js`.
+- **Ton K.O.** : huit styles (mot, couleur, bruit, explosion) à débloquer du niveau 1 au niveau 13, que tout le monde voit quand
+  on détruit un tank : jouet, guichet, décollage, fantôme, arcade, fiesta et, tout en haut, le prout. Table : `KOS` dans `js/bots.js`.
+- **Page de BD** à la fin du combat (`js/bots-comic.js`) : l'hôte retient le plus gros coup, le moment le plus bête et le dernier
+  K.O. (`sagaTurn` : terrain, place des tanks, course de l'obus), et chacun les redessine en cases de manga. Chaque joueur y
+  reçoit un titre (« Le Démolisseur », « Tombé tout seul »…). On peut l'enregistrer ou l'envoyer.
 - À chaque tour, tout le monde choisit **une action** en secret et vise **comme un
   lance-pierre** ; à la fin du chrono, toutes les actions partent en même temps.
 - **15 cartes** (ou aléatoire) : Shibuya, La Prison (paliers-escaliers sous les trappes et
@@ -341,6 +351,7 @@ js/crousprison.js Crous ou Prison ?
 img/cop/          Crous ou Prison ? : les photos
 js/bots-maps.js   Battle Bots : génération des cartes, décors, rendu lissé du terrain
 js/bots-fx.js     Battle Bots : onomatopées de BD et leurs bruits, lignes de concentration, étoiles d'impact
+js/bots-comic.js  Battle Bots : écran VS et page de BD de la fin du combat
 js/bots.js        Battle Bots : physique, simulation, réseau, visée, rendu
 js/pwa.js         app installable : service worker, bouton « Installer l'app »
 sw.js             service worker (cache hors ligne)

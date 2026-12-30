@@ -14,7 +14,9 @@
     B:[10, [0,0, 7,0, 9.4,2, 9.4,5, 8,6.7, 10,8.6, 10,12, 7.6,14, 0,14], [3.8,3, 5.7,3, 5.7,5.4, 3.8,5.4], [3.8,8.4, 6.1,8.4, 6.1,11, 3.8,11]],
     C:[10, [2.6,0, 7.6,0, 10,2.6, 10,5.6, 6.2,5.6, 6.2,4.2, 5.4,3.6, 4.6,3.6, 4,4.4, 4,9.6, 4.6,10.4, 5.4,10.4, 6.2,9.8, 6.2,8.2, 10,8.2, 10,11.4, 7.6,14, 2.6,14, 0,11.2, 0,2.8]],
     D:[10, [0,0, 7,0, 10,3, 10,11, 7,14, 0,14], [4,3.6, 5.5,3.6, 6.2,4.6, 6.2,9.4, 5.5,10.4, 4,10.4]],
+    E:[9, [0,0, 9,0, 9,3.6, 4,3.6, 4,5.4, 8,5.4, 8,8.6, 4,8.6, 4,10.4, 9,10.4, 9,14, 0,14]],
     F:[9, [0,0, 9,0, 9,3.6, 4,3.6, 4,5.6, 8,5.6, 8,9, 4,9, 4,14, 0,14]],
+    G:[10.4, [2.6,0, 7.6,0, 10.2,2.6, 10.2,5, 6.4,5, 6.4,4.2, 5.6,3.6, 4.6,3.6, 4,4.4, 4,9.6, 4.6,10.4, 6.6,10.4, 6.6,9.4, 5.4,9.4, 5.4,6.4, 10.4,6.4, 10.4,14, 2.6,14, 0,11.2, 0,2.8]],
     H:[10.2, [0,0, 4,0, 4,5, 6.2,5, 6.2,0, 10.2,0, 10.2,14, 6.2,14, 6.2,8.8, 4,8.8, 4,14, 0,14]],
     I:[4, [0,0, 4,0, 4,14, 0,14]],
     K:[10.6, [0,0, 4,0, 4,4.6, 6.4,0, 10.6,0, 7.5,6.4, 10.9,14, 6.5,14, 4.6,9.2, 4,10.2, 4,14, 0,14]],
@@ -25,7 +27,11 @@
     P:[10, [0,0, 7.2,0, 10,2.6, 10,7, 7.4,9.6, 4,9.6, 4,14, 0,14], [4,3.2, 6.1,3.2, 6.1,6.4, 4,6.4]],
     R:[10.2, [0,0, 7,0, 9.8,2.4, 9.8,6.2, 7.9,8.2, 10.4,14, 6.2,14, 4.4,9.2, 4,9.2, 4,14, 0,14], [4,3.2, 6,3.2, 6,6.2, 4,6.2]],
     S:[10, [2.4,0, 9.4,0, 9.4,3.6, 4.6,3.6, 4,4.3, 4.6,5.2, 7.6,5.2, 10,7.6, 10,11.6, 7.6,14, 0.4,14, 0.4,10.4, 5.4,10.4, 6,9.6, 5.4,8.8, 2.4,8.8, 0,6.4, 0,2.4]],
+    T:[9.6, [0,0, 9.6,0, 9.6,3.8, 6.8,3.8, 6.8,14, 2.8,14, 2.8,3.8, 0,3.8]],
     U:[10.3, [0,0, 4,0, 4,9.4, 4.8,10.4, 5.6,10.4, 6.3,9.4, 6.3,0, 10.3,0, 10.3,11, 7.7,14, 2.6,14, 0,11]],
+    V:[10.6, [0,0, 4.2,0, 5.3,7.4, 6.4,0, 10.6,0, 7.4,14, 3.2,14]],
+    'É':[9, [0,0, 9,0, 9,3.6, 4,3.6, 4,5.4, 8,5.4, 8,8.6, 4,8.6, 4,10.4, 9,10.4, 9,14, 0,14], [4.2,-5, 8,-5, 5.6,-1.6, 3.2,-1.6]],
+    ' ':[3.6],
     '!':[5, [0,0, 5,0, 4,9, 1.2,9], [0.9,10.4, 4.3,10.4, 4.3,14, 0.9,14]],
     '.':[3.4, [0,10.4, 3.4,10.4, 3.4,14, 0,14]]
   };
@@ -37,7 +43,14 @@
     hole:['#C77BFF','#8A35E8','#3A0C80','#EBD0FF'],
     water:['#7FE0FF','#2FA8F0','#0B4FA8','#E4F8FF'],
     burn:['#FFD23A','#FF7A00','#A81800','#FFF0B0'],
-    wind:['#FFFFFF','#CFE4FF','#6F93C8','#FFFFFF']
+    wind:['#FFFFFF','#CFE4FF','#6F93C8','#FFFFFF'],
+    toy:['#FFF04A','#FFB800','#FF5FA2','#FFFBD0'],
+    mint:['#8CFFE0','#19C9A3','#06695A','#E2FFF7'],
+    road:['#FFD3E6','#FF6EB0','#A81460','#FFF0F7'],
+    grave:['#E9E4F5','#A99BC9','#4B3C6E','#FFFFFF'],
+    arcade:['#B6FF3C','#2FD62A','#04662A','#F2FFD8'],
+    fiesta:['#FFE600','#FF3D7F','#7A2BE0','#FFF7B0'],
+    gas:['#E4F06A','#9CB81E','#4E5A08','#F8FFC4']
   };
   function seeded(s){ s=s>>>0||1; return function(){ s^=s<<13; s>>>=0; s^=s>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
 
@@ -63,7 +76,7 @@
         l.polys.push(pts);
       }
       L.push(l);
-      box=[Math.min(box[0],l.x-w/2-7), Math.min(box[1],l.y-13), Math.max(box[2],l.x+w/2+7), Math.max(box[3],l.y+15)];
+      box=[Math.min(box[0],l.x-w/2-7), Math.min(box[1],l.y-(txt.charAt(i)==='É' ? 18.5 : 13)), Math.max(box[2],l.x+w/2+7), Math.max(box[3],l.y+15)];
     }
     var cv=document.createElement('canvas'); cv.width=Math.ceil((box[2]-box[0])*U); cv.height=Math.ceil((box[3]-box[1])*U);
     var c=cv.getContext('2d');
@@ -82,7 +95,7 @@
       c.strokeStyle=P[3]; c.lineWidth=0.9; c.stroke();
       c.clip('evenodd');
       var gr=c.createLinearGradient(0,-7,0,7); gr.addColorStop(0,P[0]); gr.addColorStop(0.75,P[1]);
-      c.fillStyle=gr; c.fillRect(-9,-9,18,18);
+      c.fillStyle=gr; c.fillRect(-9,-13,18,22);
       /* trame : des points de plus en plus gros vers le bas */
       c.fillStyle=P[2]; c.beginPath();
       for(var row=0, dy=-2.4; dy<8.4; row++, dy+=1.28){
@@ -157,7 +170,8 @@
       tone:function(o){
         var n=c.createOscillator(), t0=at+(o.t||0); n.type=o.w||'sine';
         n.frequency.setValueAtTime(o.f,t0); if(o.f2) n.frequency.exponentialRampToValueAtTime(o.f2, t0+(o.g||o.d));
-        n.connect(env(o)); run(n, o);
+        var to=env(o); if(o.lp){ var fl=c.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=o.lp; fl.connect(to); to=fl; }      /* lp : adoucit (cuivres, klaxon) */
+        n.connect(to); run(n, o);
         return n;
       },
       /* souffle : filtre k (lowpass, bandpass, highpass) de f à f2 Hz, q : sélectivité */
@@ -251,10 +265,89 @@
       });
       g.connect(K.out); n.start(t); n.stop(t+d+0.05);
     },
+    /* ----- les K.O. à débloquer (KOS dans js/bots.js) ----- */
+    /* couic : le jouet qu'on écrase, deux fois */
+    couic:function(K){
+      [[0,0.34],[0.24,0.2]].forEach(function(q){
+        K.tone({t:q[0], d:0.1, v:q[1]*0.55, f:820, f2:1950, w:'triangle', a:0.01}); K.tone({t:q[0]+0.09, d:0.15, v:q[1]*0.6, f:1950, f2:760, w:'triangle', a:0.008});
+        K.tone({t:q[0]+0.09, d:0.12, v:q[1]*0.2, f:3900, f2:1500}); K.hiss({t:q[0], d:0.22, v:q[1]*0.25, k:'bandpass', q:2, f:2600, a:0.02});
+      });
+    },
+    /* suivant : la sonnette du guichet */
+    ding:function(K){
+      [0,0.17].forEach(function(t){ [[1870,0.085,1.3],[3790,0.042,0.8],[5230,0.02,0.4],[7600,0.012,0.2]].forEach(function(q){ K.tone({t:t, d:q[2], v:q[1], f:q[0], a:0.002}); }); K.hiss({t:t, d:0.02, v:0.12, k:'highpass', f:3000}); });
+    },
+    /* ciao : pouêt-pouêt */
+    honk:function(K){
+      [[0,0.13],[0.2,0.42]].forEach(function(q){ [[349,0.16],[440,0.14],[698,0.05]].forEach(function(h){ K.tone({t:q[0], d:q[1], v:h[1], f:h[0], f2:h[0]*0.985, w:'sawtooth', a:0.012, lp:1500}); K.tone({t:q[0], d:q[1]*0.8, v:h[1]*0.7, f:h[0]*1.004, w:'square', a:0.012, lp:1100}); }); });
+    },
+    /* R.I.P. : la cloche de l'église */
+    toll:function(K){
+      K.hiss({d:0.04, v:0.2, k:'bandpass', q:1, f:1400});
+      [[0.5,0.2,2.6],[1,0.26,2.2],[1.19,0.18,1.7],[1.5,0.1,1.2],[2,0.17,1.3],[2.74,0.08,0.7],[4.1,0.05,0.4]].forEach(function(q){ K.tone({d:q[2], v:q[1], f:262*q[0], a:0.004}); });
+      K.hiss({t:0.1, d:1.8, v:0.045, k:'bandpass', q:3, f:500, f2:900, a:0.7});
+    },
+    /* GAME OVER : la borne d'arcade */
+    arcade:function(K){
+      [523,494,440,392].forEach(function(f,i){ K.tone({t:i*0.115, d:0.11, v:0.13, f:f, w:'square'}); K.tone({t:i*0.115, d:0.11, v:0.07, f:f/2, w:'square'}); });
+      K.tone({t:0.47, d:0.55, v:0.15, f:330, f2:98, w:'square'}); K.tone({t:0.47, d:0.55, v:0.1, f:165, f2:49, w:'square'});
+    },
+    /* OLÉ : la fanfare et la foule */
+    ole:function(K){
+      [[392,0,0.1],[523,0.1,0.1],[659,0.2,0.1],[784,0.32,0.7],[659,0.32,0.65],[523,0.32,0.65]].forEach(function(q,i){ var v=i<3 ? 0.15 : 0.105; K.tone({t:q[1], d:q[2]+0.05, v:v, f:q[0]*0.98, f2:q[0], g:0.03, w:'sawtooth', a:0.015, lp:2400}); K.tone({t:q[1], d:q[2]+0.05, v:v*0.5, f:q[0]*1.005, w:'square', a:0.015, lp:1700}); });
+      K.hiss({t:0.3, d:1.1, v:0.09, k:'bandpass', q:0.8, f:900, f2:1300, a:0.2});
+    },
+    /* PROUT : voir prout() plus bas */
+    prout:function(K, big){
+      var n=K.ctx.createBufferSource(), g=K.ctx.createGain(); n.buffer=prout(K.ctx, big ? 1.7 : 1.05);
+      g.gain.value=0.75; n.connect(g); g.connect(K.out); n.start(K.at);
+      K.hiss({d:big ? 1.5 : 0.9, v:0.05, k:'bandpass', q:0.8, f:900, f2:400, a:0.05});
+    },
+    /* sous un dernier K.O. : un coup sourd */
+    sub:function(K){ K.tone({d:0.7, v:0.36, f:100, f2:30}); },
+    /* ----- le reste ----- */
+    /* tampon encreur : poc */
+    stamp:function(K){ K.tone({d:0.1, v:0.34, f:190, f2:62}); K.hiss({d:0.05, v:0.3, f:1500, f2:300}); K.hiss({t:0.05, d:0.05, v:0.07, k:'highpass', f:2500}); },
+    /* écran VS : l'éclair tombe entre les deux tanks */
+    clash:function(K){
+      SOUNDS.boom(K, 0, 0.55);
+      [0,0.03,0.07,0.13].forEach(function(t,i){ K.hiss({t:t, d:0.07, v:0.3-i*0.06, k:'highpass', f:1800+i*700, a:0.001}); });
+      [[920,0.09],[1370,0.07],[2130,0.05]].forEach(function(q){ K.tone({d:0.7, v:q[1], f:q[0], a:0.002}); });
+    },
+    /* une case de la page de BD se pose */
+    page:function(K){ K.hiss({d:0.06, v:0.3, k:'bandpass', q:0.8, f:2600, f2:900}); K.tone({d:0.07, v:0.22, f:230, f2:95}); },
     /* mon tir a touché : tout petit « tic » */
     tick:function(K){ K.tone({d:0.045, v:0.12, f:1700, w:'triangle'}); K.tone({t:0.035, d:0.06, v:0.1, f:2500, w:'triangle'}); }
   };
-  function play(name, c, out, at){ if(SOUNDS[name]) SOUNDS[name](kit(c, out, at)); }
+  /* Le prout, calculé une fois : des claquements irréguliers (de 120 à 70 par seconde, avec un petit
+     couinement à la fin) qui font résonner trois « tuyaux », et deux ratés au milieu. */
+  var prouts={};
+  function prout(c, dur){
+    var id=dur+'|'+c.sampleRate; if(prouts[id]) return prouts[id];
+    var sr=c.sampleRate, n=Math.floor(dur*sr), b=c.createBuffer(1, n, sr), d=b.getChannelData(0), R=seeded(77), i, top=0;
+    var T=[[260,120,0.55],[640,150,1],[1150,220,0.95],[2100,420,0.6]].map(function(q){ var r=Math.exp(-Math.PI*q[1]/sr); return {a:2*r*Math.cos(2*Math.PI*q[0]/sr), b:-r*r, g:q[2]*(1-r), y:0, z:0}; });
+    var ph=1, step=0, amp=0, puff=0;
+    for(i=0;i<n;i++){
+      var t=i/sr, k=t/dur, x=0;
+      if(ph>=1){
+        ph-=1;
+        var f=122-54*k+13*Math.sin(t*31)+(k>0.84 ? (k-0.84)*700 : 0);
+        step=f*(1+(R()-0.5)*0.22)/sr; amp=0.5+R()*0.5; puff=1;
+      }
+      ph+=step;
+      /* un claquement : l'air sort d'un coup, puis se referme */
+      if(ph<0.16) x=amp*Math.sin(ph/0.16*Math.PI)*(1+0.7*(R()-0.5));
+      puff*=0.9993; x+=(R()-0.5)*0.16*puff;
+      var e=Math.min(1, t/0.012)*Math.min(1, (dur-t)/0.09);
+      [0.38,0.6].forEach(function(h,j){ var u=(k-h)/(0.016+j*0.008); e*=1-0.85*Math.exp(-u*u); });
+      x*=e;
+      var o=0; T.forEach(function(q){ var y=x*q.g*14+q.a*q.y+q.b*q.z; q.z=q.y; q.y=y; o+=y; });
+      d[i]=o; if(Math.abs(o)>top) top=Math.abs(o);
+    }
+    for(i=0;i<n;i++) d[i]=Math.tanh(d[i]/top*1.8)*0.9;
+    return prouts[id]=b;
+  }
+  function play(name, c, out, at, big){ if(SOUNDS[name]) SOUNDS[name](kit(c, out, at), big===true ? true : undefined); }
 
-  CG.botsFx={word:word, drawWord:drawWord, wordHeight:wordHeight, drawLines:drawLines, star:star, play:play};
+  CG.botsFx={word:word, drawWord:drawWord, wordHeight:wordHeight, drawLines:drawLines, star:star, play:play, seeded:seeded};
 })();

@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v= : à augmenter à chaque mise à jour, pour que le navigateur ne mélange
      jamais d'anciens fichiers en cache avec les nouveaux. -->
-<link rel="stylesheet" href="css/style.css?v=86">
+<link rel="stylesheet" href="css/style.css?v=87">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
   <button id="introSkip" type="button" tabindex="-1"><span>PASSER ▶</span></button>
   <div id="introSoundHint">🔊 Touche l'écran pour le son</div>
 </div>
-<script src="js/audio.js?v=86"></script>
-<script src="js/intro.js?v=86"></script>
+<script src="js/audio.js?v=87"></script>
+<script src="js/intro.js?v=87"></script>
 
 <!-- ================= HUB ================= -->
 <div id="view-hub" class="view active">
@@ -2364,6 +2364,14 @@
         </div>
         <div class="bots-tiles bots-weapon-grid" id="botsWeaponGrid" role="group" aria-label="Armes spéciales"></div>
 
+        <h3 class="rules-subhead">TON K.O.</h3>
+        <p class="theme-count">Ce que tout le monde voit et entend quand tu détruis un tank. Appuie sur une tuile pour l'écouter.</p>
+        <div class="bots-sheet wide">
+          <div class="bots-sheet-stage"><canvas id="botsKoStage" aria-hidden="true"></canvas><span class="bots-sheet-tag" id="botsKoTag"><span>Ton K.O.</span></span></div>
+          <div class="bots-sheet-infos" id="botsKoInfos"></div>
+        </div>
+        <div class="bots-tiles bots-ko-grid" id="botsKoGrid" role="group" aria-label="Styles de K.O."></div>
+
         <div id="botsTeamPicker" style="display:none;">
           <h3 class="rules-subhead">CHOISIS TON ÉQUIPE</h3>
           <div class="format-toggle">
@@ -2408,11 +2416,13 @@
     <section class="bots-screen" id="bots-screen-battle">
       <div class="bots-hud">
         <div class="bots-timer"><div class="bots-timer-fill" id="botsTimerFill"></div><span id="botsTimerText"></span></div>
-        <button class="btn ghost small bots-zoom-btn" id="botsZoomBtn"><span>🔍 Zoom sur mon tank</span></button>
-        <button class="btn ghost small bots-zoom-btn" id="botsFullBtn" hidden><span>⛶ Plein écran</span></button>
+        <button class="btn ghost small bots-zoom-btn" id="botsZoomBtn"><span>🔍 Zoom<i> sur mon tank</i></span></button>
+        <button class="btn ghost small bots-zoom-btn" id="botsFullBtn" aria-label="Plein écran" hidden><span>⛶<i> Plein écran</i></span></button>
         <button class="btn ghost small bots-zoom-btn" id="botsRewatchBtn" hidden><span>⏪ Revoir le tour</span></button>
+        <button class="btn ghost small bots-zoom-btn bots-taunt-btn" id="botsTauntBtn" aria-label="Chambrer : envoyer un tampon" aria-expanded="false" aria-controls="botsTaunts" hidden><span>😤<i> Chambrer</i></span></button>
         <button class="btn ghost small bots-zoom-btn bots-keys-btn" id="botsKeysBtn2" title="Raccourcis clavier"><span>⌨️</span></button>
       </div>
+      <div class="bots-taunts-anchor"><div class="bots-taunts" id="botsTaunts" role="group" aria-label="Tampons" hidden></div></div>
       <div class="bots-battle-main">
         <div class="bots-canvas-frame">
           <div class="bots-goal" id="botsGoal" hidden><b></b><span></span></div>
@@ -2434,11 +2444,18 @@
     <section class="bots-screen" id="bots-screen-end">
       <div class="panel">
         <div class="cham-result-banner" id="botsEndBanner">FIN DU COMBAT</div>
-        <div class="cham-word-reveal" id="botsEndText"></div>
-        <div class="cham-player-list" id="botsEndList"></div>
-        <div class="btn-row center" style="margin-top:16px;">
-          <button class="btn ghost" id="botsEndRewatchBtn" style="display:none;"><span>⏪ Revoir le dernier tour</span></button>
+        <div class="bots-end-grid" id="botsEndGrid">
+        <div class="bots-comic" id="botsComic" hidden>
+          <canvas id="botsComicPage" width="1080" height="1440" role="img"></canvas>
+          <img id="botsComicImg" alt="" hidden>
+          <div class="btn-row center" id="botsComicBtns" hidden>
+            <button class="btn yellow small" id="botsComicSave"><span>💾 Enregistrer</span></button>
+            <button class="btn yellow small" id="botsComicShare"><span>📤 Envoyer aux amis</span></button>
+          </div>
+          <p class="lobby-status" id="botsComicNote" role="status"></p>
         </div>
+        <div class="bots-end-side">
+        <div class="cham-word-reveal" id="botsEndText"></div>
         <div class="btn-row center" id="botsChalEndBtns" style="display:none;">
           <button class="btn yellow" id="botsChalRetryBtn"><span>🔁 Réessayer</span></button>
           <button class="btn yellow" id="botsChalNextBtn" style="display:none;"><span>▶ Défi suivant</span></button>
@@ -2451,6 +2468,12 @@
           <span class="waiting-label" id="botsEndWaitLabel" style="display:none;"></span>
         </div>
         <p class="lobby-status" id="botsReplayNote" style="display:none;"></p>
+        <div class="btn-row center" style="margin-top:16px;">
+          <button class="btn ghost" id="botsEndRewatchBtn" style="display:none;"><span>⏪ Revoir le dernier tour</span></button>
+        </div>
+        <details class="bots-intro-help bots-end-stats" id="botsEndStats"><summary>📊 Les chiffres du combat</summary><div class="cham-player-list" id="botsEndList"></div></details>
+        </div>
+        </div>
       </div>
     </section>
 
@@ -2787,7 +2810,7 @@
       <li><b>📖 Description</b> : clique sur une action pour lire ce qu'elle fait exactement, sous la barre d'actions.</li>
       <li><b>Viser, comme un lance-pierre :</b> tire vers l'arrière depuis ton tank, la flèche part dans l'autre sens. Plus tu tires loin, plus c'est puissant : grande flèche = grand saut ou tir puissant. Au doigt, tu peux aussi poser le doigt n'importe où sur l'écran et tirer depuis là (pratique au bord de l'écran). Au clavier : les flèches.</li>
       <li><b>Sous chaque action</b>, la fourchette de dégâts (au bord de l'explosion – en plein dessus). Les capacités qui ne tirent pas montrent leur zone pendant la visée (portée de l'arc électrique ou du siphon, mur, dôme, point de téléportation, trajectoire du saut).</li>
-      <li><b>⌨️ Raccourcis</b> : 1 à 5 pour les actions (6 pour le gadget bonus d’une caisse), Entrée pour valider, V pour le zoom, R pour revoir le tour. Modifiables avec le bouton ⌨️.</li>
+      <li><b>⌨️ Raccourcis</b> : 1 à 5 pour les actions (6 pour le gadget bonus d’une caisse), Entrée pour valider, V pour le zoom, R pour revoir le tour, T pour chambrer. Modifiables avec le bouton ⌨️.</li>
       <li><b>🎲 Événements</b> (l'hôte peut les couper) : un événement de partie, annoncé avant le combat (gravité basse, explosions XXL, pluie de caisses, vents violents, recharge éclair, marée montante, champ de mines, vampirisme), et des surprises pendant la partie (☄️ météorites, ⚡ orage, 🎁 largage, 🫨 secousse) dont les points d'impact sont marqués au début du tour.</li>
       <li>Quand le chrono est fini (ou que tout le monde a validé), <b>toutes les actions partent en même temps</b>. Anticipe les déplacements adverses !</li>
       <li>Le terrain est <b>destructible</b> : les explosions creusent la terre, et les murs de pierre finissent par céder. Tomber à l'eau, c'est la fin.</li>
@@ -2802,6 +2825,9 @@
       <li><b>👑 Roi de la colline</b> : la zone dorée au centre de la carte, c'est la colline. Chaque tour que tu <b>finis</b> dedans (à n'importe quel étage) rapporte 1 point ; le premier à 5 points gagne… ou le dernier tank debout. Les points de chacun s'affichent en haut à droite de l'écran. Il faut donc s'y installer et en chasser les autres.</li>
       <li><b>🔭 Traque</b> : chacun pour soi dans le brouillard de guerre. Tu ne vois que les alentours de ton tank ; tes obus et leurs explosions éclairent la brume sur leur passage. Un ennemi n'est visible que dans ton champ de vision : quand il en sort (ou quand tu l'as aperçu grâce à un tir), sa dernière position connue reste marquée d'un ❓. Commence par explorer et localiser l'ennemi !</li>
       <li><b>🌀 Téléporteurs</b> : dans l'Usine (monte-charges) et la Grotte de cristal (portails) aussi. <b>La Prison</b> : des paliers de pierre sous les trappes servent d'escaliers, et des téléporteurs (🌀1, 🌀2, 🌀3) relient les étages deux à deux : pose-toi sur l'un, tu ressors sur l'autre.</li>
+      <li><b>😤 Tampons</b> : pendant le combat, le bouton 😤 envoie un tampon au-dessus de ton tank (« RATÉ ! », « MÊME PAS MAL », « SKILL ISSUE »…). Les bots répondent parfois. On peut cacher ceux des autres.</li>
+      <li><b>💥 Ton K.O.</b> : le mot, la couleur, le bruit et l'explosion que tout le monde voit quand tu détruis un tank. Huit styles, à débloquer en montant de niveau (le meilleur est au niveau 13).</li>
+      <li><b>📖 La page de BD</b> : à la fin, le combat devient une page de manga avec son plus gros coup, son moment le plus bête et le dernier K.O. Chacun y reçoit un titre. On peut l'enregistrer et l'envoyer.</li>
       <li><b>⏪ Revoir le tour</b> : pendant la visée (et à la fin du combat), rejoue le dernier tour au ralenti.</li>
       <li><b>🎯 Défis solo (campagne), chapitre 1</b> : 15 missions toutes différentes, de plus en plus dures : cibles fixes puis mobiles, vent de face, premier duel, course au drapeau avec le grappin, survie sous les bombes, roi de la colline, marée montante, escorte d'un allié, combat dans le brouillard, Cryo imposé, tes deux doubles sur les îles flottantes, le Méga-Titan évadé dans la Prison, le siège de l'Usine… et <b>le Commando</b> : 4 bots qui jouent vraiment en équipe. L'IA a 7 niveaux : les premiers bots visent mal et jouent au hasard ; les meilleurs simulent leurs coups, esquivent les frappes annoncées, anticipent tes déplacements, achèvent les blessés, coordonnent leurs tirs et se protègent entre eux (dôme, soins). Pendant le tour, des bulles au-dessus de leur tank disent ce qu'ils font. Le Commando final est très dur : compte une victoire sur dix tentatives environ, même en jouant bien. 1 à 3 étoiles selon ta rapidité ou tes PV restants ; chaque défi réussi débloque le suivant.</li>
       <li><b>🎩 Chapitre 2, la Revanche du Baron</b> : 15 défis de plus, qui s'ouvrent quand le Commando est battu. <b>Aucune limite de tours</b> : c'est la condition du niveau, affichée avant le combat et rappelée au-dessus du terrain, qui fait la difficulté. 10 obus en tout, morceaux de la Coupe à ramasser, civils à épargner, tank qui change à chaque tour, réservoir percé, Coupe à voler, génératrice à protéger, balises à allumer, boucliers enchaînés, zone qui rétrécit, vagues sans pause, jumeaux qui se réparent, cinq cœurs, un Général derrière ses gardes, puis le Baron lui-même. Les étoiles dépendent aussi de la condition (obus, civils, cœurs ou PV restants). Les premiers sont un peu plus faciles que la fin du chapitre 1, les derniers aussi durs.</li>
@@ -3428,34 +3454,35 @@
 <!-- PeerJS 1.5.4, copie identique au paquet npm officiel (sha256 ad5d8870…36fe5) -->
 <script src="js/vendor/peerjs.min.js?v=1"></script>
 <script src="js/vendor/qrcode.js?v=1"></script>
-<script src="js/common.js?v=86"></script>
-<script src="js/net.js?v=86"></script>
+<script src="js/common.js?v=87"></script>
+<script src="js/net.js?v=87"></script>
 <!-- jeux : chargés à la demande (CG.loadGame, js/common.js) ; annoncés ici pour le cache hors connexion -->
-<link rel="prefetch" href="js/demicercle.js?v=86" as="script">
-<link rel="prefetch" href="js/cameleon.js?v=86" as="script">
-<link rel="prefetch" href="js/imposteur.js?v=86" as="script">
-<link rel="prefetch" href="js/loup.js?v=86" as="script">
-<link rel="prefetch" href="js/garou.js?v=86" as="script">
-<link rel="prefetch" href="js/classement.js?v=86" as="script">
-<link rel="prefetch" href="js/quiaecrit.js?v=86" as="script">
-<link rel="prefetch" href="js/emoji.js?v=86" as="script">
-<link rel="prefetch" href="js/chaine.js?v=86" as="script">
-<link rel="prefetch" href="js/esprits.js?v=86" as="script">
-<link rel="prefetch" href="js/fauxmot.js?v=86" as="script">
-<link rel="prefetch" href="js/bac.js?v=86" as="script">
-<link rel="prefetch" href="js/bombe.js?v=86" as="script">
-<link rel="prefetch" href="js/dernier.js?v=86" as="script">
-<link rel="prefetch" href="js/enchere-photos.js?v=86" as="script">
-<link rel="prefetch" href="js/enchere.js?v=86" as="script">
-<link rel="prefetch" href="js/crousprison-photos.js?v=86" as="script">
-<link rel="prefetch" href="js/crousprison.js?v=86" as="script">
-<link rel="prefetch" href="js/bots-maps.js?v=86" as="script">
-<link rel="prefetch" href="js/bots-fx.js?v=86" as="script">
-<link rel="prefetch" href="js/bots.js?v=86" as="script">
-<script src="js/pwa.js?v=86"></script>
-<script src="js/party.js?v=86"></script>
-<script src="js/account.js?v=86"></script>
-<script src="js/join.js?v=86"></script>
-<script src="js/hub.js?v=86"></script>
+<link rel="prefetch" href="js/demicercle.js?v=87" as="script">
+<link rel="prefetch" href="js/cameleon.js?v=87" as="script">
+<link rel="prefetch" href="js/imposteur.js?v=87" as="script">
+<link rel="prefetch" href="js/loup.js?v=87" as="script">
+<link rel="prefetch" href="js/garou.js?v=87" as="script">
+<link rel="prefetch" href="js/classement.js?v=87" as="script">
+<link rel="prefetch" href="js/quiaecrit.js?v=87" as="script">
+<link rel="prefetch" href="js/emoji.js?v=87" as="script">
+<link rel="prefetch" href="js/chaine.js?v=87" as="script">
+<link rel="prefetch" href="js/esprits.js?v=87" as="script">
+<link rel="prefetch" href="js/fauxmot.js?v=87" as="script">
+<link rel="prefetch" href="js/bac.js?v=87" as="script">
+<link rel="prefetch" href="js/bombe.js?v=87" as="script">
+<link rel="prefetch" href="js/dernier.js?v=87" as="script">
+<link rel="prefetch" href="js/enchere-photos.js?v=87" as="script">
+<link rel="prefetch" href="js/enchere.js?v=87" as="script">
+<link rel="prefetch" href="js/crousprison-photos.js?v=87" as="script">
+<link rel="prefetch" href="js/crousprison.js?v=87" as="script">
+<link rel="prefetch" href="js/bots-maps.js?v=87" as="script">
+<link rel="prefetch" href="js/bots-fx.js?v=87" as="script">
+<link rel="prefetch" href="js/bots-comic.js?v=87" as="script">
+<link rel="prefetch" href="js/bots.js?v=87" as="script">
+<script src="js/pwa.js?v=87"></script>
+<script src="js/party.js?v=87"></script>
+<script src="js/account.js?v=87"></script>
+<script src="js/join.js?v=87"></script>
+<script src="js/hub.js?v=87"></script>
 </body>
 </html>
